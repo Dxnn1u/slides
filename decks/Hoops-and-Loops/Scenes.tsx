@@ -269,7 +269,7 @@ export function BucketedMuon() {
 export function Ple() {
   const nodes: DNode[] = [
     { x: 20, y: 18, w: 300, h: 404, kind: 'frame', at: 0 },
-    { x: 34, y: 26, w: 200, h: 28, kind: 'ghost', label: <span className="hl-small">Transformer block ℓ</span>, at: 40 },
+    { x: 25, y: 26, w: 138, h: 28, kind: 'ghost', label: <span className="hl-small">Transformer block ℓ</span>, at: 40 },
     { x: 60, y: 334, w: 220, h: 50, label: 'Attention', at: 120 },
     { x: 155, y: 284, w: 30, h: 30, kind: 'op', label: '+', at: 200 },
     { x: 60, y: 204, w: 220, h: 50, label: 'Feed-forward', at: 260 },
@@ -279,25 +279,25 @@ export function Ple() {
     { x: 60, y: 440, w: 220, h: 38, label: <span className="hl-small">token embedding <TeX math="e_t"/></span>, at: 60 },
     { x: 60, y: 494, w: 220, h: 36, kind: 'pill', label: <span className="hl-small">token IDs <TeX math="t"/></span>, at: 20 },
     // PLE path, after the block computes z
-    { x: 372, y: 150, w: 150, h: 44, label: <TeX math="\operatorname{gate}(z)"/>, at: 520 },
-    { x: 556, y: 157, w: 30, h: 30, kind: 'op', label: '⊙', at: 580 },
-    { x: 620, y: 150, w: 120, h: 44, kind: 'warm', label: <TeX math="p_\ell"/>, at: 640 },
+    { x: 372, y: 147, w: 150, h: 44, label: <TeX math="\operatorname{gate}(z)"/>, at: 520 },
+    { x: 556, y: 154, w: 30, h: 30, kind: 'op', label: '⊙', at: 580 },
+    { x: 660, y: 147, w: 120, h: 44, kind: 'warm', label: <TeX math="p_\ell"/>, at: 640 },
     { x: 501, y: 92, w: 140, h: 40, label: <TeX math="W_{\text{up}}"/>, at: 700 },
     { x: 501, y: 34, w: 140, h: 40, label: 'RMSNorm', at: 760 },
     // how p is built
     { x: 372, y: 404, w: 150, h: 40, label: <TeX math="W_{\text{proj}}"/>, at: 300 },
-    { x: 620, y: 490, w: 200, h: 42, kind: 'warm', label: <TeX math="E_{\text{PLE}}[t]"/>, at: 340 },
+    { x: 620, y: 491, w: 200, h: 42, kind: 'warm', label: <TeX math="E_{\text{PLE}}[t]"/>, at: 340 },
     { x: 705, y: 409, w: 30, h: 30, kind: 'op', label: '+', at: 400 },
     { x: 600, y: 300, w: 240, h: 42, label: <span className="hl-small">× 1/√2, then slice layer ℓ</span>, at: 460 },
   ];
   const edges: DEdge[] = [
-    { d: 'M170 494 V482', at: 40 }, { d: 'M170 440 V388', at: 100 }, { d: 'M170 334 V318', at: 180 }, { d: 'M170 284 V258', at: 240 },
-    { d: 'M170 204 V188', at: 300 }, { d: 'M170 154 V108', at: 360 }, { d: 'M170 74 V8', at: 420 },
-    { d: 'M76 420 H40 V299 H151', kind: 'faint', at: 200 }, { d: 'M76 299 H40 V169 H151', kind: 'faint', at: 280 },
-    { d: 'M190 169 H368', kind: 'warm', at: 500 }, { d: 'M524 172 H552', kind: 'warm', at: 560 }, { d: 'M618 172 H590', kind: 'warm', at: 620 },
-    { d: 'M571 156 V136', kind: 'warm', at: 680 }, { d: 'M571 92 V78', kind: 'warm', at: 740 }, { d: 'M500 54 H260 V89 H190', kind: 'warm', at: 800 },
-    { d: 'M280 459 H300 V424 H368', at: 280 }, { d: 'M524 424 H701', at: 380 }, { d: 'M280 512 H600', kind: 'warm', at: 320 },
-    { d: 'M720 490 V443', kind: 'warm', at: 380 }, { d: 'M720 409 V346', kind: 'warm', at: 440 }, { d: 'M680 300 V198', kind: 'warm', at: 500 },
+    { d: 'M170 494 V478', at: 40 }, { d: 'M170 440 V384', at: 100 }, { d: 'M170 334 V314', at: 180 }, { d: 'M170 284 V254', at: 240 },
+    { d: 'M170 204 V184', at: 300 }, { d: 'M170 154 V104', at: 360 }, { d: 'M170 74 V8', at: 420 },
+    { d: 'M170 404 H40 V299 H155', kind: 'faint', at: 200 }, { d: 'M170 269 H40 V169 H155', kind: 'faint', at: 280 },
+    { d: 'M185 169 H372', kind: 'warm', at: 500 }, { d: 'M522 169 H556', kind: 'warm', at: 560 }, { d: 'M660 169 H586', kind: 'warm', at: 620 },
+    { d: 'M571 154 V132', kind: 'warm', at: 680 }, { d: 'M571 92 V74', kind: 'warm', at: 740 }, { d: 'M501 54 H260 V89 H185', kind: 'warm', at: 800 },
+    { d: 'M280 459 H300 V424 H372', at: 280 }, { d: 'M522 424 H705', at: 380 }, { d: 'M280 512 H620', kind: 'warm', at: 320 },
+    { d: 'M720 491 V439', kind: 'warm', at: 380 }, { d: 'M720 409 V342', kind: 'warm', at: 440 }, { d: 'M720 300 V191', kind: 'warm', at: 500 },
   ];
   return <div className="hl-arch-fig">
     <Diagram w={880} h={540} nodes={nodes} edges={edges}/>
