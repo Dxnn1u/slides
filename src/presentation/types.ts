@@ -18,6 +18,8 @@ export type SlideRenderProps = {
 };
 export type TransitionDefinition = {
   name: string;
+  /** Fade the existing live DOM instead of mounting a settled outgoing copy. */
+  retainOutgoing?: boolean;
   /** Optional read-only snapshot of the live incoming layer before React changes
    * its DOM or cancels its animations. Return geometry/styles, not live nodes. */
   capture?: (current: HTMLElement) => unknown;
@@ -34,7 +36,7 @@ export type StageOverlayProps = PlaybackRuntime & {
   viewport: { width: number; height: number }; scale: number;
 };
 export type DeckDefinition = {
-  id: string; title: string; version?: number; description?: string;
+  id: string; title: string; version?: number; language?: 'en' | 'zh-Hant'; description?: string;
   size: { width: number; height: number };
   slides: readonly SlideDefinition[];
   previews: readonly { slideId: SlideId; step?: number }[];

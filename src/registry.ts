@@ -10,6 +10,11 @@ export type DeckEntry = {
 
 export const deckEntries: DeckEntry[] = [
   {
+    id: 'hoops-and-loops', title: 'Hoops and Loops',
+    load: () => import('../decks/Hoops-and-Loops/deck').then(module => module.hoopsAndLoops),
+    coverMosaic: ['agenda', 'section-hyper', 'heatmap', 'gated-attention', 'ranking', 'stem', 'combine', 'section-data'],
+  },
+  {
     id: 'system-is-all-you-need', title: 'System Is All You Need',
     load: () => import('../decks/System-Is-All-You-Need/deck').then(module => module.systemIsAllYouNeed),
     coverMosaic: ['continuous', 'gpu', 'flash-title', 'paging', 'roofline', 'standard', 'kv', 'takeaway'],
