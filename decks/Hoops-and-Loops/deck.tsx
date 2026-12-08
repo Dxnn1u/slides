@@ -2,7 +2,7 @@ import type { ComponentType, CSSProperties } from 'react';
 import { defineDeck, type SlideRenderProps } from '../../src/presentation';
 import { Heading } from './Primitives';
 import { Agenda, Closing, Cover, FrostBackground, Opener, PhotoBackground, PhotographsReady, photographs, type PhotoId, type SectionInfo } from './Photo';
-import { ArchResults, Baseline, BucketedMuon, DistributedMuon, GatedAttention, GatedScale, Heatmap, Law, Ple, Refine, Stem, SweepDesign, Winner, type SceneProps } from './Scenes';
+import { ArchResults, Baseline, DistributedExpertMuon, DistributedMuon, GatedAttention, GatedScale, Heatmap, Law, Ple, Refine, Stem, SweepDesign, Winner, type SceneProps } from './Scenes';
 import { Combine, OpenQuestions, RankShift, Ranking, References, Seeds, Strips, Takeaways } from './DataScenes';
 import { hoopsTransition } from './motion';
 import { springVars } from './springs';
@@ -46,7 +46,7 @@ export const hoopsPages: Page[] = [
 
   opener('infra'),
   { id: 'distributed-muon', title: 'Distributed Muon: one owner per matrix', steps: 1, section: 'infra', kind: 'content', scene: DistributedMuon, source: { label: 'Source: Upwash DistributedMuon · roadmap 038 benchmark' } },
-  { id: 'bucketed-muon', title: 'Bucketed Expert Muon: batch same-shape experts', steps: 1, section: 'infra', kind: 'content', scene: BucketedMuon, source: { label: 'Source: Upwash BucketedExpertMuon · roadmap 038 benchmark' } },
+  { id: 'distributed-expert-muon', title: 'Distributed Expert Muon: batch same-shape experts', steps: 1, section: 'infra', kind: 'content', scene: DistributedExpertMuon, source: { label: 'Source: Upwash DistributedExpertMuon · roadmap 038 benchmark' } },
 
   opener('arch'),
   { id: 'ple', title: 'PLE gives each layer a token-specific vector', steps: 1, section: 'arch', kind: 'content', scene: Ple, source: { label: 'Raschka · LLM Architecture Gallery · Per-Layer Embeddings', url: 'https://sebastianraschka.com/llm-architecture-gallery/per-layer-embeddings/' } },

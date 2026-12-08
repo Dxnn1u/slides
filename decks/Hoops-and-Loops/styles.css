@@ -291,7 +291,7 @@
 .hl-wsd-curve{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .hl-wsd-decay{fill:color-mix(in srgb,var(--accent) 10%,transparent)}
 
-/* ── Distributed and bucketed Muon ── */
+/* ── Distributed Muon (dense and expert) ── */
 .hl-muon,.hl-bucket{position:absolute;inset:0}
 .hl-muon-svg{display:block;width:1408px;height:390px;overflow:visible}
 .hl-bucket-svg{display:block;width:1408px;height:400px;overflow:visible}

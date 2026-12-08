@@ -239,8 +239,8 @@ export function DistributedMuon() {
   </div>;
 }
 
-/* ───────────── Bucketed expert Muon (Upwash roadmap 038) ───────────── */
-export function BucketedMuon() {
+/* ───────────── Distributed expert Muon (Upwash roadmap 038) ───────────── */
+export function DistributedExpertMuon() {
   const shapes = [{ w: 34, h: 34, tone: '#13808a' }, { w: 34, h: 17, tone: '#8ec5ca' }];
   const buckets = [
     { name: 'gate_up', count: '1,200 × (768×768)' },

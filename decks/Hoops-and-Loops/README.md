@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 概要 | 封面、這份紀錄回答的問題 | 雪中的狍、清晨霜林 |
 | 超參數 | MobileMoE baseline、超參數 scaling law、三階段 sweep、勝出設定 | 俯瞰雪林 |
-| 平行化 | Distributed Muon、Bucketed Expert Muon | 雪山群 |
+| 平行化 | Distributed Muon、Distributed Expert Muon | 雪山群 |
 | 架構 | PLE、STEM、Gated Attention、5B 結果、10B 複查 | 仰望松枝 |
 | 資料 | DataDecide 排名、seed、領先來源、評測差異 | 靜水與冬樹 |
 | 結果 | 新資料 + PLE、結論、待解問題 | 低角度陽光的雪林 |
@@ -62,7 +62,7 @@ Apple 系統字型：SF Pro Display／Text、PingFang TC、SF Mono（經 `-apple
 | STEM | STEM Figure 2 (a)(c) |
 | Gated Attention | Gated Attention Figure 1 左圖 |
 
-Distributed Muon 與 Bucketed Expert Muon 依 Upwash 的實作與 roadmap 038 的 benchmark 繪製；尚未用於 campaign 的正式 run。
+Distributed Muon 與 Distributed Expert Muon 依 Upwash 的實作與 roadmap 038 的 benchmark 繪製；尚未用於 campaign 的正式 run。
 
 ## 影像
 
