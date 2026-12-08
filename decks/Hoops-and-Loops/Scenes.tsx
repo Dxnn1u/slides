@@ -192,75 +192,89 @@ export function Winner() {
   </div>;
 }
 
-/* ───────────── Distributed Muon, after Algorithm 1 of "Muon is Scalable for LLM Training" ───────────── */
+/* ───────────── Distributed Muon: one owner per matrix (Upwash roadmap 038) ───────────── */
 const rankTone = ['#13808a', '#4ea4ad', '#8ec5ca', '#c4e1e3'];
-function Matrix({ x, y, rows, owner, ns = false, at }: { x: number; y: number; rows: number[]; owner?: number; ns?: boolean; at: number }) {
-  // A full matrix shows four row-shards; a shard shows one. Colour = the rank that owns it.
-  const h = rows.length === 1 ? 16 : 64;
+type Cell = 'raw' | 'owned' | 'done';
+function Matrices({ x, y, rank, cell, at }: { x: number; y: number; rank: number; cell: Cell; at: number }) {
+  // Four whole matrices W0..W3. Grey = gradient or momentum; colour = orthogonalized by that matrix's owner.
   return <g className="hl-fade" style={d(at)}>
-    {rows.map((r, i) => <rect key={i} x={x} y={y - h / 2 + i * 16} width={74} height={16} fill={owner === undefined ? rankTone[r] : rankTone[owner]} className="hl-matrix-row"/>)}
-    {ns && [1, 2, 3].map(k => <line key={k} x1={x + k * 18.5} x2={x + k * 18.5} y1={y - h / 2} y2={y + h / 2} className="hl-matrix-grid"/>)}
-    <rect x={x} y={y - h / 2} width={74} height={h} className="hl-matrix-frame"/>
+    {[0, 1, 2, 3].map(i => {
+      const mx = x + i * 27, own = i === rank;
+      if (cell === 'owned' && !own) return <rect key={i} x={mx} y={y - 11} width={22} height={22} className="hl-matrix-idle"/>;
+      return <g key={i}>
+        <rect x={mx} y={y - 11} width={22} height={22} fill={cell === 'raw' ? '#d2d2d7' : rankTone[i]} className="hl-matrix-frame-solid"/>
+        {cell === 'owned' && <line x1={mx + 11} x2={mx + 11} y1={y - 11} y2={y + 11} className="hl-matrix-grid"/>}
+      </g>;
+    })}
   </g>;
 }
 export function DistributedMuon() {
-  const steps = [
-    { x: 160, name: 'reduce_scatter', note: 'Shard gradients', comm: true },
-    { x: 360, name: 'update_with_momentum', note: 'Local momentum' },
-    { x: 560, name: 'gather', note: 'Gather full matrix', comm: true },
-    { x: 760, name: 'Newton–Schulz', note: 'Orthogonalize matrix' },
-    { x: 960, name: 'apply_update', note: 'Keep local shard' },
-    { x: 1160, name: 'all_gather', note: 'Sync parameters', comm: true },
+  const steps: { x: number; name: string; note: string; cell: Cell; comm?: boolean }[] = [
+    { x: 150, name: 'all_reduce', note: 'DDP · full gradient', cell: 'raw', comm: true },
+    { x: 390, name: 'momentum', note: 'Full buffer on every rank', cell: 'raw' },
+    { x: 630, name: 'Newton–Schulz', note: 'Owner only: i mod N', cell: 'owned' },
+    { x: 870, name: 'broadcast', note: 'bf16 update from owner', cell: 'done', comm: true },
+    { x: 1110, name: 'apply update', note: 'Same weights everywhere', cell: 'done' },
   ];
-  const lanes = [100, 180, 260, 340];
+  const lanes = [100, 170, 240, 310];
   return <div className="hl-muon">
-    <svg viewBox="0 0 1408 390" className="hl-muon-svg" role="img" aria-label="Distributed Muon shards gradients, updates momentum locally, gathers the matrix for Newton–Schulz, applies the local update and synchronizes parameters.">
+    <svg viewBox="0 0 1408 390" className="hl-muon-svg" role="img" aria-label="Every rank all-reduces gradients and updates full momentum. Each whole matrix is orthogonalized only by its owner rank, then broadcast, and every rank applies the same update.">
       {steps.map((s, i) => <g key={s.name} className="hl-fade" style={d(60 + i * 70)}>
-        <text x={s.x + 37} y="22" textAnchor="middle" className={`hl-svg-mono ${s.comm ? 'hl-svg-key' : ''}`}>{s.name}</text>
-        <text x={s.x + 37} y="44" textAnchor="middle" className="hl-svg-muted hl-svg-tiny">{s.note}</text>
+        <text x={s.x + 50} y="22" textAnchor="middle" className={`hl-svg-mono ${s.comm ? 'hl-svg-key' : ''}`}>{s.name}</text>
+        <text x={s.x + 50} y="44" textAnchor="middle" className="hl-svg-muted hl-svg-tiny">{s.note}</text>
       </g>)}
       {lanes.map((y, r) => <g key={r}>
         <text x="40" y={y + 5} className="hl-svg-muted hl-svg-tiny">rank {r}</text>
-        {steps.slice(0, -1).map((s, i) => <path key={i} d={`M${s.x + 82} ${y} H${steps[i + 1].x - 8}`} className="hl-edge hl-edge-faint hl-draw" pathLength={1} style={d(720 + i * 120)}/>)}
-        <Matrix x={160} y={y} rows={[r]} at={200}/>
-        <Matrix x={360} y={y} rows={[r]} at={300}/>
-        <Matrix x={560} y={y} rows={[0, 1, 2, 3]} at={420}/>
-        <Matrix x={760} y={y} rows={[0, 1, 2, 3]} ns at={540}/>
-        <Matrix x={960} y={y} rows={[r]} at={660}/>
-        <Matrix x={1160} y={y} rows={[0, 1, 2, 3]} at={780}/>
+        {steps.slice(0, -1).map((s, i) => <path key={i} d={`M${s.x + 116} ${y} H${steps[i + 1].x - 14}`} className="hl-edge hl-edge-faint hl-draw" pathLength={1} style={d(720 + i * 120)}/>)}
+        {steps.map((s, i) => <Matrices key={s.name} x={s.x} y={y} rank={r} cell={s.cell} at={200 + i * 120}/>)}
       </g>)}
+      <text x="40" y="372" className="hl-svg-muted hl-svg-tiny hl-fade" style={d(900)}>4 ranks and 4 matrices shown · runs use 8 H200s and 160 dense matrices</text>
     </svg>
     <div className="hl-muon-math hl-in" style={d(900)}>
-      <TeX block math="X_{k+1}=a\,X_k+b\,(X_kX_k^{\top})\,X_k+c\,(X_kX_k^{\top})^{2}X_k"/>
-      <p><TeX math="(a,b,c)=(3.4445,\,-4.7750,\,2.0315)"/> · 5 iterations<br/>1–1.25× ZeRO-1 AdamW communication · 1 momentum buffer</p>
+      <TeX block math="\operatorname{owner}(W_i)=i \bmod N"/>
+      <p>Whole matrices only: <TeX math="X X^{\top}"/> mixes every row, so a matrix cannot be split<br/>
+        Dense Muon <b>47.3 → 17.6 ms</b> per step · optimizer state identical to <code>torch.optim.Muon</code><br/>
+        Moonlight's ZeRO-1 version shards memory but repeats NS on every rank; we split the NS work</p>
     </div>
   </div>;
 }
 
-/* ───────────── Bucketed expert Muon (concept) ───────────── */
+/* ───────────── Bucketed expert Muon (Upwash roadmap 038) ───────────── */
 export function BucketedMuon() {
-  const shapes = [{ w: 34, h: 52, tone: '#13808a' }, { w: 52, h: 34, tone: '#8ec5ca' }];
+  const shapes = [{ w: 34, h: 34, tone: '#13808a' }, { w: 34, h: 17, tone: '#8ec5ca' }];
+  const buckets = [
+    { name: 'gate_up', count: '1,200 × (768×768)' },
+    { name: 'down', count: '1,200 × (768×384)' },
+  ];
   return <div className="hl-bucket">
-    <svg viewBox="0 0 1408 400" className="hl-bucket-svg" role="img" aria-label="Expert matrices are bucketed by shape, orthogonalized independently in a batched Newton–Schulz kernel and written back.">
-      <text x="0" y="24" className="hl-svg-mono hl-fade">Expert weights by layer</text>
+    <svg viewBox="0 0 1408 400" className="hl-bucket-svg" role="img" aria-label="Expert matrices are grouped into two shape buckets. Each bucket is split into equal chunks across eight ranks, orthogonalized with a batched Newton–Schulz, and shared with one all-gather per bucket.">
+      <text x="0" y="24" className="hl-svg-mono hl-fade">Expert weights · 20 layers × 60 experts</text>
       {[0, 1, 2].map(layer => <g key={layer} className="hl-fade" style={d(150 + layer * 80)}>
-        <text x="0" y={92 + layer * 110} className="hl-svg-muted hl-svg-tiny">layer {layer + 1}</text>
+        <text x="0" y={92 + layer * 110} className="hl-svg-muted hl-svg-tiny">{layer === 2 ? 'layer 20' : `layer ${layer + 1}`}</text>
         {Array.from({ length: 6 }, (_, e) => {
           const s = shapes[e % 2];
-          return <rect key={e} x={74 + e * 62} y={66 + layer * 110 - s.h / 2 + 20} width={s.w} height={s.h} rx="3" fill={s.tone}/>;
+          return <rect key={e} x={74 + e * 52} y={66 + layer * 110 - s.h / 2 + 20} width={s.w} height={s.h} rx="3" fill={s.tone}/>;
         })}
       </g>)}
       {[0, 1].map(b => <g key={b}>
-        <path d={`M470 ${140 + b * 140} H600`} className="hl-edge hl-edge-line hl-draw" pathLength={1} style={d(1180 + b * 80)}/>
-        {[0, 1, 2, 3, 4].map(k => <rect key={k} x={640 + k * 10} y={104 + b * 140 - k * 10} width={shapes[b].w * 2.2} height={shapes[b].h * 1.6} rx="4" fill={shapes[b].tone} fillOpacity={.25 + k * .17} stroke={shapes[b].tone} className="hl-fade" style={d(560 + b * 80 + k * 40)}/>)}
-        <text x="830" y={144 + b * 140} className="hl-svg-small hl-fade" style={d(760 + b * 80)}>{b === 0 ? 'Bucket A: m × n' : 'Bucket B: n × m'}</text>
-        <path d={`M1010 ${140 + b * 140} H1090`} className="hl-edge hl-edge-key hl-draw" pathLength={1} style={d(1520 + b * 80)}/>
-        <rect x="1100" y={112 + b * 140} width="230" height="56" rx="12" className="hl-node hl-node-key hl-draw-box" pathLength={1} style={d(980 + b * 80)}/>
-        <text x="1215" y={146 + b * 140} textAnchor="middle" className="hl-svg-label hl-fade" style={d(1100 + b * 80)}>batched Newton–Schulz</text>
+        <path d={`M410 ${140 + b * 140} H500`} className="hl-edge hl-edge-line hl-draw" pathLength={1} style={d(1180 + b * 80)}/>
+        {[0, 1, 2, 3, 4].map(k => <rect key={k} x={520 + k * 10} y={124 + b * 140 - k * 8 - shapes[b].h / 2} width={shapes[b].w * 1.6} height={shapes[b].h * 1.6} rx="4" fill={shapes[b].tone} fillOpacity={.25 + k * .17} stroke={shapes[b].tone} className="hl-fade" style={d(560 + b * 80 + k * 40)}/>)}
+        <text x="640" y={134 + b * 140} className="hl-svg-mono hl-fade" style={d(760 + b * 80)}>{buckets[b].name}</text>
+        <text x="640" y={158 + b * 140} className="hl-svg-muted hl-svg-tiny hl-fade" style={d(760 + b * 80)}>{buckets[b].count}</text>
+        <path d={`M820 ${140 + b * 140} H880`} className="hl-edge hl-edge-line hl-draw" pathLength={1} style={d(1260 + b * 80)}/>
+        {Array.from({ length: 8 }, (_, r) => <rect key={r} x={894 + r * 26} y={126 + b * 140} width="22" height="28" rx="3" fill={rankTone[r % 4]} className="hl-fade" style={d(900 + b * 80 + r * 30)}/>)}
+        <path d={`M1110 ${140 + b * 140} H1170`} className="hl-edge hl-edge-key hl-draw" pathLength={1} style={d(1520 + b * 80)}/>
+        <rect x="1180" y={112 + b * 140} width="200" height="56" rx="12" className="hl-node hl-node-key hl-draw-box" pathLength={1} style={d(1380 + b * 80)}/>
+        <text x="1280" y={146 + b * 140} textAnchor="middle" className="hl-svg-mono hl-fade" style={d(1460 + b * 80)}>all_gather</text>
       </g>)}
+      <text x="998" y="96" textAnchor="middle" className="hl-svg-small hl-fade" style={d(880)}>8 ranks × 150 · vmap NS</text>
+      <text x="1280" y="96" textAnchor="middle" className="hl-svg-small hl-fade" style={d(1360)}>1 per bucket</text>
     </svg>
     <div className="hl-bucket-math hl-in" style={d(1100)}>
-      <TeX block math="\mathrm{NS}\bigl([\,W_1;\,W_2;\,\dots;\,W_B\,]\bigr)=[\,\mathrm{NS}(W_1);\,\dots;\,\mathrm{NS}(W_B)\,]"/>
+      <TeX block math="\mathrm{NS}\bigl([\,W_1;\,\dots;\,W_B\,]\bigr)=[\,\mathrm{NS}(W_1);\,\dots;\,\mathrm{NS}(W_B)\,]"/>
+      <p>Expert Muon <b>93.5 → 31.1 ms</b> per step · chunks zero-padded when <TeX math="B"/> is not a multiple of <TeX math="N"/><br/>
+        Step time with both: batch 128 <b>664.9 → 569.1 ms</b> (+17%) · batch 32 <b>302.2 → 201.4 ms</b> (+50%)<br/>
+        Benchmark on 8 H200s with random tokens · not yet used in the campaign runs</p>
     </div>
   </div>;
 }

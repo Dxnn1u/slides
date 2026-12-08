@@ -298,6 +298,9 @@
 .hl-matrix-row{stroke:white;stroke-width:1.5}
 .hl-matrix-frame{fill:none;stroke:rgba(0,0,0,.35);stroke-width:1}
 .hl-matrix-grid{stroke:rgba(255,255,255,.85);stroke-width:1.2}
+.hl-matrix-frame-solid{stroke:rgba(0,0,0,.25);stroke-width:1}
+.hl-matrix-idle{fill:none;stroke:#b8b8bd;stroke-width:1;stroke-dasharray:3 3}
+.hl-muon-math code{font:500 15px var(--hl-mono)}
 .hl-muon-math,.hl-bucket-math{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:40px;padding:18px 26px;border-radius:18px;background:var(--hl-card);font-size:26px}
 .hl-muon-math p,.hl-bucket-math p{font-size:17px;line-height:1.55;color:var(--hl-ink-2)}
 
@@ -428,7 +431,6 @@
 .hl-gate-side .katex-display,.hl-gate-side .katex-display>.katex{text-align:left}
 
 .hl-model-size{font-size:19px;color:var(--hl-ink-2)}
-.hl-bucket-math{display:flex;justify-content:center}
 
 
 /* ── Entrance variety ──

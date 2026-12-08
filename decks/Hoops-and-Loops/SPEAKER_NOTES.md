@@ -39,10 +39,14 @@ LR 0.003, batch 128, AdamW 1.4× and 40% WSD decay give 39.564%. The schedule is
 ## Parallelism
 
 ### 11 · Distributed Muon
-Follow Algorithm 1 in *Muon is Scalable for LLM Training*. Reduce-scatter gradients, update local momentum, gather the full matrix and run five Newton–Schulz iterations. Apply the local shard of the update and all-gather parameters. Communication volume is about 1–1.25× that of ZeRO-1 AdamW.
+Training uses plain DDP on eight H200s: after the all-reduce every rank holds the full gradient and updates the full momentum. Newton–Schulz is the expensive step, so each whole matrix gets one owner, rank `i mod N`. The owner orthogonalizes it and broadcasts the bf16 update, and every rank applies the same update. Matrices are never split by rows, because the X·Xᵀ term mixes every row with every other row. MobileMoE-S has 160 dense Muon matrices: q, k, v, o, the router and the shared expert's gate, up and down, in each of 20 layers. Dense Muon drops from 47.3 to 17.6 ms per step, and the optimizer state is identical to `torch.optim.Muon`.
+
+Contrast with Algorithm 1 of *Muon is Scalable for LLM Training* (Moonlight). It runs on ZeRO-1: gradients are reduce-scattered, every rank gathers the full matrix and runs Newton–Schulz on it, and keeps only its own shard of the update. That version saves memory and repeats the Newton–Schulz work on every rank. Ours keeps the memory and splits the Newton–Schulz work. Memory is not our bottleneck: DDP peaks at about 42 GiB of the H200's 141 GB. Newton–Schulz is: at batch 32 the campaign's optimizers take 47% of the step. Moonlight's estimate that Newton–Schulz costs 1–3% of the step comes from much larger models.
 
 ### 12 · Bucketed Expert Muon
-The log names the method. The diagram illustrates independent orthogonalization with same-shaped expert matrices batched together. Add implementation details from the actual training code if available.
+The routed experts are 20 layers × 60 experts. That gives two shapes of matrix: 1,200 gate_up matrices of 768×768 and 1,200 down matrices of 768×384. Each shape becomes a bucket. The bucket is split into eight equal contiguous chunks of 150 whole matrices, zero-padded when the count is not a multiple of the world size. Each rank runs a vmapped Newton–Schulz on its chunk, and one `all_gather_into_tensor` per bucket shares the results. Expert Muon drops from 93.5 to 31.1 ms per step.
+
+End to end, with the two optimizers combined, the step at batch 128 goes from 664.9 to 569.1 ms (17% more throughput), and at batch 32 from 302.2 to 201.4 ms (50% more). This is a benchmark with random tokens on one eight-H200 node. A 400-step smoke run on synthetic data matched the campaign's loss within run-to-run noise. The campaign runs shown in this deck still use the original optimizers.
 
 ## Architecture
 
