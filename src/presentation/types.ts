@@ -18,7 +18,15 @@ export type SlideRenderProps = {
 };
 export type TransitionDefinition = {
   name: string;
-  animate: (layers: { incoming: HTMLElement; outgoing: HTMLElement }, direction: -1 | 1) => Animation | Animation[];
+  /** Fade the existing live DOM instead of mounting a settled outgoing copy. */
+  retainOutgoing?: boolean;
+  /** Optional read-only snapshot of the live incoming layer before React changes
+   * its DOM or cancels its animations. Return geometry/styles, not live nodes. */
+  capture?: (current: HTMLElement) => unknown;
+  /** Opt in to the same before-mutation capture on an in-place step update.
+   * The current layer is already at its new authored layout when this runs. */
+  animateStep?: (update: { current: HTMLElement; snapshot: unknown }) => Animation | Animation[];
+  animate: (layers: { incoming: HTMLElement; outgoing: HTMLElement; snapshot?: unknown }, direction: -1 | 1) => Animation | Animation[];
 };
 export type PlaybackRuntime = {
   deck: DeckDefinition; state: PlaybackState; slide: SlideDefinition;
@@ -28,7 +36,7 @@ export type StageOverlayProps = PlaybackRuntime & {
   viewport: { width: number; height: number }; scale: number;
 };
 export type DeckDefinition = {
-  id: string; title: string; version?: number; description?: string;
+  id: string; title: string; version?: number; language?: 'en' | 'zh-Hant'; description?: string;
   size: { width: number; height: number };
   slides: readonly SlideDefinition[];
   previews: readonly { slideId: SlideId; step?: number }[];

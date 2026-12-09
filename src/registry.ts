@@ -11,6 +11,10 @@ export const deckEntries: DeckEntry[] = [
     id: 'pytorch-basic', title: 'PyTorch basic',
     load: () => import('../decks/pytorch-basic/deck').then(module => module.pytorchBasicDeck),
   },
+  {
+    id: 'attn-cpu', title: 'Attention on a CPU cluster',
+    load: () => import('../decks/attn-cpu/deck').then(module => module.attnCpuDeck),
+  },
   // The player test fixture is exercised in browser tests, not published in the collection.
   ...(import.meta.env.MODE === 'test' ? [{
     id: 'example', title: 'A different perspective',
