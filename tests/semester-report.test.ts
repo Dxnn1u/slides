@@ -53,11 +53,11 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
   const actions = { next: noop, previous: noop, nextSlide: noop, previousSlide: noop, jump: noop, restart: noop };
   for (const slide of semesterReport.slides) {
     const page = pages.find((p) => p.id === slide.id)!;
-    const render = (active: boolean) =>
+    const render = (active: boolean, step = slide.steps - 1) =>
       renderToStaticMarkup(
         createElement(semesterReport.RenderSlide, {
           slide,
-          step: slide.steps - 1,
+          step,
           actions,
           mode: 'preview',
           active,
@@ -71,7 +71,11 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
     const visible = html.replace(/<[^>]+>/g, '');
     expect(visible).not.toMatch(/Lab \d/);
     if (page.id === 'joint-sweep' || page.id === 'screen') expect(visible).not.toMatch(/%|\d+\.\d+|\d+ pp/);
-    if (page.id === 'screen') expect(visible).toContain('qa_rc　·　basic_skills　·　MMLU');
+    if (page.id === 'screen') {
+      for (let step = 0; step < slide.steps; step++) {
+        expect(render(true, step)).not.toMatch(/qa_rc|basic_skills|MMLU/);
+      }
+    }
     if (page.scene) {
       expect(page.sources?.length, slide.id).toBeGreaterThan(0);
       for (const [, url] of page.sources!) expect(html).toContain(url);

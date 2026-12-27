@@ -65,13 +65,6 @@ export function DataDecide({ step }: SceneProps) {
           </Reveal>
         </g>
       ))}
-      <Reveal show={step >= 1}>
-        <g className="sr-change" style={{ transform: `translate(700px, 535px) scale(${step === 1 ? 1 : 0.65})` }}>
-          <T x={0} y={0} anchor="middle" size={56} fill={teal} weight={500}>
-            qa_rc　·　basic_skills　·　MMLU
-          </T>
-        </g>
-      </Reveal>
     </Plot>
   );
 }
