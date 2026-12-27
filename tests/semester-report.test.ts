@@ -93,7 +93,10 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
     if (page.id === 'geometry') {
       expect(slide.steps).toBe(12);
       expect(visible).toContain('SOAP');
-      expect(visible).toContain('squared gradients');
+      const adam = render(true, 1).replace(/<[^>]+>/g, ' ');
+      expect(adam).toMatch(/exponential moving\s+averages \(EMAs\)/);
+      expect(adam).toContain('gradient EMA builds momentum');
+      expect(adam).toContain('EMA of squared gradients');
       expect(render(true, 8)).toContain('Align the axes');
       expect(render(true, 9)).toContain('Scale each direction');
       expect(render(true, 10)).toContain('Return to the original axes');

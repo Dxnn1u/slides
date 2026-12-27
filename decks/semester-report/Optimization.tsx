@@ -54,10 +54,10 @@ const updates = [
     problem: 'Gradient sizes vary',
     action: 'Adapt each weight’s step size',
     detail: [
-      'AdamW averages gradients to build momentum.',
-      'It averages squared gradients to set the',
-      'step size for each weight.',
-      'It applies weight decay separately.',
+      'AdamW uses two exponential moving',
+      'averages (EMAs) that favor recent steps.',
+      'The gradient EMA builds momentum.',
+      'The EMA of squared gradients scales the step.',
     ],
   },
   {
