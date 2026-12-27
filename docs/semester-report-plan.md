@@ -8,7 +8,7 @@
 
 以 MobileMoE-S 為貫穿案例。實驗分數為 qa_rc、basic_skills、MMLU 等權平均，差值用百分點（pp）。下文「實測」已對照晨恩 & 晟甫的 Notion 實驗日誌與 Upwash 記錄，未重新跑實驗。「文獻」講方法，「判斷」是建議的團隊觀點，「示意」只畫機制。台上用「我們量到」「論文提出」「下次我們會」區分。
 
-[簡報原始碼](../decks/semester-report/deck.tsx)包含 26 頁，共 59 個狀態。可搭配[中文逐頁講稿](../decks/semester-report/SPEAKER_NOTES.md)與[數據和引用來源](../decks/semester-report/evidence.ts)排練。
+[簡報原始碼](../decks/semester-report/deck.tsx)包含 26 頁，共 58 個狀態。可搭配[中文逐頁講稿](../decks/semester-report/SPEAKER_NOTES.md)與[數據和引用來源](../decks/semester-report/evidence.ts)排練。
 
 ## 試播與匯出
 
@@ -33,7 +33,7 @@
 | 09 · 03:00 · 50 | **Learning rate schedules** | 共用暖身段，疊加 WSD、cosine 和 polynomial 三條示意曲線。 | 依講稿推進。 |
 | 10 · 03:50 · 10 | **HP Tuning & Transfer** | 調參要同時考慮哪些變數？ | 霧中針葉林淡接搜尋網格。 |
 | 11 · 04:00 · 55 | **Batch size and learning rate** | 固定中間 batch 掃 LR → 沿選中的 LR 掃 batch → 展開完整網格。 | 依講稿推進。 |
-| 12 · 04:55 · 35 | **Tuning weight decay** | 固定訓練條件，比較不同衰減強度的驗證 loss，換排程再測。這是建議的調參方法，沒有宣稱實測最佳值。 | 依講稿推進。 |
+| 12 · 04:55 · 35 | **Tuning weight decay** | 固定訓練條件，比較不同衰減強度的驗證 loss。這是建議的調參方法，沒有宣稱實測最佳值。 | 三項同時顯示。 |
 | 13 · 05:30 · 40 | **Loss forecast for a 750M model** 參數量、資料量與 eval loss。 | 實測與外推。由 Chinchilla 的 N、D 問題切入，我們自行選定約 200 tokens / parameter，150M、300M、500M 的 loss 為 2.7821、2.4756、2.3347。三點估三參數，還需要獨立驗證。 | 顯示實測點 → 實線擬合 → 虛線和空心點外推到 750M 的 2.2575。 |
 | 14 · 06:10 · 55 | **Learning rate transfer** 同一個小模型，橫向加寬標 μP，縱向加深標 CompleteP。 | 文獻。μP 透過參數化與各類參數的 LR 縮放，讓小模型調出的基準超參數可跨寬度使用。CompleteP 進一步處理殘差深度縮放與深層特徵學習。判斷。換 MoE 或 optimizer 後在預測 LR 周圍做小掃描。 | 固定基準模型 → 拉寬模型 → 疊高 residual blocks，回到 實驗記錄 的 300M → 500M LR transfer，提醒要在附近補測。 |
 | 15 · 07:05 · 10 | **04 Data** · 海水與白浪 | 資料量決定後，這 5B tokens 該讀什麼？ | 白浪淡成背景，主圖沿用海水色階。 |

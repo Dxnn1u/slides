@@ -82,8 +82,6 @@
 
 剛才選好了 learning rate 和 batch size。那 weight decay 要多強？可以先跑一組完全不加的當基準，再試幾個由弱到強的設定。每組的學習率排程、batch size 和 token 預算都一樣，跑到同一個 token 數，再比較驗證集的 loss。
 
-**推進**　如果後來把 cosine 換成 WSD，原本挑好的設定還能直接用嗎？AdamW 每一步把權重縮小多少也跟當下的學習率有關，所以換了排程，我會再測一次。
-
 ## 13　05:30–06:10　Loss forecast for a 750M model
 
 這裡回到我們的 dense model。Chinchilla 把 loss 和參數量 N、資料量 D 連起來。我們自己固定每個參數約 200 tokens，得到圖上三個實測點。200 是這次實驗的選擇。

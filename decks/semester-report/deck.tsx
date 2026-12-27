@@ -111,7 +111,7 @@ export const pages: Page[] = [
     scene: JointSweep,
     sources: [r.sweep, r.config],
   },
-  { id: 'weight-decay', title: 'Tuning weight decay', chapter: 3, seconds: 35, steps: 2, scene: WeightDecay, sources: [r.adam] },
+  { id: 'weight-decay', title: 'Tuning weight decay', chapter: 3, seconds: 35, steps: 1, scene: WeightDecay, sources: [r.adam] },
   {
     id: 'forecast',
     title: 'Loss forecast for a 750M model',

@@ -286,24 +286,20 @@ export function Schedules({ step }: SceneProps) {
   </>;
 }
 
-export function WeightDecay({ step }: SceneProps) {
+export function WeightDecay() {
   return (
-    <Plot label="Compare decay settings under the same training conditions, then repeat after changing the learning rate schedule.">
+    <Plot label="Compare decay settings under the same training conditions.">
       {[
         ['Keep fixed', 'LR schedule, batch size and token budget'],
         ['Vary', 'Weight decay from zero to strong'],
         ['Compare', 'Validation loss at the same token count'],
       ].map(([action, detail], i) => (
-        <g key={action} transform={`translate(0 ${85 + 128 * i})`}>
+        <g key={action} transform={`translate(0 ${128 + 157 * i})`}>
           <T x={0} y={0} fill={accent} size={38} weight={500}>{action}</T>
           <T x={375} y={0} size={38}>{detail}</T>
           <Line x={0} x2={1400} y={49} />
         </g>
       ))}
-      <Reveal show={step > 0}>
-        <T x={0} y={492} size={40} weight={500}>Changed the LR schedule?</T>
-        <T x={0} y={553} size={32} fill={accent}>Retest weight decay. The learning rate also controls how much weights shrink.</T>
-      </Reveal>
     </Plot>
   );
 }
