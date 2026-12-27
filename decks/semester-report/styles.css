@@ -221,27 +221,9 @@
 :where([data-deck='semester-report']) .sr footer {
   position: absolute;
   bottom: 59px;
-  left: var(--sr-inset);
   right: var(--sr-inset);
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
   color: #496373;
-  font-size: 20px;
   letter-spacing: -0.012em;
-}
-:where([data-deck='semester-report']) .sr .sr-sources {
-  display: flex;
-  gap: 27px;
-}
-:where([data-deck='semester-report']) .sr footer a {
-  text-decoration: none;
-}
-:where([data-deck='semester-report']) .sr footer a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-:where([data-deck='semester-report']) .sr .sr-page {
   font-size: 22px;
   font-weight: 500;
 }

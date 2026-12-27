@@ -100,15 +100,13 @@
 
 ## 17　07:45–08:30　Dense models vs. mixture of experts
 
-看同一層的兩種設計。左邊是 dense model，每個 token 都通過同一個前饋網路。右邊把這個位置換成一組專家，router 依 token 的 hidden state 挑選要執行的專家。圖上沿用 Switch Transformer 的 top-1 路由。Token A 選到專家 1，輸出再乘上路由權重。
-
-**推進**　換成 token B，左邊還是同一套參數，右邊這次選到專家 3。這樣就能增加模型總容量，同時只啟用部分參數。實際的路由也可以同時選多個專家。
+看同一層的兩種設計。左邊是 dense model，每個 token 都通過同一個前饋網路。右邊把這個位置換成一組專家，router 依 token 的 hidden state 挑選要執行的專家。圖上沿用 Switch Transformer 的 top-1 路由。Token B 選到專家 3，輸出再乘上路由權重。這樣就能增加模型總容量，同時只啟用部分參數。實際的路由也可以同時選多個專家。
 
 ## 18　08:30–09:20　Shared experts in DeepSeekMoE
 
-如果不同專家都要學到一些共同知識，能不能留一條每個 token 都會走的路？DeepSeekMoE 提出 shared expert isolation。先看 token A，沿用簡化的 top-1 示意。左側直接進共享專家，右側由 router 選專家 2。兩條路徑在加號處合併。
+如果不同專家都要學到一些共同知識，能不能留一條每個 token 都會走的路？DeepSeekMoE 提出 shared expert isolation。繼續看 token B，沿用簡化的 top-1 示意。左側直接進共享專家，右側由 router 選專家 3。兩條路徑在加號處合併。
 
-**推進**　換成 token B，右側選到專家 3，左側仍然是同一個共享專家。設計目的是讓共通知識有固定的學習路徑，減少不同專家重複學習的需求。下一頁換個方向，看看怎麼讓每一層都拿到該 token 的專屬資訊。
+即使其他 token 選到不同的路由專家，左側仍然是同一個共享專家。設計目的是讓共通知識有固定的學習路徑，減少不同專家重複學習的需求。下一頁換個方向，看看怎麼讓每一層都拿到該 token 的專屬資訊。
 
 ## 19　09:20–10:10　Per-layer embeddings (PLE)
 

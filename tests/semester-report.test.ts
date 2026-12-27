@@ -91,7 +91,13 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
     if (page.id === 'questions') expect(visible).toBe('Q&amp;AThank you for listening.');
     if (page.scene) {
       expect(page.sources?.length, slide.id).toBeGreaterThan(0);
-      for (const [, url] of page.sources!) expect(html).toContain(url);
+      expect(html).not.toMatch(/sr-sources|<a /);
+      expect(html).toContain('class="sr-page"');
+      if (page.id === 'experts' || page.id === 'shared') {
+        expect(slide.steps).toBe(1);
+        expect(html).toContain('expert 3');
+        expect(visible).toContain('Token B');
+      }
     } else {
       expect(html).not.toContain('<footer');
       expect(html).not.toContain('<a ');

@@ -5,19 +5,19 @@ import { architectures, combine, pct } from './evidence';
 
 // Switch Transformer Fig. 2 and DeepSeekMoE Fig. 2(c), simplified to one
 // routed expert per token. Keep the routed branch stationary across pages.
-function RoutedBranch({ expert }: { expert: number }) {
+function RoutedBranch() {
   return (
     <g transform="translate(984 0)">
       <Block x={-105} y={154} w={210} h={60} stroke={blue} color={blue} size={27}>Top-1 router</Block>
       {range(4).map(i => {
         const x = (i - 1.5) * 167;
-        const active = expert === i + 1;
+        const active = i + 1 === 3;
         return (
           <g key={i}>
-            <Reveal show={active}>
+            {active && <>
               <Path d={`M0 215 C0 256 ${x} 232 ${x} 279`} color={blue} width={4} />
               <Path d={`M${x} 357 C${x} 404 0 373 0 417`} color={blue} width={4} />
-            </Reveal>
+            </>}
             <Block x={x-73} y={284} w={146} h={72} size={26}
               fill={active ? blue : paper} color={active ? paper : muted} stroke={active ? blue : faint}>
               Expert {i+1}
@@ -30,40 +30,40 @@ function RoutedBranch({ expert }: { expert: number }) {
   );
 }
 
-function Token({ x, index }: { x: number; index: number }) {
+function Token({ x }: { x: number }) {
   return <Block x={x-84} y={64} w={168} h={58} fill={ink} stroke={ink} color={paper} size={27}>
-    Token {index ? 'B' : 'A'}
+    Token B
   </Block>;
 }
 
-export function Experts({ step }: SceneProps) {
+export function Experts() {
   return (
-    <Plot label="The same dense FFN processes both tokens. The router selects expert 1 for A and expert 3 for B.">
+    <Plot label="Token B passes through the dense FFN or is routed to expert 3.">
       <Line x={555} x2={555} y={0} y2={483} />
       <Caption x={261} y={25} anchor="middle">Dense</Caption>
       <Caption x={984} y={25} anchor="middle">Sparse MoE</Caption>
-      <Token x={261} index={step} />
-      <Token x={984} index={step} />
+      <Token x={261} />
+      <Token x={984} />
       <Path d="M261 123V278" color={ink} />
       <Block x={91} y={284} w={340} h={72} fill={ink} stroke={ink} color={paper} size={29}>Feed-forward network</Block>
       <Path d="M261 357V417" color={ink} />
       <T x={261} y={449} anchor="middle" weight={500}>Output</T>
       <Path d="M984 123V150" color={blue} />
-      <RoutedBranch expert={step === 0 ? 1 : 3} />
+      <RoutedBranch />
     </Plot>
   );
 }
 
-export function SharedExpert({ step }: SceneProps) {
+export function SharedExpert() {
   return (
-    <Plot label="Every token runs the shared expert. Its output is added to the weighted output from a token-specific routed expert.">
-      <Token x={700} index={step} />
+    <Plot label="The shared expert output is added to the weighted output of expert 3 for token B.">
+      <Token x={700} />
       <Path d="M615 93H261V279" color={teal} width={4} />
       <Path d="M785 93H984V150" color={blue} width={4} />
       <T x={232} y={197} anchor="end" size={27} fill={teal} weight={500}>Always on</T>
       <Block x={91} y={284} w={340} h={72} fill={teal} stroke={teal} color={paper} size={29}>Shared expert</Block>
       <Path d="M261 357V435H668" color={teal} width={4} />
-      <RoutedBranch expert={step === 0 ? 2 : 3} />
+      <RoutedBranch />
       <Path d="M859 435H732" color={blue} width={4} />
       <circle cx={700} cy={435} r={28} fill={ink} />
       <T x={700} y={447} size={39} anchor="middle" fill={paper}>+</T>

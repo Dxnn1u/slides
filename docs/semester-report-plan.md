@@ -8,7 +8,7 @@
 
 以 MobileMoE-S 為貫穿案例。實驗分數為 qa_rc、basic_skills、MMLU 等權平均，差值用百分點（pp）。下文「實測」已對照晨恩 & 晟甫的 Notion 實驗日誌與 Upwash 記錄，未重新跑實驗。「文獻」講方法，「判斷」是建議的團隊觀點，「示意」只畫機制。台上用「我們量到」「論文提出」「下次我們會」區分。
 
-[簡報原始碼](../decks/semester-report/deck.tsx)包含 24 頁主講、4 頁問答共 55 個狀態。可搭配[中文逐頁講稿](../decks/semester-report/SPEAKER_NOTES.md)與[數據和引用來源](../decks/semester-report/evidence.ts)排練。
+[簡報原始碼](../decks/semester-report/deck.tsx)包含 24 頁主講、4 頁問答共 53 個狀態。可搭配[中文逐頁講稿](../decks/semester-report/SPEAKER_NOTES.md)與[數據和引用來源](../decks/semester-report/evidence.ts)排練。
 
 ## 試播與匯出
 
@@ -38,8 +38,8 @@
 | 14 · 05:25 · 65 | **Data mixture strategies** | RegMix 根據最終 loss 選固定配方，RegMix-D 用 loss 軌跡推估時程，Olmix 重用未變動來源的相對比例。 | 逐列揭示來源比例示意。前兩列對照訓練階段，最後一列對照新增程式碼前後。 |
 | 15 · 06:30 · 65 | **Faster data selection with DataDecide** | 評測現成 checkpoint，省去逐一預訓練候選配方的成本。 | 重用 checkpoint → 依目標評測排序 → 複查 seeds → 訓練目標模型。 |
 | 16 · 07:35 · 10 | **04 Architecture** · 藍天鳥群 | 同一個 token 進模型後，會經過哪些參數？ | 鳥群柔焦退到背景，並排對照 dense 與 sparse MoE。 |
-| 17 · 07:45 · 45 | **Dense models vs. mixture of experts** | 用同一對 token 比較共用一個 FFN 與稀疏路由。 | Token A → Token B，只有右側變更專家。 |
-| 18 · 08:30 · 50 | **Shared experts in DeepSeekMoE** | DeepSeekMoE 將共享專家輸出加到路由專家的加權結果。 | 從 token A 切到 token B，固定共享路徑，路由由專家 2 換到專家 3。 |
+| 17 · 07:45 · 45 | **Dense models vs. mixture of experts** | 用 token B 比較 dense FFN 與稀疏路由。 | 直接顯示專家 3。 |
+| 18 · 08:30 · 50 | **Shared experts in DeepSeekMoE** | DeepSeekMoE 將共享專家輸出加到路由專家的加權結果。 | 沿用 token B 到專家 3 的路徑，同時顯示共享專家。 |
 | 19 · 09:20 · 50 | **Per-layer embeddings (PLE)**。左側是 token lookup 和逐層切片，右側列出 qa_rc、basic_skills、MMLU，並排比較加入 PLE 前後的平均分數，完整分數見備頁 C。 | 實測。PLE 讓每一層都能讀到該 token 的專屬向量。DCLM 上 39.564 → 39.814%，+0.250 pp。換成篩選配方後 42.3023 → 42.8345%，+0.532 pp。這是兩組觀察，還不能推論交互作用。 | 展示第 2 層切片和閘控殘差路徑 → DCLM 前後對照 → 篩選配方前後對照。 |
 | 20 · 10:10 · 10 | **05 Acceleration** · 快艇尾流 | 一個 step 裡，GPU 在算什麼，又在等什麼？ | 尾流滿版淡入，接跨 GPU 的分派路徑。 |
 | 21 · 10:20 · 45 | **Data and expert parallelism** | 四張 GPU，聚焦 GPU 0 的四個 token。 | DDP 同步梯度 → EP 送出 hidden state → 收回專家輸出。 |
@@ -59,7 +59,7 @@
 | 04 | 晴空鳥群 | 深藍表示 dense FFN，青綠表示共享路徑，亮藍標記路由選中的專家。 |
 | 05 | 快艇與尾流 | GPU 時間軸沿航向水平展開，淺藍代表載入、青綠代表計算，空白代表等待。 |
 
-**統一規格**　全篇採用 IBM Plex Sans，中文姓名採用 IBM Plex Sans TC。五張章節頁共用左下方的標題位置，章號與章名整組距左 205 px、距頂 530 px。依照片調整裁切及明暗。內頁以近白 #F6FBFD、深藍 #0B2A41、天藍 #126CA7 和青綠 #00766F 為起點。以 1600 × 900 為基準，左右各留 205 px，標題與主圖間留 74 px。內頁的標題、圖表和研究來源共用左側對齊線。頁尾保留可點選的記錄與論文。章節淡接 510 ms，內頁淡接 340 ms，圖形移動 650 ms。每拍結束都能停留講解，返回時直接還原前一狀態。
+**統一規格**　全篇採用 IBM Plex Sans，中文姓名採用 IBM Plex Sans TC。五張章節頁共用左下方的標題位置，章號與章名整組距左 205 px、距頂 530 px。依照片調整裁切及明暗。內頁以近白 #F6FBFD、深藍 #0B2A41、天藍 #126CA7 和青綠 #00766F 為起點。以 1600 × 900 為基準，左右各留 205 px，標題與主圖間留 74 px。內頁標題和圖表靠左對齊，頁尾只在右下顯示頁碼。章節淡接 510 ms，內頁淡接 340 ms，圖形移動 650 ms。每拍結束都能停留講解，返回時直接還原前一狀態。
 
 ## 5 分鐘 Q&A 備頁（不列入 24 頁）
 

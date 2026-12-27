@@ -146,7 +146,7 @@ export const pages: Page[] = [
     title: 'Dense models vs. mixture of experts',
     chapter: 4,
     seconds: 45,
-    steps: 2,
+    steps: 1,
     scene: Experts,
     sources: [r.switch, r.moe],
   },
@@ -155,7 +155,7 @@ export const pages: Page[] = [
     title: 'Shared experts in DeepSeekMoE',
     chapter: 4,
     seconds: 50,
-    steps: 2,
+    steps: 1,
     scene: SharedExpert,
     sources: [r.deepseek],
   },
@@ -241,22 +241,6 @@ export const pages: Page[] = [
 const appendixStart = pages.findIndex((page) => page.kind === 'appendix');
 const num = (i: number) => String(i).padStart(2, '0');
 
-function Sources({ active, items }: { active: boolean; items: Source[] }) {
-  return (
-    <div className="sr-sources">
-      {items.map(([label, url]) =>
-        active ? (
-          <a key={label} href={url} rel="noreferrer" target="_blank">
-            {label}
-          </a>
-        ) : (
-          <span key={label}>{label}</span>
-        ),
-      )}
-    </div>
-  );
-}
-
 function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderProps) {
   const index = pages.findIndex((p) => p.id === slide.id),
     page = pages[index],
@@ -327,7 +311,6 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
             <Scene step={step} />
           </main>
           <footer>
-            <Sources active={active} items={page.sources ?? []} />
             <div className="sr-page">{appendix ? String.fromCharCode(65 + index - appendixStart) : num(index + 1)}</div>
           </footer>
         </>
