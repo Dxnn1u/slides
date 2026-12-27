@@ -23,14 +23,14 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 27 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 26 main slides', () => {
   const main = pages;
-  expect(main).toHaveLength(27);
+  expect(main).toHaveLength(26);
   expect(main.slice(-2).map(page => page.id)).toEqual(['distributed', 'questions']);
   expect(main.slice(1, 5).map((p) => p.id)).toEqual(['motivation', 'training-question', 'training-step', 'training-map']);
   expect(chapters.map(c => c.id)).toEqual(['optimizer', 'schedulers', 'tuning', 'data', 'architecture', 'acceleration']);
-  expect(main.slice(8, 15).map(p => p.id)).toEqual(['schedulers', 'schedules', 'tuning', 'joint-sweep', 'weight-decay', 'forecast', 'width']);
-  expect(main.slice(19, 22).map(p => p.id)).toEqual(['experts', 'shared', 'ple']);
+  expect(main.slice(7, 14).map(p => p.id)).toEqual(['schedulers', 'schedules', 'tuning', 'joint-sweep', 'weight-decay', 'forecast', 'width']);
+  expect(main.slice(18, 21).map(p => p.id)).toEqual(['experts', 'shared', 'ple']);
   expect(main[5].id).toBe('optimizer');
 
   expect(main.filter((p) => p.kind === 'photo').map((p) => p.id)).toEqual(chapters.map((c) => c.id));
@@ -91,11 +91,14 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
       }
     }
     if (page.id === 'geometry') {
-      expect(slide.steps).toBe(9);
+      expect(slide.steps).toBe(12);
       expect(visible).toContain('SOAP');
+      expect(render(true, 8)).toContain('Align the axes');
+      expect(render(true, 9)).toContain('Scale each direction');
+      expect(render(true, 10)).toContain('Return to the original axes');
       for (let step = 0; step < slide.steps; step++) {
         const focused = Array.from(render(true, step).matchAll(/data-focused="(true|false)"/g), m => m[1] === 'true');
-        expect(focused).toEqual([1, 3, 5, 7].map(index => step === index));
+        expect(focused).toEqual([step === 1, step === 3, step === 5, step >= 7 && step <= 10]);
       }
     }
     if (page.id === 'experts') {

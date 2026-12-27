@@ -71,7 +71,7 @@ const updates = [
     name: 'SOAP',
     problem: 'Key directions can be tilted',
     action: 'Run Adam in rotated axes',
-    detail: ['Use Shampoo to find the axes. Apply Adam', 'along those axes, then rotate the step back.'],
+    detail: ['Gradients vary more along the long axis.', 'The original axes hide that difference.'],
   },
 ] as const;
 function UpdateMatrix({ method }: { method: number }) {
@@ -117,20 +117,35 @@ function UpdateMatrix({ method }: { method: number }) {
     </g>
   );
 }
+const soapStages = [
+  ['Problem', 'Key directions can be tilted', ...updates[3].detail],
+  ['1 / 3', 'Align the axes', 'Shampoo finds the directions along', 'which gradients vary most and least.'],
+  ['2 / 3', 'Scale each direction', 'Adam adjusts the step along each axis.', 'The brown arrow shows the new step.'],
+  ['3 / 3', 'Return to the original axes', 'Express the same brown arrow in the', 'original coordinates to update the weights.'],
+] as const;
+const soapStart = 2 * updates.length - 1;
+export const optimizerSteps = soapStart + soapStages.length + 1;
+
 export function Optimizers({ step }: SceneProps) {
-  const overview = step % 2 === 0;
+  const soapStage = step - soapStart;
+  const overview = step === optimizerSteps - 1 || (step < soapStart && step % 2 === 0);
   return (
     <Plot label="AdamW adjusts each weight, Muon balances matrix directions, Shampoo tracks row and column correlations, and SOAP applies Adam in Shampoo’s basis.">
       {updates.map(({ name, problem, action, detail }, i) => {
-        const selected = step === 2 * i + 1;
+        const soap = name === 'SOAP';
+        const selected = soap ? !!soapStages[soapStage] : step === 2 * i + 1;
+        // Keep the last caption intact while it fades out into the final overview.
+        const [label, heading, ...lines] = soap
+          ? soapStages[Math.max(0, Math.min(soapStage, soapStages.length - 1))]
+          : ['Problem', problem, ...detail];
         const x = (i + 0.5) * 1400 / updates.length;
         return (
           <g key={name}>
-            <Reveal show={overview} delay={310}>
+            <g className="sr-overview-label" opacity={overview ? 1 : 0} aria-hidden={!overview}>
               <T x={x} y={56} size={51} face="display" anchor="middle">{name}</T>
               <T x={x} y={102} anchor="middle" size={23} fill={muted}>{problem}</T>
               <T x={x} y={505} anchor="middle" size={24} weight={500} fill={accent}>{action}</T>
-            </Reveal>
+            </g>
             <g
               className="sr-matrix-zoom"
               data-focused={selected}
@@ -139,14 +154,14 @@ export function Optimizers({ step }: SceneProps) {
                 transform: selected ? 'translate(300px, -240px) scale(1.8)' : `translate(${x}px, 0)`,
               }}
             >
-              {name === 'SOAP' ? <SoapAxes selected={selected} /> : <UpdateMatrix method={i} />}
+              {soap ? <SoapAxes stage={selected ? soapStage : 0} /> : <UpdateMatrix method={i} />}
             </g>
             <g className="sr-optimizer-detail" opacity={selected ? 1 : 0} aria-hidden={!selected}>
               <T x={620} y={110} size={67} face="display" fill={accent}>{name}</T>
-              <Caption x={620} y={219}>Problem</Caption>
-              <T x={620} y={278} size={47} weight={500}>{problem}</T>
-              <Caption x={620} y={387}>Approach</Caption>
-              {detail.map((line, index) => <T key={line} x={620} y={445 + index * 50} size={36}>{line}</T>)}
+              <Caption x={620} y={219}>{label}</Caption>
+              <T x={620} y={278} size={47} weight={500}>{heading}</T>
+              {!soap && <Caption x={620} y={387}>Approach</Caption>}
+              {lines.map((line, index) => <T key={index} x={620} y={(soap ? 368 : 445) + index * 50} size={36}>{line}</T>)}
             </g>
           </g>
         );
@@ -154,7 +169,7 @@ export function Optimizers({ step }: SceneProps) {
     </Plot>
   );
 }
-function SoapAxes({ selected }: { selected: boolean }) {
+function SoapAxes({ stage }: { stage: number }) {
   return (
     <g transform="translate(0 308) scale(0.8)">
       <g transform="rotate(-28)">
@@ -171,14 +186,13 @@ function SoapAxes({ selected }: { selected: boolean }) {
         ))}
       </g>
       <g className="sr-change" style={{
-        transform: selected ? 'rotate(-28deg)' : 'rotate(0deg)',
-        transitionDelay: selected ? '480ms' : '0ms',
+        transform: stage === 1 || stage === 2 ? 'rotate(-28deg)' : 'rotate(0deg)',
       }}>
         <Path d="M-181 0H181 M0 135V-135" color={muted} arrow={false} width={2} />
       </g>
       <Path d="M0 0L55 -104" width={4} color={ink} />
-      <Reveal show={selected} delay={1050}>
-        <path d="M0 0L117 -62L95 -103" stroke="#915626" strokeDasharray="5 5" strokeWidth={2} fill="none" />
+      <Reveal show={stage >= 2}>
+        <path className="sr-change" opacity={stage === 2 ? 1 : 0} d="M0 0L117 -62L95 -103" stroke="#915626" strokeDasharray="5 5" strokeWidth={2} fill="none" />
         <Path d="M0 0L95 -103" width={5} color="#915626" />
       </Reveal>
       <circle r={6} fill={ink} />
@@ -220,30 +234,6 @@ export function JointSweep({ step }: SceneProps) {
           <T x={800} y={173 + 172*i} size={28} fill={muted}>{detail}</T>
         </Reveal>
       ))}
-    </Plot>
-  );
-}
-
-export function AdamUpdate({ step }: SceneProps) {
-  return (
-    <Plot label="Adam adapts a combined gradient and L2 penalty. AdamW applies weight decay separately.">
-      {['Adam with L2', 'AdamW'].map((method, i) => (
-        <Reveal key={method} show={step >= i}>
-          <g transform={`translate(0 ${i * 288})`}>
-            <T x={0} y={70} size={44} weight={500} fill={i ? accent : ink}>{method}</T>
-            <T x={0} y={137} size={31} fill={muted}>
-              {i ? 'Decay stays independent of gradient history.' : 'Gradient history changes the penalty’s effect.'}
-            </T>
-            {(i ? ['Gradient', 'Adapt the step', 'Apply separate decay'] : ['Gradient and L2 penalty', 'Adapt both together', 'Update the weight']).map((label, j) => (
-              <g key={label}>
-                <T x={191 + j * 500} y={227} size={32} weight={500} anchor="middle" fill={i && j === 2 ? accent : ink}>{label}</T>
-                {j < 2 && <Path d={`M${385 + j * 500} 216h112`} />}
-              </g>
-            ))}
-          </g>
-        </Reveal>
-      ))}
-      <Line x={0} x2={1400} y={277} />
     </Plot>
   );
 }

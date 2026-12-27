@@ -238,15 +238,15 @@
     height 0.55s var(--sr-ease),
     r 0.4s var(--sr-ease);
 }
-.sr .sr-matrix-zoom {
-  transition: transform 460ms var(--sr-ease) 120ms, opacity 120ms;
+/* Keep the focused graphic opaque throughout the zoom. Fade its peers
+   and their labels together once it has cleared the other columns. */
+.sr .sr-matrix-zoom,
+.sr .sr-overview-label {
+  transition: transform 480ms var(--sr-ease) 80ms, opacity 140ms ease-out;
 }
-/* Let the enlarged matrix clear the other columns before they reappear. */
-.sr .sr-matrix-zoom[data-focused='false'][opacity='1'] {
-  transition: transform 460ms var(--sr-ease) 100ms, opacity 200ms 350ms;
-}
-.sr .sr-matrix-zoom[data-focused='true'] {
-  transition: transform 480ms var(--sr-ease), opacity 200ms 130ms;
+.sr .sr-matrix-zoom[data-focused='false'][opacity='1'],
+.sr .sr-overview-label[opacity='1'] {
+  transition: transform 480ms var(--sr-ease) 80ms, opacity 360ms ease-in-out 270ms;
 }
 .sr .sr-optimizer-detail {
   transition: opacity 120ms;

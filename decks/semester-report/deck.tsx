@@ -2,7 +2,7 @@ import { type ComponentType, type CSSProperties, useEffect } from 'react';
 import { defineDeck, type SlideRenderProps } from '../../src/presentation';
 import type { SceneProps } from './Art';
 import { Motivation } from './Motivation';
-import { AdamUpdate, Optimizers, Schedules, WeightDecay, JointSweep, Scaling, Transfer } from './Optimization';
+import { optimizerSteps, Optimizers, Schedules, WeightDecay, JointSweep, Scaling, Transfer } from './Optimization';
 import { Mixtures, DataDecide } from './Data';
 import { Experts, SharedExpert, Ple } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
@@ -90,15 +90,14 @@ export const pages: Page[] = [
   { id: 'training-step', title: 'One training step', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
   { id: 'training-map', title: 'Six ways to improve training efficiency', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
   divider(1),
-  { id: 'adam-update', title: 'Why separate weight decay in AdamW?', chapter: 1, seconds: 25, steps: 2, scene: AdamUpdate, sources: [r.adam, r.moments] },
   {
     id: 'geometry',
     title: 'What does each optimizer fix?',
     chapter: 1,
-    seconds: 95,
-    steps: 9,
+    seconds: 120,
+    steps: optimizerSteps,
     scene: Optimizers,
-    sources: [r.adam, r.muon, r.shampoo, r.soap],
+    sources: [r.adam, r.moments, r.muon, r.shampoo, r.soap],
   },
   divider(2),
   { id: 'schedules', title: 'Learning rate schedules', chapter: 2, seconds: 50, steps: 3, scene: Schedules, sources: [r.wsd, r.cosine, r.poly] },
