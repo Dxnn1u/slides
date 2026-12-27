@@ -387,10 +387,9 @@
 
 .sr .sr-motivation {
   position: absolute;
-  inset: 62px var(--sr-inset) auto;
+  inset: 92px var(--sr-inset) auto;
 }
 .sr .sr-kicker {
-  color: var(--sr-accent);
   font-size: 21px;
   font-weight: 600;
   text-transform: uppercase;
@@ -398,12 +397,19 @@
   margin-bottom: 12px;
 }
 .sr .sr-question {
-  margin: 18px 0 34px;
+  margin-top: 24px;
   font-size: 36px;
   letter-spacing: -0.025em;
-  color: #466578;
+  animation: sr-appear 0.6s 0.55s var(--sr-ease) both;
+}
+.sr[data-scene='motivation'] .sr-scenery::after {
+  background: linear-gradient(15deg, #041e30e0, #102e458c 38%, transparent 75%);
+}
+.sr .sr-motivation .sr-kicker {
+  color: var(--sr-accent);
 }
 .sr .sr-motivation .sr-plot {
+  margin-top: 50px;
   height: auto;
   animation: sr-appear 0.4s var(--sr-ease) both;
 }

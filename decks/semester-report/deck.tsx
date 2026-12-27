@@ -86,7 +86,9 @@ const divider = (n: number): Page => ({
 const title = 'Semester Report';
 export const pages: Page[] = [
   { id: 'cover', title, chapter: 3, seconds: 10, steps: 1, kind: 'cover' },
-  { id: 'motivation', title: 'Training Efficiency', chapter: 1, seconds: 30, steps: 3, kind: 'motivation' },
+  { id: 'motivation', title: 'Training Efficiency', chapter: 0, seconds: 6, steps: 1, kind: 'motivation' },
+  { id: 'training-step', title: 'One training step', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
+  { id: 'training-map', title: 'Six ways to improve training efficiency', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
   divider(1),
   {
     id: 'geometry',
@@ -300,7 +302,9 @@ function Sources({ active, items }: { active: boolean; items: Source[] }) {
 function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderProps) {
   const index = pages.findIndex((p) => p.id === slide.id),
     page = pages[index],
-    section = chapters[page.chapter - 1];
+    section = page.kind === 'motivation'
+      ? { id: 'motivation', src: horizon, focus: '50%', color: '#296b73' }
+      : chapters[page.chapter - 1];
   const Scene = page.scene,
     appendix = page.kind === 'appendix',
     end = page.kind === 'end';
@@ -343,7 +347,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
           </div>
         </div>
       )}
-      {page.kind === 'motivation' && <Motivation title={page.title} step={step} chapters={chapters} />}
+      {page.kind === 'motivation' && <Motivation title={page.title} id={page.id} chapters={chapters} />}
       {page.kind === 'photo' && (
         <div className="sr-chapter">
           <span className="sr-chapter-no">{num(page.chapter)}</span>
@@ -386,7 +390,7 @@ export const semesterReport = defineDeck({
     name: 'semester-dissolve',
     retainOutgoing: true,
     animate: ({ outgoing, incoming }) => {
-      const focus = outgoing.querySelector('.sr[data-scene="motivation"][data-step="2"]');
+      const focus = outgoing.querySelector('.sr[data-scene="training-map"]');
       if (focus && incoming.querySelector('.sr[data-kind="photo"][data-section="optimizer"]')) {
         focus.querySelectorAll('.sr-map-context').forEach((element) =>
           element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'both' }),
@@ -414,6 +418,7 @@ export const semesterReport = defineDeck({
   ],
   previews: [
     'cover',
+    'training-map',
     'optimizer',
     'heatmap',
     'forecast',

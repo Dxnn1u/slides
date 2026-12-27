@@ -22,10 +22,11 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 23 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 25 main slides', () => {
   const main = pages.filter((page) => page.kind !== 'appendix');
-  expect(main).toHaveLength(23);
-  expect(main[1]).toMatchObject({ id: 'motivation', title: 'Training Efficiency', steps: 3 });
+  expect(main).toHaveLength(25);
+  expect(main.slice(1, 4).map((p) => p.id)).toEqual(['motivation', 'training-step', 'training-map']);
+  expect(main[4].id).toBe('optimizer');
   expect(pages.length - main.length).toBe(4);
   expect(main.filter((p) => p.kind === 'photo').map((p) => p.id)).toEqual(chapters.map((c) => c.id));
   const sections = notes.split(/^## /m).slice(1, -1);
@@ -82,6 +83,12 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
       expect(html).not.toMatch(/Unsplash/i);
       if (slide.id === 'motivation') {
         expect(html).toContain('How to train a good model in fewer steps?');
+      }
+      if (slide.id === 'training-step') {
+        expect(html).toContain('Time per step');
+        expect(html).not.toContain('Optimizer Design');
+      }
+      if (slide.id === 'training-map') {
         expect(html).toContain('Scaling law');
         chapters.forEach(({ title }, index) => {
           expect(html).toContain(`0${index + 1}</tspan><tspan dx="12">${title}</tspan>`);
