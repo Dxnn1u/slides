@@ -396,11 +396,18 @@
   letter-spacing: 0.14em;
   margin-bottom: 12px;
 }
-.sr .sr-question {
-  margin-top: 24px;
-  font-size: 36px;
-  letter-spacing: -0.025em;
-  animation: sr-appear 0.6s 0.55s var(--sr-ease) both;
+.sr h1.sr-question {
+  position: absolute;
+  inset: 0 260px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 94px;
+  line-height: 1.16;
+  animation: sr-appear 0.55s var(--sr-ease) both;
+}
+.sr[data-scene='training-question'] .sr-scenery::after {
+  background: #f6fbfd;
 }
 .sr[data-scene='motivation'] .sr-scenery::after {
   background: linear-gradient(15deg, #041e30e0, #102e458c 38%, transparent 75%);

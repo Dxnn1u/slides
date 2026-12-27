@@ -8,6 +8,7 @@ import { Experts, Ple, Routing } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
 import { Takeaway, SweepDetail, RankDetail, Interaction, Bench } from './Results';
 import { refs as r, type Source } from './evidence';
+import clouds from './assets/clouds.jpg';
 import snow from './assets/snow.jpg';
 import forest from './assets/forest.jpg';
 import lake from './assets/lake.jpg';
@@ -86,7 +87,8 @@ const divider = (n: number): Page => ({
 const title = 'Semester Report';
 export const pages: Page[] = [
   { id: 'cover', title, chapter: 3, seconds: 10, steps: 1, kind: 'cover' },
-  { id: 'motivation', title: 'Training Efficiency', chapter: 0, seconds: 6, steps: 1, kind: 'motivation' },
+  { id: 'motivation', title: 'Training Efficiency', chapter: 0, seconds: 2, steps: 1, kind: 'motivation' },
+  { id: 'training-question', title: 'How to train a good model in fewer steps?', chapter: 0, seconds: 4, steps: 1, kind: 'motivation' },
   { id: 'training-step', title: 'One training step', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
   { id: 'training-map', title: 'Six ways to improve training efficiency', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
   divider(1),
@@ -303,14 +305,14 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
   const index = pages.findIndex((p) => p.id === slide.id),
     page = pages[index],
     section = page.kind === 'motivation'
-      ? { id: 'motivation', src: horizon, focus: '50%', color: '#296b73' }
+      ? { id: 'motivation', src: clouds, focus: '50%', color: '#296b73' }
       : chapters[page.chapter - 1];
   const Scene = page.scene,
     appendix = page.kind === 'appendix',
     end = page.kind === 'end';
   useEffect(() => {
     if (!active || mode !== 'playback' || index !== 0) return;
-    const images = chapters.map(({ src }) => {
+    const images = [{ src: clouds }, ...chapters].map(({ src }) => {
       const img = new Image();
       img.src = src;
       void img.decode().catch(() => {});

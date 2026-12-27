@@ -22,11 +22,11 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 25 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 26 main slides', () => {
   const main = pages.filter((page) => page.kind !== 'appendix');
-  expect(main).toHaveLength(25);
-  expect(main.slice(1, 4).map((p) => p.id)).toEqual(['motivation', 'training-step', 'training-map']);
-  expect(main[4].id).toBe('optimizer');
+  expect(main).toHaveLength(26);
+  expect(main.slice(1, 5).map((p) => p.id)).toEqual(['motivation', 'training-question', 'training-step', 'training-map']);
+  expect(main[5].id).toBe('optimizer');
   expect(pages.length - main.length).toBe(4);
   expect(main.filter((p) => p.kind === 'photo').map((p) => p.id)).toEqual(chapters.map((c) => c.id));
   const sections = notes.split(/^## /m).slice(1, -1);
@@ -82,7 +82,10 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
       expect(html).not.toContain('<a ');
       expect(html).not.toMatch(/Unsplash/i);
       if (slide.id === 'motivation') {
-        expect(html).toContain('How to train a good model in fewer steps?');
+        expect(html).not.toContain('How to train');
+      }
+      if (slide.id === 'training-question') {
+        expect(html.replace(/<[^>]+>/g, '')).toBe('How to train a good model in fewer steps?');
       }
       if (slide.id === 'training-step') {
         expect(html).toContain('Time per step');

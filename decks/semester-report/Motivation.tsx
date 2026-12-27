@@ -34,9 +34,11 @@ export function Motivation({ title, id, chapters }: Props) {
       <div className="sr-chapter">
         <div className="sr-kicker">Motivation</div>
         <h1>{title}</h1>
-        <div className="sr-question">How to train a good model in fewer steps?</div>
       </div>
     );
+  }
+  if (id === 'training-question') {
+    return <h1 className="sr-question">{title}</h1>;
   }
   const map = id === 'training-map';
   return (
