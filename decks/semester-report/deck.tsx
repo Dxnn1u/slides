@@ -161,7 +161,7 @@ export const pages: Page[] = [
     title: 'Screening recipes with DataDecide',
     chapter: 4,
     seconds: 65,
-    steps: 3,
+    steps: 4,
     scene: DataDecide,
     sources: [r.experiments, r.decide],
   },

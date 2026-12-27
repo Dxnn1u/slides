@@ -188,37 +188,54 @@ export function SeedPlot() {
   );
 }
 export function DataDecide({ step }: SceneProps) {
+  const intro = step === 0;
   return (
-    <Plot label="All five leading checkpoints used quality-filtered DCLM. A separate MobileMoE-S run gained 2.738 percentage points over the tuned DCLM baseline.">
-      <T x={1392} y={31} anchor="end" size={26} fill={muted}>
-        Lab 8 mean = (qa_rc + basic_skills + MMLU) / 3
-      </T>
-      <g key={step === 0 ? 'ranking' : 'seeds'} className="sr-appear">
-        {step === 0 ? <Ranking /> : <SeedPlot />}
+    <Plot label={intro
+      ? 'Lab 8 gives equal weight to qa_rc, basic_skills and MMLU.'
+      : 'All five leading checkpoints used quality-filtered DCLM. A separate MobileMoE-S run gained 2.738 percentage points over the tuned DCLM baseline.'}>
+      <Reveal show={intro}>
+        <T x={700} y={195} anchor="middle" size={36} fill={muted}>
+          Three evaluations, equal weight
+        </T>
+      </Reveal>
+      <g
+        className="sr-change"
+        style={{ transform: intro ? 'translate(700px, 308px) scale(1)' : 'translate(1104px, 31px) scale(0.4643)' }}
+      >
+        <T x={0} y={0} anchor="middle" size={56} weight={500}>
+          Lab 8 mean = (<tspan fill={teal}>qa_rc</tspan> + <tspan fill={teal}>basic_skills</tspan> + <tspan fill={teal}>MMLU</tspan>) / 3
+        </T>
       </g>
-      <g transform="translate(906 0)">
-        {step < 2 ? (
-          <g className="sr-appear" key={step}>
-            <Caption x={0} y={215}>
-              {step === 0 ? 'Recipe selection' : 'Gap between the top two'}
-            </Caption>
-            <T x={-5} y={349} size={step === 0 ? 116 : 99} face="display" fill={teal}>
-              {step === 0 ? `${recipes.length} → ${seeds.length}` : `${(seeds[0].mean - seeds[1].mean).toFixed(2)} pp`}
-            </T>
+      {!intro && (
+        <g className="sr-appear" style={{ animationDelay: '0.36s' }}>
+          <g key={step === 1 ? 'ranking' : 'seeds'} className="sr-appear">
+            {step === 1 ? <Ranking /> : <SeedPlot />}
           </g>
-        ) : (
-          <g className="sr-appear" key="target">
-            <Caption x={0} y={105}>
-              MobileMoE-S, 5B tokens
-            </Caption>
-            <T x={-5} y={232} face="display" size={94} fill={teal}>
-              {pp(combine.dclm.avg, combine.data.avg)}
-            </T>
-            <KeyValue x={0} y={371} width={486} name="Tuned DCLM" value={pct(combine.dclm.avg)} />
-            <KeyValue x={0} y={452} width={486} name="Selected recipe" value={pct(combine.data.avg)} highlight />
+          <g transform="translate(906 0)">
+            {step < 3 ? (
+              <g className="sr-appear" key={step}>
+                <Caption x={0} y={215}>
+                  {step === 1 ? 'Recipe selection' : 'Gap between the top two'}
+                </Caption>
+                <T x={-5} y={349} size={step === 1 ? 116 : 99} face="display" fill={teal}>
+                  {step === 1 ? `${recipes.length} → ${seeds.length}` : `${(seeds[0].mean - seeds[1].mean).toFixed(2)} pp`}
+                </T>
+              </g>
+            ) : (
+              <g className="sr-appear" key="target">
+                <Caption x={0} y={105}>
+                  MobileMoE-S, 5B tokens
+                </Caption>
+                <T x={-5} y={232} face="display" size={94} fill={teal}>
+                  {pp(combine.dclm.avg, combine.data.avg)}
+                </T>
+                <KeyValue x={0} y={371} width={486} name="Tuned DCLM" value={pct(combine.dclm.avg)} />
+                <KeyValue x={0} y={452} width={486} name="Selected recipe" value={pct(combine.data.avg)} highlight />
+              </g>
+            )}
           </g>
-        )}
-      </g>
+        </g>
+      )}
     </Plot>
   );
 }
