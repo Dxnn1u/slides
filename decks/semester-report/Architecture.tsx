@@ -97,7 +97,7 @@ export function Ple({ step }: SceneProps) {
       <Block x={0} y={105} w={177} h={67} fill={ink} color={paper}>Token ID</Block>
       <Path d="M178 138H299" color={ink}/>
       <Block x={303} y={105} w={322} h={67}>Token embedding</Block>
-      <Path d="M626 138H1170V213" color={ink}/>
+      <Path d="M626 138H1170V220" color={ink}/>
       <Path d="M88 172V390H220"/>
       <Block x={224} y={358} w={262} h={64}>PLE lookup</Block>
       <Path d="M465 173V239"/>
@@ -107,10 +107,11 @@ export function Ple({ step }: SceneProps) {
       <circle cx={625} cy={390} r={30} fill={teal}/>
       <T x={625} y={402} size={38} fill={paper} anchor="middle">+</T>
       <T x={625} y={465} size={26} anchor="middle" fill={teal}>Split by layer</T>
+      <Path d="M656 390H714 M714 257V523" arrow={false} />
       {range(3).map(i => {
-        const y=250+i*133;
+        const y = 390 + (i - 1) * 133;
         return <g key={i}>
-          <Path d={`M656 390H714V${y}H779`} />
+          <Path d={`M714 ${y}H779`} />
           <Block x={784} y={y-30} w={140} h={60} fill={i===1?teal:paper} color={i===1?paper:teal}>Slice {i+1}</Block>
           <Path d={`M925 ${y}H1035`} />
           <Block x={1040} y={y-33} w={260} h={66} stroke={i===1?teal:faint}>Layer {i+1}</Block>

@@ -48,12 +48,10 @@ function Formula({
   );
 }
 
-// The three columns keep the same gradient entries and change only the scope
-// of the update. All three formulas remain available on the printed slide.
 const updates = [
-  ['AdamW', 'Element-wise scaling', '\\hat m_{ij}/(\\sqrt{\\hat v_{ij}}+\\epsilon)'],
-  ['Muon', 'Orthogonalization', 'M = U\\Sigma V^\\top \\;\\mapsto\\; UV^\\top'],
-  ['Shampoo', 'Two-sided preconditioning', 'L^{-1/4}\\,G\\,R^{-1/4}'],
+  ['AdamW', 'Gradient scales vary by weight', 'Adapt each weight’s step size'],
+  ['Muon', 'A few directions dominate', 'Balance the matrix directions'],
+  ['Shampoo', 'Gradients move together', 'Use row and column correlations'],
 ] as const;
 function UpdateMatrix({ method }: { method: number }) {
   const values = [
@@ -93,12 +91,6 @@ function UpdateMatrix({ method }: { method: number }) {
           {range(6).map((i) => (
             <rect key={i} x={50 * i} y={-41} width={45} height={25} rx={2} fill="#915626" opacity={1 - i * 0.12} />
           ))}
-          <T x={-67} y={132} size={28} face="display">
-            L
-          </T>
-          <T x={311} y={-19} size={28} face="display">
-            R
-          </T>
         </>
       )}
     </g>
@@ -108,14 +100,17 @@ export function Optimizers({ step }: SceneProps) {
   return (
     <>
       <Plot label="AdamW rescales entries, Muon orthogonalizes a momentum matrix, and Shampoo uses left and right preconditioners.">
-        {updates.map(([name, detail], i) => (
+        {updates.map(([name, problem, action], i) => (
           <g key={name} transform={`translate(${220 + i * 480} 0)`}>
             <T x={0} y={56} size={51} face="display" anchor="middle" fill={step === i ? accent : ink}>
               {name}
             </T>
             <Reveal show={step >= i}>
               <T x={0} y={102} anchor="middle" size={28} fill={muted}>
-                {detail}
+                {problem}
+              </T>
+              <T x={0} y={505} anchor="middle" size={28} weight={500} fill={accent}>
+                {action}
               </T>
             </Reveal>
             <g className="sr-change" opacity={step >= i ? 1 : 0.14}>
@@ -124,9 +119,6 @@ export function Optimizers({ step }: SceneProps) {
           </g>
         ))}
       </Plot>
-      {updates.map(([name, , math], i) => (
-        <Formula key={name} x={220 + i * 480} y={520} size={33} math={math} visible={step >= i} />
-      ))}
     </>
   );
 }
@@ -151,16 +143,6 @@ function Axes({ index, step }: { index: number; step: number }) {
       </g>
       <g className="sr-change" style={{ transform: rotated ? 'rotate(-28deg)' : 'rotate(0deg)' }}>
         <Path d="M-181 0H181 M0 135V-135" color={muted} arrow={false} width={2} />
-        {turn && (
-          <>
-            <T x={189} y={6} face="display" size={28}>
-              q₁
-            </T>
-            <T x={-9} y={-150} face="display" size={28}>
-              q₂
-            </T>
-          </>
-        )}
       </g>
       <Path d="M0 0L55 -104" width={final ? 2 : 5} color={final ? faint : ink} />
       {(turn || final) && (
@@ -177,11 +159,16 @@ export function Soap({ step }: SceneProps) {
   return (
     <>
       <Plot label="Shampoo supplies an eigenbasis. Adam adapts the coordinates there. Rotate the result back into weight space.">
-        {['Shampoo eigenbasis', 'Adam update', 'Original basis'].map((a, i) => (
+        {['Find the axes', 'Adjust the step', 'Rotate back'].map((a, i) => (
           <Fragment key={a}>
             <T x={220 + i * 480} y={62} size={43} face="display" anchor="middle" fill={i === step ? accent : ink}>
               {a}
             </T>
+            <Reveal show={step >= i}>
+              <T x={220 + i * 480} y={510} size={28} anchor="middle" fill={muted}>
+                {['Shampoo finds shared directions', 'Adam scales each direction', 'Update the original weights'][i]}
+              </T>
+            </Reveal>
             <g className="sr-change" opacity={step >= i ? 1 : 0.18}>
               <Axes index={i} step={step} />
             </g>
@@ -193,11 +180,6 @@ export function Soap({ step }: SceneProps) {
           </Fragment>
         ))}
       </Plot>
-      {['G^\\prime = Q_L^\\top G Q_R', 'U^\\prime = \\mathrm{Adam}(G^\\prime)', 'U = Q_L U^\\prime Q_R^\\top'].map(
-        (math, i) => (
-          <Formula key={math} x={220 + 480 * i} y={520} size={36} math={math} visible={i <= step} />
-        ),
-      )}
     </>
   );
 }
@@ -230,7 +212,6 @@ export function JointSweep({ step }: SceneProps) {
         <circle cx={380} cy={178} r={28} fill="none" stroke="#a25b19" strokeWidth={4} />
       </Reveal>
       <Caption x={380} y={552} anchor="middle">Global batch size</Caption>
-      <T x={800} y={32} fill={muted} size={25}>Illustration · Fixed token budget</T>
       {explanations.map(([action, detail], i) => (
         <Reveal key={action} show={step >= i}>
           <T x={800} y={122 + 172*i} size={41} weight={500} fill={step === i ? accent : ink}>{action}</T>
@@ -242,27 +223,27 @@ export function JointSweep({ step }: SceneProps) {
 }
 
 export function AdamUpdate({ step }: SceneProps) {
-  return <>
-    <Plot label="AdamW tracks the gradient and its square separately, corrects initialization bias and decays the weight separately.">
-      <Caption x={0} y={34}>Gradient</Caption>
-      <Caption x={340} y={34}>Moving averages</Caption>
-      <Caption x={995} y={34}>Bias correction</Caption>
-      <Path d="M130 224H200V128H302" />
-      <Path d="M200 224V307H302" />
-      {[128,307].map(y => <Path key={y} d={`M790 ${y}H942`} />)}
-      <Reveal show={step > 0}>
-        <Line x={0} x2={1400} y={399} />
-        <T x={0} y={488} size={32} weight={500}>Weight update</T>
-        <T x={0} y={537} fill={muted} size={25}>α = LR   ·   λ = weight decay</T>
-      </Reveal>
+  return (
+    <Plot label="Adam adapts a combined gradient and L2 penalty. AdamW applies weight decay separately.">
+      {['Adam with L2', 'AdamW'].map((method, i) => (
+        <Reveal key={method} show={step >= i}>
+          <g transform={`translate(0 ${i * 288})`}>
+            <T x={0} y={70} size={44} weight={500} fill={i ? accent : ink}>{method}</T>
+            <T x={0} y={137} size={31} fill={muted}>
+              {i ? 'Decay stays independent of gradient history.' : 'Gradient history changes the penalty’s effect.'}
+            </T>
+            {(i ? ['Gradient', 'Adapt the step', 'Apply separate decay'] : ['Gradient and L2 penalty', 'Adapt both together', 'Update the weight']).map((label, j) => (
+              <g key={label}>
+                <T x={191 + j * 500} y={227} size={32} weight={500} anchor="middle" fill={i && j === 2 ? accent : ink}>{label}</T>
+                {j < 2 && <Path d={`M${385 + j * 500} 216h112`} />}
+              </g>
+            ))}
+          </g>
+        </Reveal>
+      ))}
+      <Line x={0} x2={1400} y={277} />
     </Plot>
-    <Formula x={65} y={224} size={51} math="g_t" />
-    <Formula x={543} y={128} size={34} math={String.raw`m_t=\beta_1 m_{t-1}+(1-\beta_1)g_t`} />
-    <Formula x={543} y={307} size={34} math={String.raw`v_t=\beta_2 v_{t-1}+(1-\beta_2)g_t^2`} />
-    <Formula x={1144} y={128} size={36} math={String.raw`\hat m_t=\frac{m_t}{1-\beta_1^t}`} />
-    <Formula x={1144} y={307} size={36} math={String.raw`\hat v_t=\frac{v_t}{1-\beta_2^t}`} />
-    <Formula x={861} y={496} size={43} visible={step > 0} math={String.raw`w_t=(1-\alpha_t\lambda)w_{t-1}-\alpha_t\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}`} />
-  </>;
+  );
 }
 
 const schedules = [
@@ -298,32 +279,26 @@ export function Schedules({ step }: SceneProps) {
   </>;
 }
 
-export function WeightDecay({step}: SceneProps) {
-  return <>
-    <Plot label="Isolate AdamW shrinkage by omitting the gradient update. Compare weight decay candidates with the same LR schedule and token budget.">
-      <Caption x={0} y={36}>AdamW shrinkage alone</Caption>
-      {['No decay', 'Mild decay', 'Stronger decay'].map((label,i) => (
-        <g key={label} transform={`translate(0 ${218+i*128})`}>
-          <T x={0} y={10} size={28}>{label}</T>
-          <Line x={240} x2={710} y={0} width={9} color="#dbe6e3" />
-          <Line x={240} x2={710-i*114} y={0} width={9} color={accent} />
-          <circle cx={710-i*114} r={13} fill={accent}/>
+export function WeightDecay({ step }: SceneProps) {
+  return (
+    <Plot label="Compare decay settings under the same training conditions, then repeat after changing the learning rate schedule.">
+      {[
+        ['Keep fixed', 'LR schedule, batch size and token budget'],
+        ['Vary', 'Weight decay from zero to strong'],
+        ['Compare', 'Validation loss at the same token count'],
+      ].map(([action, detail], i) => (
+        <g key={action} transform={`translate(0 ${85 + 128 * i})`}>
+          <T x={0} y={0} fill={accent} size={38} weight={500}>{action}</T>
+          <T x={375} y={0} size={38}>{detail}</T>
+          <Line x={0} x2={1400} y={49} />
         </g>
       ))}
-      <T x={240} y={549} size={25} fill={muted}>Remaining weight magnitude · schematic</T>
-      <Reveal show={step>0}>
-        <Caption x={840} y={36}>How to tune λ</Caption>
-        {['Fix the LR schedule', 'Vary weight decay', 'Compare validation loss'].map((t,i) => (
-          <g key={t}>
-            <T x={842} y={150+i*154} size={39} weight={500}>{t}</T>
-            {i<2 && <Path d={`M868 ${177+i*154}v65`}/>}
-          </g>
-        ))}
-        <T x={842} y={549} size={26} fill={muted}>Keep batch size and token budget fixed.</T>
+      <Reveal show={step > 0}>
+        <T x={0} y={492} size={40} weight={500}>Changed the LR schedule?</T>
+        <T x={0} y={553} size={32} fill={accent}>Retest weight decay. The learning rate also controls how much weights shrink.</T>
       </Reveal>
     </Plot>
-    <Formula x={346} y={114} size={38} math={String.raw`w\leftarrow(1-\alpha_t\lambda)w`} />
-  </>;
+  );
 }
 
 export function Scaling({ step }: SceneProps) {

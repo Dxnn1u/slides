@@ -28,14 +28,14 @@
 | 04 · 00:16 · 12 | **One training step** | 從 dataset 抽樣到一次權重更新。 | 光點走完一輪，顯示步數與每步耗時的關係。 |
 | 05 · 00:28 · 12 | **Six ways to improve training efficiency** | 依序標出六個研究方向。 | 依講稿推進。 |
 | 06 · 00:40 · 10 | **01 Optimizer Design** · 日照雪峰 | 同一個梯度，更新方向由什麼決定？ | 章名掀開，雪坡淡成下一頁的暖白背景。 |
-| 07 · 00:50 · 25 | **How AdamW updates a weight** | 梯度分成方向與尺度兩路，修正偏差後顯示完整更新式。 | 依講稿推進。 |
-| 08 · 01:15 · 40 | **Weight updates** 同一個二維權重矩陣，三欄並列 AdamW、Muon 和 Shampoo。 | 文獻。AdamW 按元素累積一、二階動量並解耦權重衰減。Muon 對矩陣動量做近似正交化。Shampoo 用列與欄的二階統計做左右預調節。這是三個觀察更新的角度，沒有做勝負比較。 | 先點亮 AdamW 的一格 → 中欄標出 Muon 處理的整塊矩陣 → 右欄顯示 Shampoo 的 L 和 R，三個更新式同時保留。 |
-| 09 · 01:55 · 55 | **Adam + Shampoo = SOAP**。沿用三欄排版，依序畫出換基底、Adam 更新、轉回原座標。 | 文獻。Shampoo 的統計給出基底，Adam 在該基底逐元素調整，最後轉回原座標。加號代表分工。口頭接「換了更新規則，原來的 LR 還合適嗎？」 | 顯示傾斜的二維分布 → 座標軸轉向特徵向量，畫出調整後的方向 → 最後一幅的座標轉回，保留更新箭頭。 |
+| 07 · 00:50 · 25 | **Why separate weight decay in AdamW?** | 先看 Adam 如何連帶調整 L2 懲罰，再看 AdamW 如何把權重衰減分開處理。 | 依講稿推進。 |
+| 08 · 01:15 · 40 | **What does each optimizer fix?** 同一個二維權重矩陣，三欄並列 AdamW、Muon 和 Shampoo。 | 文獻。AdamW 按元素累積一、二階動量並解耦權重衰減。Muon 對矩陣動量做近似正交化。Shampoo 用列與欄的二階統計做左右預調節。這是三個觀察更新的角度，沒有做勝負比較。 | 先點亮 AdamW 的一格 → 中欄標出 Muon 處理的整塊矩陣 → 右欄標出 Shampoo 同時觀察的行與列。 |
+| 09 · 01:55 · 55 | **SOAP finds better axes for Adam**。沿用三欄排版，依序畫出換基底、Adam 更新、轉回原座標。 | 文獻。Shampoo 的統計給出基底，Adam 在該基底逐元素調整，最後轉回原座標。口頭接「換了更新規則，原來的 LR 還合適嗎？」 | 顯示傾斜的二維分布 → 座標軸轉向特徵向量，畫出調整後的方向 → 最後一幅的座標轉回，保留更新箭頭。 |
 | 10 · 02:50 · 10 | **LR Schedulers** | 湖景章節頁。 | 依講稿推進。 |
 | 11 · 03:00 · 50 | **Learning rate schedules** | 共用暖身段，疊加 WSD、cosine 和 polynomial 三條示意曲線。 | 依講稿推進。 |
 | 12 · 03:50 · 10 | **HP Tuning & Transfer** | 調參要同時考慮哪些變數？ | 霧中針葉林淡接搜尋網格。 |
 | 13 · 04:00 · 55 | **Batch size and learning rate** | 固定中間 batch 掃 LR → 沿選中的 LR 掃 batch → 展開完整網格。 | 依講稿推進。 |
-| 14 · 04:55 · 35 | **Tuning weight decay** | 示意 AdamW 收縮項與控制變因。這是建議的調參方法，沒有宣稱實測最佳值。 | 依講稿推進。 |
+| 14 · 04:55 · 35 | **Tuning weight decay** | 固定訓練條件，比較不同衰減強度的驗證 loss，換排程再測。這是建議的調參方法，沒有宣稱實測最佳值。 | 依講稿推進。 |
 | 15 · 05:30 · 40 | **Loss forecast for a 750M model** 參數量、資料量與 eval loss。 | 實測與外推。由 Chinchilla 的 N、D 問題切入，我們自行選定約 200 tokens / parameter，150M、300M、500M 的 loss 為 2.7821、2.4756、2.3347。三點估三參數，還需要獨立驗證。 | 顯示實測點 → 實線擬合 → 虛線和空心點外推到 750M 的 2.2575。 |
 | 16 · 06:10 · 55 | **Learning rate transfer** 同一個小模型，橫向加寬標 μP，縱向加深標 CompleteP。 | 文獻。μP 透過參數化與各類參數的 LR 縮放，讓小模型調出的基準超參數可跨寬度使用。CompleteP 進一步處理殘差深度縮放與深層特徵學習。判斷。換 MoE 或 optimizer 後在預測 LR 周圍做小掃描。 | 固定基準模型 → 拉寬模型 → 疊高 residual blocks，回到 實驗記錄 的 300M → 500M LR transfer，提醒要在附近補測。 |
 | 17 · 07:05 · 10 | **04 Data** · 海水與白浪 | 資料量決定後，這 5B tokens 該讀什麼？ | 白浪淡成背景，主圖沿用海水色階。 |
@@ -75,5 +75,5 @@
 - 第 18–19 頁參考 [RegMix](https://arxiv.org/abs/2407.01492)、[RegMix-D](https://arxiv.org/abs/2606.18663)、[Olmix](https://arxiv.org/abs/2602.12237)、[DataDecide](https://arxiv.org/abs/2504.11393)。成本和適用條件為本次報告建議的討論角度。
 - 第 21–26 頁參考 [Switch Transformer 圖 2](https://arxiv.org/pdf/2101.03961#page=5)、[MobileMoE](https://arxiv.org/abs/2605.27358)、[PLE](https://sebastianraschka.com/llm-architecture-gallery/per-layer-embeddings/)、[DeepSeekMoE 圖 2](https://arxiv.org/pdf/2401.06066#page=5)、[FlashAttention-3](https://arxiv.org/abs/2407.08608)。
 
-- 第 7、14 頁參考 [Adam Algorithm 1](https://arxiv.org/pdf/1412.6980#page=2) 和 [AdamW Algorithm 2](https://arxiv.org/pdf/1711.05101#page=3)，α 表示當步學習率，β₁、β₂ 是動量統計的保留係數。
+- 第 7、14 頁參考 [Adam Algorithm 1](https://arxiv.org/pdf/1412.6980#page=2) 和 [AdamW Algorithm 2](https://arxiv.org/pdf/1711.05101#page=3)。
 - 第 11 頁參考 [MiniCPM](https://arxiv.org/abs/2404.06395)、[SGDR](https://arxiv.org/abs/1608.03983) 和 [Polynomial decay](https://huggingface.co/docs/transformers/main_classes/optimizer_schedules)。曲線以相同峰值及零終值示意。
