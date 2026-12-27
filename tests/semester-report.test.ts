@@ -90,6 +90,15 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
         expect(render(true, step).match(/class="sr-transfer-dot"/g)).toHaveLength(16);
       }
     }
+    if (page.id === 'geometry') {
+      expect(slide.steps).toBe(5);
+      for (const overview of [render(true, 0), html]) {
+        expect(overview.match(/data-focused="false"/g)).toHaveLength(3);
+      }
+      for (let step = 1; step <= 3; step++) {
+        expect(render(true, step).match(/data-focused="true"/g)).toHaveLength(1);
+      }
+    }
     if (page.id === 'experts') {
       for (const label of ['× N layers', 'Self-attention', 'LM head']) {
         expect(visible.split(label)).toHaveLength(3);

@@ -238,6 +238,22 @@
     height 0.55s var(--sr-ease),
     r 0.4s var(--sr-ease);
 }
+.sr .sr-matrix-zoom {
+  transition: transform 460ms var(--sr-ease) 120ms, opacity 120ms;
+}
+/* Let the enlarged matrix clear the other columns before they reappear. */
+.sr .sr-matrix-zoom[data-focused='false'][opacity='1'] {
+  transition: transform 460ms var(--sr-ease) 100ms, opacity 200ms 350ms;
+}
+.sr .sr-matrix-zoom[data-focused='true'] {
+  transition: transform 480ms var(--sr-ease), opacity 200ms 130ms;
+}
+.sr .sr-optimizer-detail {
+  transition: opacity 120ms;
+}
+.sr .sr-optimizer-detail[aria-hidden='false'] {
+  transition: opacity 240ms 220ms;
+}
 :where([data-deck='semester-report']) .sr .sr-reveal {
   transition: opacity 0.38s var(--sr-ease);
 }

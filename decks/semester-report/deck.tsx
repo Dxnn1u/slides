@@ -96,7 +96,7 @@ export const pages: Page[] = [
     title: 'What does each optimizer fix?',
     chapter: 1,
     seconds: 40,
-    steps: 3,
+    steps: 5,
     scene: Optimizers,
     sources: [r.adam, r.muon, r.shampoo],
   },

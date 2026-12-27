@@ -49,9 +49,24 @@ function Formula({
 }
 
 const updates = [
-  ['AdamW', 'Gradient scales vary by weight', 'Adapt each weight’s step size'],
-  ['Muon', 'A few directions dominate', 'Balance the matrix directions'],
-  ['Shampoo', 'Gradients move together', 'Use row and column correlations'],
+  {
+    name: 'AdamW',
+    problem: 'Gradient scales vary by weight',
+    action: 'Adapt each weight’s step size',
+    detail: ['Track the typical gradient size for', 'each weight and scale its step accordingly.'],
+  },
+  {
+    name: 'Muon',
+    problem: 'A few directions dominate',
+    action: 'Balance the matrix directions',
+    detail: ['Make the momentum matrix nearly', 'orthogonal to balance its directions.'],
+  },
+  {
+    name: 'Shampoo',
+    problem: 'Gradients move together',
+    action: 'Use row and column correlations',
+    detail: ['Track how rows and columns vary together.', 'Use both patterns to adjust the update.'],
+  },
 ] as const;
 function UpdateMatrix({ method }: { method: number }) {
   const values = [
@@ -97,29 +112,40 @@ function UpdateMatrix({ method }: { method: number }) {
   );
 }
 export function Optimizers({ step }: SceneProps) {
+  const overview = step === 0 || step === updates.length + 1;
   return (
-    <>
-      <Plot label="AdamW rescales entries, Muon orthogonalizes a momentum matrix, and Shampoo uses left and right preconditioners.">
-        {updates.map(([name, problem, action], i) => (
-          <g key={name} transform={`translate(${220 + i * 480} 0)`}>
-            <T x={0} y={56} size={51} face="display" anchor="middle" fill={step === i ? accent : ink}>
-              {name}
-            </T>
-            <Reveal show={step >= i}>
-              <T x={0} y={102} anchor="middle" size={28} fill={muted}>
-                {problem}
-              </T>
-              <T x={0} y={505} anchor="middle" size={28} weight={500} fill={accent}>
-                {action}
-              </T>
+    <Plot label="AdamW adjusts each weight, Muon balances matrix directions and Shampoo tracks row and column correlations.">
+      {updates.map(({ name, problem, action, detail }, i) => {
+        const selected = step === i + 1;
+        const x = 220 + i * 480;
+        return (
+          <g key={name}>
+            <Reveal show={overview} delay={310}>
+              <T x={x} y={56} size={51} face="display" anchor="middle">{name}</T>
+              <T x={x} y={102} anchor="middle" size={28} fill={muted}>{problem}</T>
+              <T x={x} y={505} anchor="middle" size={28} weight={500} fill={accent}>{action}</T>
             </Reveal>
-            <g className="sr-change" opacity={step >= i ? 1 : 0.14}>
+            <g
+              className="sr-matrix-zoom"
+              data-focused={selected}
+              opacity={overview || selected ? 1 : 0}
+              style={{
+                transform: selected ? 'translate(300px, -240px) scale(1.8)' : `translate(${x}px, 0)`,
+              }}
+            >
               <UpdateMatrix method={i} />
             </g>
+            <g className="sr-optimizer-detail" opacity={selected ? 1 : 0} aria-hidden={!selected}>
+              <T x={620} y={110} size={67} face="display" fill={accent}>{name}</T>
+              <Caption x={620} y={219}>Problem</Caption>
+              <T x={620} y={278} size={47} weight={500}>{problem}</T>
+              <Caption x={620} y={387}>Approach</Caption>
+              {detail.map((line, index) => <T key={line} x={620} y={445 + index * 50} size={36}>{line}</T>)}
+            </g>
           </g>
-        ))}
-      </Plot>
-    </>
+        );
+      })}
+    </Plot>
   );
 }
 function Axes({ index, step }: { index: number; step: number }) {

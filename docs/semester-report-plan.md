@@ -8,7 +8,7 @@
 
 以 MobileMoE-S 為貫穿案例。實驗分數為 qa_rc、basic_skills、MMLU 等權平均，差值用百分點（pp）。下文「實測」已對照晨恩 & 晟甫的 Notion 實驗日誌與 Upwash 記錄，未重新跑實驗。「文獻」講方法，「判斷」是建議的團隊觀點，「示意」只畫機制。台上用「我們量到」「論文提出」「下次我們會」區分。
 
-[簡報原始碼](../decks/semester-report/deck.tsx)包含 28 頁，共 55 個狀態。可搭配[中文逐頁講稿](../decks/semester-report/SPEAKER_NOTES.md)與[數據和引用來源](../decks/semester-report/evidence.ts)排練。
+[簡報原始碼](../decks/semester-report/deck.tsx)包含 28 頁，共 57 個狀態。可搭配[中文逐頁講稿](../decks/semester-report/SPEAKER_NOTES.md)與[數據和引用來源](../decks/semester-report/evidence.ts)排練。
 
 ## 試播與匯出
 
@@ -18,7 +18,7 @@
 
 ## 逐頁分鏡
 
-這份分鏡對應完成版。動畫欄的箭頭表示閱讀順序。第 19 頁手動推進三次，其餘每頁最多兩次。
+這份分鏡對應完成版。動畫欄的箭頭表示閱讀順序。第 8 頁手動推進四次，第 19 頁三次，其餘每頁最多兩次。
 
 | 頁／起點／秒 | 標題與畫面 | 講者重點 | 動畫 |
 |---|---|---|---|
@@ -29,7 +29,7 @@
 | 05 · 00:28 · 12 | **Six ways to improve training efficiency** | 依序標出六個研究方向。 | 依講稿推進。 |
 | 06 · 00:40 · 10 | **01 Optimizer Design** · 日照雪峰 | 同一個梯度，更新方向由什麼決定？ | 章名掀開，雪坡淡成下一頁的暖白背景。 |
 | 07 · 00:50 · 25 | **Why separate weight decay in AdamW?** | 先看 Adam 如何連帶調整 L2 懲罰，再看 AdamW 如何把權重衰減分開處理。 | 依講稿推進。 |
-| 08 · 01:15 · 40 | **What does each optimizer fix?** 同一個二維權重矩陣，三欄並列 AdamW、Muon 和 Shampoo。 | 文獻。AdamW 按元素累積一、二階動量並解耦權重衰減。Muon 對矩陣動量做近似正交化。Shampoo 用列與欄的二階統計做左右預調節。這是三個觀察更新的角度，沒有做勝負比較。 | 先點亮 AdamW 的一格 → 中欄標出 Muon 處理的整塊矩陣 → 右欄標出 Shampoo 同時觀察的行與列。 |
+| 08 · 01:15 · 40 | **What does each optimizer fix?** 同一個二維權重矩陣，三欄並列 AdamW、Muon 和 Shampoo。 | 文獻。AdamW 按元素累積一、二階動量並解耦權重衰減。Muon 對矩陣動量做近似正交化。Shampoo 用列與欄的二階統計做左右預調節。這是三個觀察更新的角度，沒有做勝負比較。 | 三欄總覽 → 放大 AdamW 的單格 → 放大 Muon 的整張矩陣 → 放大 Shampoo 的行列統計 → 回到總覽銜接 SOAP。 |
 | 09 · 01:55 · 55 | **SOAP finds better axes for Adam**。沿用三欄排版，依序畫出換基底、Adam 更新、轉回原座標。 | 文獻。Shampoo 的統計給出基底，Adam 在該基底逐元素調整，最後轉回原座標。口頭接「換了更新規則，原來的 LR 還合適嗎？」 | 顯示傾斜的二維分布 → 座標軸轉向特徵向量，畫出調整後的方向 → 最後一幅的座標轉回，保留更新箭頭。 |
 | 10 · 02:50 · 10 | **LR Schedulers** | 湖景章節頁。 | 依講稿推進。 |
 | 11 · 03:00 · 50 | **Learning rate schedules** | 共用暖身段，疊加 WSD、cosine 和 polynomial 三條示意曲線。 | 依講稿推進。 |
