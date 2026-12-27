@@ -3,7 +3,6 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import {
   accent,
-  blue,
   Caption,
   faint,
   ink,
@@ -17,7 +16,6 @@ import {
   range,
   Reveal,
   T,
-  teal,
   type SceneProps,
 } from './Art';
 import { dense, pp, predict, stageOne, stageTwo, sweepBatches, sweepLrs, winner } from './evidence';
@@ -74,7 +72,7 @@ function UpdateMatrix({ method }: { method: number }) {
           width={45}
           height={45}
           rx={3}
-          fill={method === 0 && i === 9 ? ink : blue}
+          fill={method === 0 && i === 9 ? ink : accent}
           opacity={method === 0 ? (i === 9 ? 1 : 0.16) : 0.12 + v * 0.88}
         />
       ))}
@@ -92,10 +90,10 @@ function UpdateMatrix({ method }: { method: number }) {
       ) : (
         <>
           {range(5).map((i) => (
-            <rect key={i} x={-41} y={50 * i} width={25} height={45} rx={2} fill={teal} opacity={0.4 + i * 0.15} />
+            <rect key={i} x={-41} y={50 * i} width={25} height={45} rx={2} fill="#915626" opacity={0.4 + i * 0.15} />
           ))}
           {range(6).map((i) => (
-            <rect key={i} x={50 * i} y={-41} width={45} height={25} rx={2} fill={teal} opacity={1 - i * 0.12} />
+            <rect key={i} x={50 * i} y={-41} width={45} height={25} rx={2} fill="#915626" opacity={1 - i * 0.12} />
           ))}
           <T x={-67} y={132} size={28} face="display">
             L
@@ -114,7 +112,7 @@ export function Optimizers({ step }: SceneProps) {
       <Plot label="AdamW rescales entries, Muon orthogonalizes a momentum matrix, and Shampoo uses left and right preconditioners.">
         {updates.map(([name, detail], i) => (
           <g key={name} transform={`translate(${220 + i * 480} 0)`}>
-            <T x={0} y={56} size={51} face="display" anchor="middle" fill={step === i ? blue : ink}>
+            <T x={0} y={56} size={51} face="display" anchor="middle" fill={step === i ? accent : ink}>
               {name}
             </T>
             <Reveal show={step >= i}>
@@ -142,7 +140,15 @@ function Axes({ index, step }: { index: number; step: number }) {
     <g transform={`translate(${220 + index * 480} 291) scale(0.89)`}>
       <g transform="rotate(-28)">
         {[1, 0.76, 0.5, 0.25].map((k, i) => (
-          <ellipse key={i} rx={176 * k} ry={78 * k} fill={blue} fillOpacity=".04" stroke="#99c9df" strokeWidth="1.8" />
+          <ellipse
+            key={i}
+            rx={176 * k}
+            ry={78 * k}
+            fill={accent}
+            fillOpacity=".04"
+            stroke="#8ebbbe"
+            strokeWidth="1.8"
+          />
         ))}
       </g>
       <g className="sr-change" style={{ transform: rotated ? 'rotate(-28deg)' : 'rotate(0deg)' }}>
@@ -161,8 +167,8 @@ function Axes({ index, step }: { index: number; step: number }) {
       <Path d="M0 0L55 -104" width={final ? 2 : 5} color={final ? faint : ink} />
       {(turn || final) && (
         <g>
-          <path d="M0 0L117 -62L95 -103" stroke={teal} strokeDasharray="5 5" strokeWidth={2} fill="none" />
-          <Path animated d="M0 0L95 -103" width={5} color={teal} />
+          <path d="M0 0L117 -62L95 -103" stroke="#915626" strokeDasharray="5 5" strokeWidth={2} fill="none" />
+          <Path animated d="M0 0L95 -103" width={5} color="#915626" />
         </g>
       )}
       <circle r={6} fill={ink} />
@@ -175,7 +181,7 @@ export function Soap({ step }: SceneProps) {
       <Plot label="Shampoo supplies an eigenbasis. Adam adapts the coordinates there. Rotate the result back into weight space.">
         {['Shampoo eigenbasis', 'Adam update', 'Original basis'].map((a, i) => (
           <Fragment key={a}>
-            <T x={220 + i * 480} y={62} size={43} face="display" anchor="middle" fill={i === step ? blue : ink}>
+            <T x={220 + i * 480} y={62} size={43} face="display" anchor="middle" fill={i === step ? accent : ink}>
               {a}
             </T>
             <g className="sr-change" opacity={step >= i ? 1 : 0.18}>
@@ -201,7 +207,7 @@ export function Soap({ step }: SceneProps) {
 export function Heatmap({ step }: SceneProps) {
   const row = step === 0 ? 2 : 4,
     column = step === 0 ? 0 : 2;
-  const heat = ['#e1f0f6', '#cae7f4', '#afd9ec', '#8cc8e4', '#72b9de', '#52a5cd', '#237aa8', '#135f93', '#084875'];
+  const heat = ['#e6efe6', '#d3e5d4', '#b9d7c4', '#a2cbb0', '#8abb9b', '#71ac91', '#36785e', '#226547', '#124b37'];
   const left = 208,
     top = 100,
     width = 228,
@@ -250,7 +256,7 @@ export function Heatmap({ step }: SceneProps) {
         <rect x={5} y={5} width={212} height={67} rx={1} stroke={paper} strokeWidth={3} fill="none" />
       </g>
       <Caption x={0} y={562}>
-        Lab 8 mean (%) · AdamW 1.5× · WSD decay 40%
+        Mean score (%) · AdamW 1.5× · WSD decay 40%
       </Caption>
       {[2, 4].map((r, i) => {
         const best = i ? 2 : 0,
@@ -286,7 +292,7 @@ export function TwoRates({ step }: SceneProps) {
         AdamW / Muon LR
       </Caption>
       <Caption x={862} y={46} anchor="end">
-        Lab 8 mean (%) · Batch {winner.batch}
+        Mean score (%) · Batch {winner.batch}
       </Caption>
       {[39, 39.2, 39.4, 39.6].map((n) => (
         <g key={n}>
@@ -366,11 +372,11 @@ export function Scaling({ step }: SceneProps) {
           </g>
         ))}
         <Reveal show={step >= 1}>
-          <path d={curve(dense[0].parameters, dense[2].parameters)} stroke={blue} strokeWidth={4} fill="none" />
+          <path d={curve(dense[0].parameters, dense[2].parameters)} stroke={accent} strokeWidth={4} fill="none" />
         </Reveal>
         {dense.map(({ parameters: n, loss, tokens }) => (
           <g key={n}>
-            <circle cx={x(n)} cy={y(loss)} r={11} fill={blue} stroke="white" strokeWidth={3} />
+            <circle cx={x(n)} cy={y(loss)} r={11} fill={accent} stroke="white" strokeWidth={3} />
             <T x={x(n) + 22} y={y(loss) - (n < 200 ? 27 : 12)} weight={620} size={31}>
               {loss.toFixed(4)}
             </T>
@@ -389,15 +395,21 @@ export function Scaling({ step }: SceneProps) {
           Tokens
         </T>
         <Reveal show={step === 2}>
-          <path d={curve(dense[2].parameters, 750)} stroke={teal} strokeWidth={4} strokeDasharray="9 9" fill="none" />
-          <circle cx={x(750)} cy={y(predict(750))} r={12} stroke={teal} fill={paper} strokeWidth={4} />
-          <T x={x(750)} y={497} size={27} anchor="middle" fill={teal}>
+          <path
+            d={curve(dense[2].parameters, 750)}
+            stroke="#96601a"
+            strokeWidth={4}
+            strokeDasharray="9 9"
+            fill="none"
+          />
+          <circle cx={x(750)} cy={y(predict(750))} r={12} stroke="#96601a" fill={paper} strokeWidth={4} />
+          <T x={x(750)} y={497} size={27} anchor="middle" fill="#96601a">
             750M
           </T>
-          <T x={x(750)} y={540} size={24} anchor="middle" fill={teal}>
+          <T x={x(750)} y={540} size={24} anchor="middle" fill="#96601a">
             ≈150B
           </T>
-          <T x={x(750)} y={y(predict(750)) - 28} size={31} anchor="middle" fill={teal} weight={630}>
+          <T x={x(750)} y={y(predict(750)) - 28} size={31} anchor="middle" fill="#96601a" weight={630}>
             {predict(750).toFixed(4)}
           </T>
         </Reveal>
@@ -406,14 +418,14 @@ export function Scaling({ step }: SceneProps) {
             Chinchilla
           </Caption>
           <Caption x={0} y={271}>
-            Lab 6
+            Our fit
           </Caption>
           <T x={459} y={271} anchor="end" size={26} fill={ink}>
             ≈200 tokens / parameter
           </T>
         </g>
         <Reveal show={step === 2}>
-          <T x={x(750)} y={y(predict(750)) - 102} size={27} anchor="middle" fill={teal}>
+          <T x={x(750)} y={y(predict(750)) - 102} size={27} anchor="middle" fill="#96601a">
             Forecast
           </T>
         </Reveal>
@@ -444,7 +456,7 @@ export function Transfer({ step }: SceneProps) {
                 width={w}
                 height={28}
                 rx={3}
-                fill={j >= 4 ? teal : i > 0 && step >= 1 ? blue : muted}
+                fill={j >= 4 ? '#96601a' : i > 0 && step >= 1 ? accent : muted}
                 opacity={j < h ? 0.58 + 0.42 * (1 - j / 8) : 0}
               />
             ))}
@@ -458,7 +470,7 @@ export function Transfer({ step }: SceneProps) {
       })}
       <Reveal show={step === 2}>
         <T x={700} y={564} size={30} anchor="middle" weight={500} fill={accent}>
-          Lab 6　300M → 500M
+          300M → 500M
         </T>
       </Reveal>
     </Plot>

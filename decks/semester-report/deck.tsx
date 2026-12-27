@@ -7,8 +7,10 @@ import { Experts, Ple, Routing } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
 import { Takeaway, SweepDetail, RankDetail, Interaction, Bench } from './Results';
 import { refs as r, type Source } from './evidence';
-import clouds from './assets/clouds.jpg';
-import ripples from './assets/ripples.jpg';
+import snow from './assets/snow.jpg';
+import forest from './assets/forest.jpg';
+import lake from './assets/lake.jpg';
+import reflection from './assets/reflection.jpg';
 import horizon from './assets/horizon.jpg';
 import surf from './assets/surf.jpg';
 import flock from './assets/flock.jpg';
@@ -20,23 +22,23 @@ export const chapters = [
   {
     title: 'Optimizer Design',
     id: 'optimizer',
-    src: clouds,
-    focus: '50% 88%',
-    color: '#106696',
+    src: snow,
+    focus: '50% 0%',
+    color: '#296b73',
   },
   {
     title: 'HP Tuning',
     id: 'tuning',
-    src: ripples,
+    src: forest,
     focus: '50%',
-    color: '#095f96',
+    color: '#196043',
   },
   {
     title: 'HP Transfer',
     id: 'transfer',
-    src: horizon,
-    focus: '50% 44%',
-    color: '#146b95',
+    src: lake,
+    focus: '50%',
+    color: '#24598a',
   },
   {
     title: 'Data',
@@ -49,7 +51,7 @@ export const chapters = [
     title: 'Architecture',
     id: 'architecture',
     src: flock,
-    focus: '50% 32%',
+    focus: '50% var(--flock-y, 32%)',
     color: '#006b79',
   },
   {
@@ -69,6 +71,7 @@ type Page = {
   steps: number;
   kind?: 'cover' | 'photo' | 'end' | 'appendix';
   scene?: ComponentType<SceneProps>;
+  lab?: 6 | 7 | 8;
   sources?: Source[];
 };
 const divider = (n: number): Page => ({
@@ -96,6 +99,7 @@ export const pages: Page[] = [
   divider(2),
   {
     id: 'heatmap',
+    lab: 8,
     title: 'Batch size and learning rate',
     chapter: 2,
     seconds: 55,
@@ -105,6 +109,7 @@ export const pages: Page[] = [
   },
   {
     id: 'rates',
+    lab: 8,
     title: 'Tuning AdamW alongside Muon',
     chapter: 2,
     seconds: 45,
@@ -115,6 +120,7 @@ export const pages: Page[] = [
   divider(3),
   {
     id: 'forecast',
+    lab: 6,
     title: 'Loss forecast for a 750M model',
     chapter: 3,
     seconds: 40,
@@ -124,6 +130,7 @@ export const pages: Page[] = [
   },
   {
     id: 'width',
+    lab: 6,
     title: 'Learning rate transfer',
     chapter: 3,
     seconds: 55,
@@ -134,6 +141,7 @@ export const pages: Page[] = [
   divider(4),
   {
     id: 'mixtures',
+    lab: 7,
     title: 'Data mixture strategies',
     chapter: 4,
     seconds: 65,
@@ -143,6 +151,7 @@ export const pages: Page[] = [
   },
   {
     id: 'screen',
+    lab: 8,
     title: 'Screening recipes with DataDecide',
     chapter: 4,
     seconds: 65,
@@ -153,6 +162,7 @@ export const pages: Page[] = [
   divider(5),
   {
     id: 'experts',
+    lab: 8,
     title: 'Expert routing in MobileMoE-S',
     chapter: 5,
     seconds: 45,
@@ -162,6 +172,7 @@ export const pages: Page[] = [
   },
   {
     id: 'ple',
+    lab: 8,
     title: 'Per-layer embeddings (PLE)',
     chapter: 5,
     seconds: 50,
@@ -171,6 +182,7 @@ export const pages: Page[] = [
   },
   {
     id: 'router',
+    lab: 8,
     title: 'Router balance and stability',
     chapter: 5,
     seconds: 50,
@@ -190,6 +202,7 @@ export const pages: Page[] = [
   },
   {
     id: 'kernels',
+    lab: 6,
     title: 'GPU scheduling and kernel fusion',
     chapter: 6,
     seconds: 45,
@@ -199,6 +212,7 @@ export const pages: Page[] = [
   },
   {
     id: 'distributed',
+    lab: 8,
     title: 'Distributed Muon',
     chapter: 6,
     seconds: 55,
@@ -208,6 +222,7 @@ export const pages: Page[] = [
   },
   {
     id: 'takeaways',
+    lab: 8,
     title: 'MobileMoE-S at 5B tokens',
     chapter: 3,
     seconds: 40,
@@ -218,6 +233,7 @@ export const pages: Page[] = [
   },
   {
     id: 'grid',
+    lab: 8,
     title: 'Hyperparameter sweep',
     chapter: 2,
     seconds: 0,
@@ -228,6 +244,7 @@ export const pages: Page[] = [
   },
   {
     id: 'ranking',
+    lab: 8,
     title: 'Recipe rankings by evaluation',
     chapter: 4,
     seconds: 0,
@@ -238,6 +255,7 @@ export const pages: Page[] = [
   },
   {
     id: 'interaction',
+    lab: 8,
     title: 'PLE gains by dataset',
     chapter: 5,
     seconds: 0,
@@ -248,6 +266,7 @@ export const pages: Page[] = [
   },
   {
     id: 'benchmark',
+    lab: 8,
     title: 'Step time by batch size',
     chapter: 6,
     seconds: 0,
@@ -306,7 +325,12 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
       style={{ '--sr-accent': section.color } as CSSProperties}
     >
       <div className="sr-scenery" aria-hidden>
-        <img src={section.src} alt="" decoding="sync" style={{ objectPosition: section.focus }} />
+        <img
+          src={page.kind === 'cover' ? reflection : end ? horizon : section.src}
+          alt=""
+          decoding="sync"
+          style={{ objectPosition: section.focus }}
+        />
       </div>
       {page.kind === 'cover' && (
         <div className="sr-cover">
@@ -326,6 +350,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
         <>
           <header>
             <h1>{page.title}</h1>
+            {page.lab && <span className="sr-lab">Lab {page.lab}</span>}
           </header>
           <main>
             <Scene step={step} />

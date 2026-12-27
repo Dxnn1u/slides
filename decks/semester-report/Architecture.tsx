@@ -160,7 +160,7 @@ export function Ple({ step }: SceneProps) {
         ⋮
       </T>
       <Caption x={1000} y={58}>
-        Lab 8 gain at 5B tokens
+        Mean gain at 5B tokens
       </Caption>
       {pairs.map(([label, before, after], i) => (
         <g key={label} transform={`translate(1000 ${125 + i * 225})`}>

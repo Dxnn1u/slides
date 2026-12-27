@@ -63,6 +63,15 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
     const html = render(true);
     expect(html).toContain('data-still="true"');
     expect(html).not.toContain('NaN');
+    const lab = ['forecast', 'width', 'kernels'].includes(page.id)
+      ? 6
+      : page.id === 'mixtures'
+        ? 7
+        : page.scene && !['geometry', 'soap', 'parallel'].includes(page.id)
+          ? 8
+          : undefined;
+    if (lab) expect(html).toContain(`<span class="sr-lab">Lab ${lab}</span>`);
+    else expect(html).not.toContain('class="sr-lab"');
     if (page.scene) {
       expect(page.sources?.length, slide.id).toBeGreaterThan(0);
       for (const [, url] of page.sources!) expect(html).toContain(url);

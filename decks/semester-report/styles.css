@@ -105,20 +105,48 @@
   filter: blur(10px);
 }
 :where([data-deck='semester-report']) .sr[data-kind='cover'] .sr-scenery::after {
-  background: linear-gradient(180deg, #e2f6ff2e, transparent 70%, #002b4152);
+  background: linear-gradient(180deg, transparent 12%, #061d299e 45%, #061d2985 64%, transparent 95%);
 }
 :where([data-deck='semester-report']) .sr[data-kind='photo'] .sr-scenery::after {
-  background: linear-gradient(90deg, #062c4580, transparent 78%);
+  background: linear-gradient(32deg, #062c45b8, transparent 78%);
 }
-:where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='optimizer'] .sr-scenery::after,
+:where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='optimizer'] .sr-scenery::after {
+  background: linear-gradient(16deg, #062737db, #102d4099 34%, transparent 64%);
+}
+:where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='tuning'] .sr-scenery::after {
+  background: linear-gradient(75deg, #061f1cb3, transparent 80%);
+}
 :where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='transfer'] .sr-scenery::after {
-  background: linear-gradient(90deg, #eaf9ff2b, transparent);
+  background: linear-gradient(35deg, #071d37d1, transparent 72%);
+}
+:where([data-deck='semester-report']) .sr[data-section='optimizer'][data-kind='content'] .sr-scenery::after {
+  background: linear-gradient(155deg, #fcfbf7fa 40%, #fcfbf7df);
+}
+:where([data-deck='semester-report'])
+  .sr[data-section='tuning']:is([data-kind='content'], [data-kind='appendix'])
+  .sr-scenery::after {
+  background: linear-gradient(115deg, #f9fcf8ff 10%, #f4f9f3f2 85%, #f4f9f3eb);
+}
+:where([data-deck='semester-report']) .sr[data-section='transfer'][data-kind='content'] .sr-scenery::after {
+  background: linear-gradient(150deg, #f8fbfffc 52%, #edf6ffe3);
+}
+/* Keep the gap in the flock behind the heading as the projection widens. */
+:where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='architecture'] .sr-scenery {
+  --flock-y: clamp(
+    min(0px, calc(var(--stage-full-height, 900px) - 1.5 * var(--stage-full-width, 1600px))),
+    calc(0.72 * var(--stage-full-height, 900px) - 0.67 * var(--stage-full-width, 1600px)),
+    0px
+  );
+}
+:where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='acceleration'] .sr-scenery img {
+  scale: 1.13;
+  transform-origin: left center;
 }
 :where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='architecture'] .sr-scenery::after {
-  background: linear-gradient(90deg, #06283db0, #0d344757 58%, transparent);
+  background: linear-gradient(90deg, #06283db0, #0d344786 52%, transparent);
 }
 :where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='acceleration'] .sr-scenery::after {
-  background: linear-gradient(0deg, #002d4a9c, transparent 60%);
+  background: linear-gradient(28deg, #002d4aa8, transparent 65%);
 }
 :where([data-deck='semester-report']) .sr[data-kind='end'] .sr-scenery::after {
   background: linear-gradient(180deg, #eaf7ffad, #ffffffa3 56%, #f8fdff40);
@@ -132,7 +160,8 @@
 }
 :where([data-deck='semester-report']) .sr .sr-cover {
   position: absolute;
-  top: 344px;
+  top: 316px;
+  color: #fff;
   width: 100%;
   text-align: center;
 }
@@ -142,7 +171,7 @@
   font-weight: 500;
 }
 :where([data-deck='semester-report']) .sr .sr-authors {
-  margin-top: 100px;
+  margin-top: 58px;
   font-weight: 500;
   font-size: 34px;
   letter-spacing: 0.035em;
@@ -151,7 +180,7 @@
 :where([data-deck='semester-report']) .sr .sr-chapter {
   position: absolute;
   left: var(--sr-inset);
-  top: 381px;
+  top: 530px;
   color: white;
 }
 :where([data-deck='semester-report']) .sr .sr-chapter-no {
@@ -166,26 +195,22 @@
   letter-spacing: -0.046em;
   margin: 17px 0 0 -4px;
 }
-:where([data-deck='semester-report']) .sr:is([data-section='optimizer'], [data-section='transfer']) .sr-chapter {
-  color: var(--sr-ink);
-}
-:where([data-deck='semester-report']) .sr[data-section='optimizer'] .sr-chapter {
-  top: 399px;
-}
-:where([data-deck='semester-report']) .sr[data-section='transfer'] .sr-chapter {
-  top: 210px;
-}
-:where([data-deck='semester-report']) .sr[data-section='architecture'] .sr-chapter {
-  top: 405px;
-}
-:where([data-deck='semester-report']) .sr[data-section='acceleration'] .sr-chapter {
-  top: 534px;
-}
 :where([data-deck='semester-report']) .sr header {
   position: absolute;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   top: 92px;
   left: calc(var(--sr-inset) - 3px);
   right: var(--sr-inset);
+}
+:where([data-deck='semester-report']) .sr .sr-lab {
+  font-size: 40px;
+  font-weight: 600;
+  color: var(--sr-accent);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  animation: sr-appear 0.5s 0.1s var(--sr-ease) both;
 }
 :where([data-deck='semester-report']) .sr main {
   position: absolute;

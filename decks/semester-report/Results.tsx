@@ -73,7 +73,7 @@ export function SweepDetail() {
       <Caption x={0} y={41}>
         Stage 1
       </Caption>
-      <T x={0} y={144} face="display" size={56} fill={blue}>
+      <T x={0} y={144} face="display" size={56} fill={accent}>
         LR × batch
       </T>
       {[
@@ -86,7 +86,7 @@ export function SweepDetail() {
           <T x={0} y={53} size={31}>
             {name}
           </T>
-          <T x={413} y={53} size={31} weight={i ? 600 : 400} fill={i ? blue : ink} anchor="end">
+          <T x={413} y={53} size={31} weight={i ? 600 : 400} fill={i ? accent : ink} anchor="end">
             {value}
           </T>
         </g>
@@ -96,7 +96,7 @@ export function SweepDetail() {
           <Caption x={0} y={40}>
             Stage {i + 2}
           </Caption>
-          <T x={0} y={144} size={56} face="display" fill={blue}>
+          <T x={0} y={144} size={56} face="display" fill={accent}>
             {i ? 'WSD decay' : 'AdamW ratio'}
           </T>
           {rows.map(({ label, avg, reused, win }, j) => (
@@ -110,7 +110,7 @@ export function SweepDetail() {
                   reused
                 </T>
               )}
-              <T x={415} y={53} size={31} anchor="end" fill={win ? blue : ink} weight={win ? 700 : 480}>
+              <T x={415} y={53} size={31} anchor="end" fill={win ? accent : ink} weight={win ? 700 : 480}>
                 {pct(avg)}
               </T>
             </g>

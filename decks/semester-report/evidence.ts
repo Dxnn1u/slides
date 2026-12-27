@@ -22,12 +22,12 @@ const upwash = (name: string, slug: string): Source => [
 ];
 
 export const refs = {
-  lab6: log('Lab 6 (Nov 14–17)', 'Lab-6-40daca4a7ce280228d02cdf85288d3dd'),
-  forecast: log('Lab 6 forecast', 'Forecasting-for-the-750M-run-41baca4a7ce280d3a5d9e35ce3cc30fc'),
-  lab7: log('Lab 7 (Nov 19–24)', 'Lab-7-41baca4a7ce2807e9db7d8e4e4006d81'),
-  sweep: log('Lab 8 (Dec 5–6)', 'Lab-8-42baca4a7ce280229faee316f642918a'),
-  experiments: log('Lab 8 (Dec 7–8)', 'Lab-8-42baca4a7ce280229faee316f642918a'),
-  lab8: log('Lab 8 (Dec 5–8)', 'Lab-8-42baca4a7ce280229faee316f642918a'),
+  lab6: log('Experiment log (Nov 14–17)', 'Lab-6-40daca4a7ce280228d02cdf85288d3dd'),
+  forecast: log('Forecast notes', 'Forecasting-for-the-750M-run-41baca4a7ce280d3a5d9e35ce3cc30fc'),
+  lab7: log('Experiment log (Nov 19–24)', 'Lab-7-41baca4a7ce2807e9db7d8e4e4006d81'),
+  sweep: log('Experiment log (Dec 5–6)', 'Lab-8-42baca4a7ce280229faee316f642918a'),
+  experiments: log('Experiment log (Dec 7–8)', 'Lab-8-42baca4a7ce280229faee316f642918a'),
+  lab8: log('Experiment log (Dec 5–8)', 'Lab-8-42baca4a7ce280229faee316f642918a'),
   config: upwash('Upwash training setup', '034-lab8-mobilemoe'),
   bench: upwash('Upwash benchmark', '038-distributed-muon'),
   adam: paper('AdamW', '1711.05101'),
