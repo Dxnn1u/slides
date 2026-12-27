@@ -28,7 +28,7 @@
 | 04 · 00:16 · 12 | **One training step** | 從 dataset 抽樣到一次權重更新。 | 光點走完一輪，顯示步數與每步耗時的關係。 |
 | 05 · 00:28 · 12 | **Six ways to improve training efficiency** | 依序標出六個研究方向。 | 依講稿推進。 |
 | 06 · 00:40 · 10 | **01 Optimizer Design** · 日照雪峰 | 同一個梯度，更新方向由什麼決定？ | 章名掀開，雪坡淡成下一頁的暖白背景。 |
-| 07 · 00:50 · 120 | **What does each optimizer fix?** 四欄並列 AdamW、Muon、Shampoo 和 SOAP。 | 從單一權重、整個矩陣、行列關聯講到換座標後用 Adam 調步長。 | 依序放大四個方法，每次講完先回總覽。SOAP 放大後停在問題，逐次按鍵對齊座標軸、分向調步長、轉回原座標，再按一次回到總覽。 |
+| 07 · 00:50 · 120 | **What does each optimizer fix?** 四欄並列 AdamW、Muon、Shampoo 和 SOAP。 | 用口語解釋 AdamW 的兩個移動平均、Muon 的動量矩陣正交化、Shampoo 的行列統計，以及 SOAP 怎麼換座標再用 Adam。 | 依序放大四個方法，每次講完先回總覽。SOAP 放大後停在問題，逐次按鍵對齊座標軸、分向調步長、轉回原座標，再按一次回到總覽。 |
 | 08 · 02:50 · 10 | **LR Schedulers** | 湖景章節頁。 | 依講稿推進。 |
 | 09 · 03:00 · 50 | **Learning rate schedules** | 共用暖身段，疊加 WSD、cosine 和 polynomial 三條示意曲線。 | 依講稿推進。 |
 | 10 · 03:50 · 10 | **HP Tuning & Transfer** | 調參要同時考慮哪些變數？ | 霧中針葉林淡接搜尋網格。 |

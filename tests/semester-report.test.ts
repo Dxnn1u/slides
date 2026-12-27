@@ -93,11 +93,14 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
     if (page.id === 'geometry') {
       expect(slide.steps).toBe(12);
       expect(visible).toContain('SOAP');
+      expect(visible).toContain('squared gradients');
       expect(render(true, 8)).toContain('Align the axes');
       expect(render(true, 9)).toContain('Scale each direction');
       expect(render(true, 10)).toContain('Return to the original axes');
       for (let step = 0; step < slide.steps; step++) {
-        const focused = Array.from(render(true, step).matchAll(/data-focused="(true|false)"/g), m => m[1] === 'true');
+        const frame = render(true, step);
+        expect(frame).not.toContain('sr-formula');
+        const focused = Array.from(frame.matchAll(/data-focused="(true|false)"/g), m => m[1] === 'true');
         expect(focused).toEqual([step === 1, step === 3, step === 5, step >= 7 && step <= 10]);
       }
     }

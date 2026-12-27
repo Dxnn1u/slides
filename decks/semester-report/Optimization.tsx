@@ -53,19 +53,34 @@ const updates = [
     name: 'AdamW',
     problem: 'Gradient sizes vary',
     action: 'Adapt each weight’s step size',
-    detail: ['Track the typical gradient size for', 'each weight and scale its step accordingly.'],
+    detail: [
+      'AdamW averages gradients to build momentum.',
+      'It averages squared gradients to set the',
+      'step size for each weight.',
+      'It applies weight decay separately.',
+    ],
   },
   {
     name: 'Muon',
     problem: 'A few directions dominate',
     action: 'Balance update directions',
-    detail: ['Make the momentum matrix nearly', 'orthogonal to balance its directions.'],
+    detail: [
+      'Muon builds momentum from recent gradients.',
+      'It then nearly orthogonalizes the momentum',
+      'matrix so a few strong directions have',
+      'less influence over the update.',
+    ],
   },
   {
     name: 'Shampoo',
     problem: 'Gradients move together',
     action: 'Track rows and columns',
-    detail: ['Track how rows and columns vary together.', 'Use both patterns to adjust the update.'],
+    detail: [
+      'Shampoo tracks which rows of the gradient',
+      'matrix move together and does the same',
+      'for columns. It uses both patterns to',
+      'rescale the gradient before each update.',
+    ],
   },
   {
     name: 'SOAP',
@@ -119,9 +134,9 @@ function UpdateMatrix({ method }: { method: number }) {
 }
 const soapStages = [
   ['Problem', 'Key directions can be tilted', ...updates[3].detail],
-  ['1 / 3', 'Align the axes', 'Shampoo finds the directions along', 'which gradients vary most and least.'],
-  ['2 / 3', 'Scale each direction', 'Adam adjusts the step along each axis.', 'The brown arrow shows the new step.'],
-  ['3 / 3', 'Return to the original axes', 'Express the same brown arrow in the', 'original coordinates to update the weights.'],
+  ['1 / 3', 'Align the axes', 'SOAP uses Shampoo’s row and column', 'statistics to find new axes, then projects', 'the gradient onto those axes.'],
+  ['2 / 3', 'Scale each direction', 'On each new axis, Adam averages gradients', 'and squared gradients to adjust the step.', 'The brown arrow shows the result.'],
+  ['3 / 3', 'Return to the original axes', 'SOAP maps the brown arrow back to the', 'original axes. Its components tell us how', 'much to change each weight.'],
 ] as const;
 const soapStart = 2 * updates.length - 1;
 export const optimizerSteps = soapStart + soapStages.length + 1;
@@ -160,8 +175,8 @@ export function Optimizers({ step }: SceneProps) {
               <T x={620} y={110} size={67} face="display" fill={accent}>{name}</T>
               <Caption x={620} y={219}>{label}</Caption>
               <T x={620} y={278} size={47} weight={500}>{heading}</T>
-              {!soap && <Caption x={620} y={387}>Approach</Caption>}
-              {lines.map((line, index) => <T key={index} x={620} y={(soap ? 368 : 445) + index * 50} size={36}>{line}</T>)}
+              {!soap && <Caption x={620} y={355}>Approach</Caption>}
+              {lines.map((line, index) => <T key={index} x={620} y={(soap ? 368 : 409) + index * 47} size={34}>{line}</T>)}
             </g>
           </g>
         );
