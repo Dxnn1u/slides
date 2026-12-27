@@ -5,14 +5,13 @@ import { architectures, combine, pct } from './evidence';
 
 // Switch Transformer Fig. 2 and DeepSeekMoE Fig. 2(c), simplified to one
 // routed expert per token. Keep the routed branch stationary across pages.
-function RoutedBranch({ token }: { token: number }) {
-  const selected = token === 0 ? 0 : 2;
+function RoutedBranch({ expert }: { expert: number }) {
   return (
     <g transform="translate(984 0)">
       <Block x={-105} y={154} w={210} h={60} stroke={blue} color={blue} size={27}>Top-1 router</Block>
       {range(4).map(i => {
         const x = (i - 1.5) * 167;
-        const active = selected === i;
+        const active = expert === i + 1;
         return (
           <g key={i}>
             <Reveal show={active}>
@@ -50,11 +49,7 @@ export function Experts({ step }: SceneProps) {
       <Path d="M261 357V417" color={ink} />
       <T x={261} y={449} anchor="middle" weight={500}>Output</T>
       <Path d="M984 123V150" color={blue} />
-      <RoutedBranch token={step} />
-      <T x={700} y={558} size={33} anchor="middle" weight={500}>
-        {step ? 'Token B uses the same dense network, but the router selects expert 3.' :
-          'Token A uses the full dense network or one selected expert.'}
-      </T>
+      <RoutedBranch expert={step === 0 ? 1 : 3} />
     </Plot>
   );
 }
@@ -70,7 +65,7 @@ export function SharedExpert({ step }: SceneProps) {
       <T x={232} y={197} anchor="end" size={27} fill={teal} weight={500}>Always on</T>
       <Block x={91} y={284} w={340} h={72} fill={teal} stroke={teal} color={paper} size={29}>Shared expert</Block>
       <Path d="M261 357V435H668" color={teal} width={4} />
-      <RoutedBranch token={token} />
+      <RoutedBranch expert={step === 0 ? 3 : 2} />
       <Path d="M859 435H732" color={blue} width={4} />
       <circle cx={700} cy={435} r={28} fill={ink} />
       <T x={700} y={447} size={39} anchor="middle" fill={paper}>+</T>

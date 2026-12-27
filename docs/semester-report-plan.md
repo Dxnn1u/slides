@@ -39,7 +39,7 @@
 | 15 · 06:30 · 65 | **Faster data selection with DataDecide** | 評測現成 checkpoint，省去逐一預訓練候選配方的成本。 | 重用 checkpoint → 依目標評測排序 → 複查 seeds → 訓練目標模型。 |
 | 16 · 07:35 · 10 | **04 Architecture** · 藍天鳥群 | 同一個 token 進模型後，會經過哪些參數？ | 鳥群柔焦退到背景，並排對照 dense 與 sparse MoE。 |
 | 17 · 07:45 · 45 | **Dense models vs. mixture of experts** | 用同一對 token 比較共用一個 FFN 與稀疏路由。 | Token A → Token B，只有右側變更專家。 |
-| 18 · 08:30 · 50 | **Shared experts in DeepSeekMoE** | DeepSeekMoE 將共享專家輸出加到路由專家的加權結果。 | 從 token B 切回 token A，固定共享路徑，路由由專家 3 換到專家 1。 |
+| 18 · 08:30 · 50 | **Shared experts in DeepSeekMoE** | DeepSeekMoE 將共享專家輸出加到路由專家的加權結果。 | 從 token B 切回 token A，固定共享路徑，路由由專家 3 換到專家 2。 |
 | 19 · 09:20 · 50 | **Per-layer embeddings (PLE)**。左側是 token lookup 和逐層切片，右側列出 qa_rc、basic_skills、MMLU，並排比較加入 PLE 前後的平均分數，完整分數見備頁 C。 | 實測。PLE 讓每一層都能讀到該 token 的專屬向量。DCLM 上 39.564 → 39.814%，+0.250 pp。換成篩選配方後 42.3023 → 42.8345%，+0.532 pp。這是兩組觀察，還不能推論交互作用。 | 展示第 2 層切片和閘控殘差路徑 → DCLM 前後對照 → 篩選配方前後對照。 |
 | 20 · 10:10 · 10 | **05 Acceleration** · 快艇尾流 | 一個 step 裡，GPU 在算什麼，又在等什麼？ | 尾流滿版淡入，接跨 GPU 的分派路徑。 |
 | 21 · 10:20 · 45 | **Data and expert parallelism** | 四張 GPU，聚焦 GPU 0 的四個 token。 | DDP 同步梯度 → EP 送出 hidden state → 收回專家輸出。 |
