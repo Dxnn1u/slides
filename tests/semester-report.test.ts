@@ -22,9 +22,10 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 22 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 23 main slides', () => {
   const main = pages.filter((page) => page.kind !== 'appendix');
-  expect(main).toHaveLength(22);
+  expect(main).toHaveLength(23);
+  expect(main[1]).toMatchObject({ id: 'motivation', title: 'Training Efficiency', steps: 3 });
   expect(pages.length - main.length).toBe(4);
   expect(main.filter((p) => p.kind === 'photo').map((p) => p.id)).toEqual(chapters.map((c) => c.id));
   const sections = notes.split(/^## /m).slice(1, -1);
@@ -40,7 +41,7 @@ it('keeps the spoken script, click cues and timing in sync with the 22 main slid
     expect(section.split('**推進**').length, page.id).toBe(page.steps);
     start += page.seconds;
   }
-  expect(start).toBe(14 * 60 + 10);
+  expect(start).toBe(14 * 60 + 20);
 });
 
 it('keeps the cover and chapter photographs free of credits and retains the technical references', () => {
@@ -79,6 +80,13 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
       expect(html).not.toContain('<footer');
       expect(html).not.toContain('<a ');
       expect(html).not.toMatch(/Unsplash/i);
+      if (slide.id === 'motivation') {
+        expect(html).toContain('How to train a good model in fewer steps?');
+        expect(html).toContain('Scaling law');
+        chapters.forEach(({ title }, index) => {
+          expect(html).toContain(`0${index + 1}</tspan><tspan dx="12">${title}</tspan>`);
+        });
+      }
       if (slide.id === 'cover') {
         expect(semesterReport.title).toBe('Semester Report');
         expect(html).toContain('<h1>Semester Report</h1>');

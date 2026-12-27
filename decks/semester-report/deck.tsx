@@ -1,6 +1,7 @@
 import { type ComponentType, type CSSProperties, useEffect } from 'react';
 import { defineDeck, type SlideRenderProps } from '../../src/presentation';
 import type { SceneProps } from './Art';
+import { Motivation } from './Motivation';
 import { Optimizers, Soap, Heatmap, TwoRates, Scaling, Transfer } from './Optimization';
 import { Mixtures, DataDecide } from './Data';
 import { Experts, Ple, Routing } from './Architecture';
@@ -69,7 +70,7 @@ type Page = {
   chapter: number;
   seconds: number;
   steps: number;
-  kind?: 'cover' | 'photo' | 'end' | 'appendix';
+  kind?: 'motivation' | 'cover' | 'photo' | 'end' | 'appendix';
   scene?: ComponentType<SceneProps>;
   lab?: 6 | 7 | 8;
   sources?: Source[];
@@ -84,7 +85,8 @@ const divider = (n: number): Page => ({
 });
 const title = 'Semester Report';
 export const pages: Page[] = [
-  { id: 'cover', title, chapter: 3, seconds: 30, steps: 1, kind: 'cover' },
+  { id: 'cover', title, chapter: 3, seconds: 10, steps: 1, kind: 'cover' },
+  { id: 'motivation', title: 'Training Efficiency', chapter: 1, seconds: 30, steps: 3, kind: 'motivation' },
   divider(1),
   {
     id: 'geometry',
@@ -276,6 +278,7 @@ export const pages: Page[] = [
     sources: [r.bench],
   },
 ];
+const appendixStart = pages.findIndex((page) => page.kind === 'appendix');
 const num = (i: number) => String(i).padStart(2, '0');
 
 function Sources({ active, items }: { active: boolean; items: Source[] }) {
@@ -340,6 +343,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
           </div>
         </div>
       )}
+      {page.kind === 'motivation' && <Motivation title={page.title} step={step} chapters={chapters} />}
       {page.kind === 'photo' && (
         <div className="sr-chapter">
           <span className="sr-chapter-no">{num(page.chapter)}</span>
@@ -362,7 +366,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
                 Q&amp;A
               </span>
             )}
-            <div className="sr-page">{appendix ? String.fromCharCode(65 + index - 22) : num(index + 1)}</div>
+            <div className="sr-page">{appendix ? String.fromCharCode(65 + index - appendixStart) : num(index + 1)}</div>
           </footer>
         </>
       )}
@@ -382,6 +386,16 @@ export const semesterReport = defineDeck({
     name: 'semester-dissolve',
     retainOutgoing: true,
     animate: ({ outgoing, incoming }) => {
+      const focus = outgoing.querySelector('.sr[data-scene="motivation"][data-step="2"]');
+      if (focus && incoming.querySelector('.sr[data-kind="photo"][data-section="optimizer"]')) {
+        focus.querySelectorAll('.sr-map-context').forEach((element) =>
+          element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'both' }),
+        );
+        return outgoing.animate([{ opacity: 1, offset: 0.36 }, { opacity: 0 }], {
+          duration: 720,
+          fill: 'both',
+        });
+      }
       const photo =
         incoming.querySelector('.sr[data-kind="photo"]') || outgoing.querySelector('.sr[data-kind="photo"]');
       return outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -393,6 +407,7 @@ export const semesterReport = defineDeck({
   },
   chapters: [
     { id: 'intro', title: 'Opening', slideId: 'cover' },
+    { id: 'motivation', title: 'Motivation', slideId: 'motivation' },
     ...chapters.map(({ id, title }) => ({ id, title, slideId: id })),
     { id: 'results', title: 'Results', slideId: 'takeaways' },
     { id: 'qa', title: 'Q&A', slideId: 'grid' },
