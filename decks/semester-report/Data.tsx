@@ -190,6 +190,9 @@ export function SeedPlot() {
 export function DataDecide({ step }: SceneProps) {
   return (
     <Plot label="All five leading checkpoints used quality-filtered DCLM. A separate MobileMoE-S run gained 2.738 percentage points over the tuned DCLM baseline.">
+      <T x={1392} y={31} anchor="end" size={26} fill={muted}>
+        Lab 8 mean = (qa_rc + basic_skills + MMLU) / 3
+      </T>
       <g key={step === 0 ? 'ranking' : 'seeds'} className="sr-appear">
         {step === 0 ? <Ranking /> : <SeedPlot />}
       </g>

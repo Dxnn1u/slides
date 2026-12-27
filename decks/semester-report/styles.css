@@ -105,7 +105,7 @@
   filter: blur(10px);
 }
 :where([data-deck='semester-report']) .sr[data-kind='cover'] .sr-scenery::after {
-  background: linear-gradient(180deg, transparent 12%, #061d299e 45%, #061d2985 64%, transparent 95%);
+  background: linear-gradient(180deg, transparent 18%, #061b2b99 45%, #031d2d8a 63%, transparent 91%);
 }
 :where([data-deck='semester-report']) .sr[data-kind='photo'] .sr-scenery::after {
   background: linear-gradient(32deg, #062c45b8, transparent 78%);
@@ -160,18 +160,18 @@
 }
 :where([data-deck='semester-report']) .sr .sr-cover {
   position: absolute;
-  top: 316px;
+  top: 332px;
   color: #fff;
   width: 100%;
   text-align: center;
 }
 :where([data-deck='semester-report']) .sr .sr-cover h1 {
-  font-size: 122px;
+  font-size: 134px;
   letter-spacing: -0.046em;
   font-weight: 500;
 }
 :where([data-deck='semester-report']) .sr .sr-authors {
-  margin-top: 58px;
+  margin-top: 66px;
   font-weight: 500;
   font-size: 34px;
   letter-spacing: 0.035em;

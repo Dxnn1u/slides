@@ -22,7 +22,7 @@
 
 | 頁／起點／秒 | 標題與畫面 | 講者重點 | 動畫 |
 |---|---|---|---|
-| 01 · 00:00 · 10 | **Semester Report**。山林與湖面倒影，白色標題和講者姓名分列湖岸上下。 | 「如果要重跑一次，哪個決定最值得改？」介紹 MobileMoE-S 和 5B 預算，參數量留到架構章。 | 湖景緩緩拉遠，標題和姓名自動淡入。 |
+| 01 · 00:00 · 10 | **Semester Report**。日照山峰與湖面倒影，白色標題和講者姓名分列湖岸上下。 | 「如果要重跑一次，哪個決定最值得改？」介紹 MobileMoE-S 和 5B 預算，參數量留到架構章。 | 湖景緩緩拉遠，標題和姓名自動淡入。 |
 | 02 · 00:10 · 2 | **Training Efficiency** · Motivation | 先談訓練效率。 | 藍天散雲章節封面。 |
 | 03 · 00:12 · 4 | **How to train a good model in fewer steps?** | 怎麼用更少步數達到目標品質？ | 素底，僅顯示置中提問。 |
 | 04 · 00:16 · 12 | **One training step** | 從一批 tokens 到一次權重更新。 | 光點走完一輪，顯示步數與每步耗時的關係。 |
@@ -38,7 +38,7 @@
 | 14 · 05:15 · 55 | **Learning rate transfer** 同一個小模型，橫向加寬標 μP，縱向加深標 CompleteP。 | 文獻。μP 透過參數化與各類參數的 LR 縮放，讓小模型調出的基準超參數可跨寬度使用。CompleteP 進一步處理殘差深度縮放與深層特徵學習。判斷。換 MoE 或 optimizer 後在預測 LR 周圍做小掃描。 | 固定基準模型 → 拉寬模型 → 疊高 residual blocks，回到 Lab 6 的 300M → 500M LR transfer，提醒要在附近補測。 |
 | 15 · 06:10 · 10 | **04 Data** · 海水與白浪 | 資料量決定後，這 5B tokens 該讀什麼？ | 白浪淡成背景，主圖沿用海水色階。 |
 | 16 · 06:20 · 65 | **Data mixture strategies** 三條對齊的比例帶。RegMix 固定、RegMix-D 隨時間變、Olmix 改變可用來源後重算。 | 文獻＋判斷。RegMix 用小模型回歸預測固定配比，須先付多次 proxy 訓練成本。RegMix-D 重用訓練軌跡來預測動態配比，仍要檢驗階段訊號能否跨規模轉移。Olmix 支援來源增刪和重分組，新來源仍要估計補充實驗成本。若只做一次 5B run，先評估現有候選是否夠用。 | 固定比例帶沿時間切段 → 各段比例變化 → 第三列加入新來源並重排。三列共用色碼，圖上以 Example mixtures 標明比例為示意。 |
-| 17 · 07:25 · 65 | **Screening recipes with DataDecide**。25 個點 → 前五名平均及標準差 → 5B 配方對照。 | 實測。沿用 DataDecide 候選，以 Lab 8 指標重排。前五名各評三個 seeds，前兩名平均與標準差為 54.11 ± 0.37、54.03 ± 0.17%，差距僅 0.08 pp。另看最佳候選配方的 5B 驗證，39.564% → 42.3023%，+2.738 pp。省去自行建立候選池的工作，沒有量化省時。 | 前五名展開三個 seeds 的誤差棒 → 右側換成獨立的 5B 配方對照。目標訓練記錄未逐字標明配方版本。 |
+| 17 · 07:25 · 65 | **Screening recipes with DataDecide**。25 個點 → 前五名平均及標準差 → 5B 配方對照。 | 實測。沿用 DataDecide 候選，以 qa_rc、basic_skills、MMLU 等權平均重排。前五名各評三個 seeds，前兩名平均與標準差為 54.11 ± 0.37、54.03 ± 0.17%，差距僅 0.08 pp。另看最佳候選配方的 5B 驗證，39.564% → 42.3023%，+2.738 pp。省去自行建立候選池的工作，沒有量化省時。 | 前五名展開三個 seeds 的誤差棒 → 右側換成獨立的 5B 配方對照。目標訓練記錄未逐字標明配方版本。 |
 | 18 · 08:30 · 10 | **05 Architecture** · 藍天鳥群 | 同一個 token 進模型後，會經過哪些參數？ | 鳥群柔焦退到背景，專家以圓點排列。 |
 | 19 · 08:40 · 45 | **Expert routing in MobileMoE-S** token → router → top-4 → weighted sum。 | MobileMoE-S 從 60 個 routed experts 選 4 個，另有每次都啟用的 shared expert。總計約 1.3B，每個 token 啟用約 0.27B。 | 第一個 token 點亮四條路徑 → 換第二個 token，保留共用路徑，藍色圓點表示這次啟用的專家，路徑為示意。 |
 | 20 · 09:25 · 50 | **Per-layer embeddings (PLE)**。左側是 token lookup 和逐層切片，右側只列兩組增益，完整分數見備頁 C。 | 實測。PLE 讓每一層都能讀到該 token 的專屬向量。DCLM 上 39.564 → 39.814%，+0.250 pp。換成篩選配方後 42.3023 → 42.8345%，+0.532 pp。這是兩組觀察，還不能推論交互作用。 | 固定 token ID → 高亮第 ℓ 層切片接進 block → 右側逐次展開兩種資料條件的增益。 |
@@ -51,7 +51,7 @@
 
 ## 章節照片與配色
 
-九張照片已放在[素材目錄](../decks/semester-report/assets)，並按 16:9 的畫面檢查取景。封面以山林倒映湖面開場，結尾保留海平線。
+九張照片已放在[素材目錄](../decks/semester-report/assets)，並按 16:9 的畫面檢查取景。封面使用 Intricate Explorer 拍攝的[多洛米蒂布萊埃斯湖日出](https://unsplash.com/photos/majestic-mountains-reflected-in-a-serene-lake-at-sunrise-gjI-YoxuFys)（Unsplash），以山峰和倒影開場，結尾保留海平線。
 
 | 章 | 章節底圖 | 內頁把照片的哪個元素留下來 |
 |---|---|---|

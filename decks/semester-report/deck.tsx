@@ -338,7 +338,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
           src={page.kind === 'cover' ? reflection : end ? horizon : section.src}
           alt=""
           decoding="sync"
-          style={{ objectPosition: section.focus }}
+          style={{ objectPosition: page.kind === 'cover' ? '50% 14%' : section.focus }}
         />
       </div>
       {page.kind === 'cover' && (
