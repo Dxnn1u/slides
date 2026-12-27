@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from 'react';
+import { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import {
@@ -48,12 +48,46 @@ function Formula({
   );
 }
 
-// The three columns keep the same gradient entries and change only the scope
-// of the update. All three formulas remain available on the printed slide.
 const updates = [
-  ['AdamW', 'Element-wise scaling', '\\hat m_{ij}/(\\sqrt{\\hat v_{ij}}+\\epsilon)'],
-  ['Muon', 'Orthogonalization', 'M = U\\Sigma V^\\top \\;\\mapsto\\; UV^\\top'],
-  ['Shampoo', 'Two-sided preconditioning', 'L^{-1/4}\\,G\\,R^{-1/4}'],
+  {
+    name: 'AdamW',
+    problem: 'Gradient sizes vary',
+    action: 'Adapt each weight’s step size',
+    detail: [
+      'AdamW uses two exponential moving',
+      'averages (EMAs) that favor recent steps.',
+      'The gradient EMA builds momentum.',
+      'The EMA of squared gradients scales the step.',
+    ],
+  },
+  {
+    name: 'Muon',
+    problem: 'A few directions dominate',
+    action: 'Balance update directions',
+    detail: [
+      'Muon builds momentum from recent gradients.',
+      'It then nearly orthogonalizes the momentum',
+      'matrix so a few strong directions have',
+      'less influence over the update.',
+    ],
+  },
+  {
+    name: 'Shampoo',
+    problem: 'Gradients move together',
+    action: 'Track rows and columns',
+    detail: [
+      'Shampoo tracks which rows of the gradient',
+      'matrix move together and does the same',
+      'for columns. It uses both patterns to',
+      'rescale the gradient before each update.',
+    ],
+  },
+  {
+    name: 'SOAP',
+    problem: 'Key directions can be tilted',
+    action: 'Run Adam in rotated axes',
+    detail: ['Gradients vary more along the long axis.', 'The original axes hide that difference.'],
+  },
 ] as const;
 function UpdateMatrix({ method }: { method: number }) {
   const values = [
@@ -93,49 +127,66 @@ function UpdateMatrix({ method }: { method: number }) {
           {range(6).map((i) => (
             <rect key={i} x={50 * i} y={-41} width={45} height={25} rx={2} fill="#915626" opacity={1 - i * 0.12} />
           ))}
-          <T x={-67} y={132} size={28} face="display">
-            L
-          </T>
-          <T x={311} y={-19} size={28} face="display">
-            R
-          </T>
         </>
       )}
     </g>
   );
 }
+const soapStages = [
+  ['Problem', 'Key directions can be tilted', ...updates[3].detail],
+  ['1 / 3', 'Align the axes', 'SOAP uses Shampoo’s row and column', 'statistics to find new axes, then projects', 'the gradient onto those axes.'],
+  ['2 / 3', 'Scale each direction', 'On each new axis, Adam averages gradients', 'and squared gradients to adjust the step.', 'The brown arrow shows the result.'],
+  ['3 / 3', 'Return to the original axes', 'SOAP maps the brown arrow back to the', 'original axes. Its components tell us how', 'much to change each weight.'],
+] as const;
+const soapStart = 2 * updates.length - 1;
+export const optimizerSteps = soapStart + soapStages.length + 1;
+
 export function Optimizers({ step }: SceneProps) {
+  const soapStage = step - soapStart;
+  const overview = step === optimizerSteps - 1 || (step < soapStart && step % 2 === 0);
   return (
-    <>
-      <Plot label="AdamW rescales entries, Muon orthogonalizes a momentum matrix, and Shampoo uses left and right preconditioners.">
-        {updates.map(([name, detail], i) => (
-          <g key={name} transform={`translate(${220 + i * 480} 0)`}>
-            <T x={0} y={56} size={51} face="display" anchor="middle" fill={step === i ? accent : ink}>
-              {name}
-            </T>
-            <Reveal show={step >= i}>
-              <T x={0} y={102} anchor="middle" size={28} fill={muted}>
-                {detail}
-              </T>
-            </Reveal>
-            <g className="sr-change" opacity={step >= i ? 1 : 0.14}>
-              <UpdateMatrix method={i} />
+    <Plot label="AdamW adjusts each weight, Muon balances matrix directions, Shampoo tracks row and column correlations, and SOAP applies Adam in Shampoo’s basis.">
+      {updates.map(({ name, problem, action, detail }, i) => {
+        const soap = name === 'SOAP';
+        const selected = soap ? !!soapStages[soapStage] : step === 2 * i + 1;
+        // Keep the last caption intact while it fades out into the final overview.
+        const [label, heading, ...lines] = soap
+          ? soapStages[Math.max(0, Math.min(soapStage, soapStages.length - 1))]
+          : ['Problem', problem, ...detail];
+        const x = (i + 0.5) * 1400 / updates.length;
+        return (
+          <g key={name}>
+            <g className="sr-overview-label" opacity={overview ? 1 : 0} aria-hidden={!overview}>
+              <T x={x} y={56} size={51} face="display" anchor="middle">{name}</T>
+              <T x={x} y={102} anchor="middle" size={23} fill={muted}>{problem}</T>
+              <T x={x} y={505} anchor="middle" size={24} weight={500} fill={accent}>{action}</T>
+            </g>
+            <g
+              className="sr-matrix-zoom"
+              data-focused={selected}
+              opacity={overview || selected ? 1 : 0}
+              style={{
+                transform: selected ? 'translate(300px, -240px) scale(1.8)' : `translate(${x}px, 0)`,
+              }}
+            >
+              {soap ? <SoapAxes stage={selected ? soapStage : 0} /> : <UpdateMatrix method={i} />}
+            </g>
+            <g className="sr-optimizer-detail" opacity={selected ? 1 : 0} aria-hidden={!selected}>
+              <T x={620} y={110} size={67} face="display" fill={accent}>{name}</T>
+              <Caption x={620} y={219}>{label}</Caption>
+              <T x={620} y={278} size={47} weight={500}>{heading}</T>
+              {!soap && <Caption x={620} y={355}>Approach</Caption>}
+              {lines.map((line, index) => <T key={index} x={620} y={(soap ? 368 : 409) + index * 47} size={34}>{line}</T>)}
             </g>
           </g>
-        ))}
-      </Plot>
-      {updates.map(([name, , math], i) => (
-        <Formula key={name} x={220 + i * 480} y={520} size={33} math={math} visible={step >= i} />
-      ))}
-    </>
+        );
+      })}
+    </Plot>
   );
 }
-function Axes({ index, step }: { index: number; step: number }) {
-  const turn = index === 1 && step >= 1,
-    final = index === 2 && step === 2;
-  const rotated = turn || (index === 2 && step === 1);
+function SoapAxes({ stage }: { stage: number }) {
   return (
-    <g transform={`translate(${220 + index * 480} 291) scale(0.89)`}>
+    <g transform="translate(0 308) scale(0.8)">
       <g transform="rotate(-28)">
         {[1, 0.76, 0.5, 0.25].map((k, i) => (
           <ellipse
@@ -149,87 +200,105 @@ function Axes({ index, step }: { index: number; step: number }) {
           />
         ))}
       </g>
-      <g className="sr-change" style={{ transform: rotated ? 'rotate(-28deg)' : 'rotate(0deg)' }}>
+      <g className="sr-change" style={{
+        transform: stage === 1 || stage === 2 ? 'rotate(-28deg)' : 'rotate(0deg)',
+      }}>
         <Path d="M-181 0H181 M0 135V-135" color={muted} arrow={false} width={2} />
-        {turn && (
-          <>
-            <T x={189} y={6} face="display" size={28}>
-              q₁
-            </T>
-            <T x={-9} y={-150} face="display" size={28}>
-              q₂
-            </T>
-          </>
-        )}
       </g>
-      <Path d="M0 0L55 -104" width={final ? 2 : 5} color={final ? faint : ink} />
-      {(turn || final) && (
-        <g>
-          <path d="M0 0L117 -62L95 -103" stroke="#915626" strokeDasharray="5 5" strokeWidth={2} fill="none" />
-          <Path animated d="M0 0L95 -103" width={5} color="#915626" />
-        </g>
-      )}
+      <Path d="M0 0L55 -104" width={4} color={ink} />
+      <Reveal show={stage >= 2}>
+        <path className="sr-change" opacity={stage === 2 ? 1 : 0} d="M0 0L117 -62L95 -103" stroke="#915626" strokeDasharray="5 5" strokeWidth={2} fill="none" />
+        <Path d="M0 0L95 -103" width={5} color="#915626" />
+      </Reveal>
       <circle r={6} fill={ink} />
     </g>
-  );
-}
-export function Soap({ step }: SceneProps) {
-  return (
-    <>
-      <Plot label="Shampoo supplies an eigenbasis. Adam adapts the coordinates there. Rotate the result back into weight space.">
-        {['Shampoo eigenbasis', 'Adam update', 'Original basis'].map((a, i) => (
-          <Fragment key={a}>
-            <T x={220 + i * 480} y={62} size={43} face="display" anchor="middle" fill={i === step ? accent : ink}>
-              {a}
-            </T>
-            <g className="sr-change" opacity={step >= i ? 1 : 0.18}>
-              <Axes index={i} step={step} />
-            </g>
-            {i < 2 && (
-              <Reveal show={step > i}>
-                <Path d={`M${412 + i * 480} 291h96`} width={3} />
-              </Reveal>
-            )}
-          </Fragment>
-        ))}
-      </Plot>
-      {['G^\\prime = Q_L^\\top G Q_R', 'U^\\prime = \\mathrm{Adam}(G^\\prime)', 'U = Q_L U^\\prime Q_R^\\top'].map(
-        (math, i) => (
-          <Formula key={math} x={220 + 480 * i} y={520} size={36} math={math} visible={i <= step} />
-        ),
-      )}
-    </>
   );
 }
 
 export function JointSweep({ step }: SceneProps) {
   const explanations = [
-    ['Fix the token budget', 'Larger batches mean fewer updates.'],
-    ['Sweep learning rates', 'Test each rate at every batch size.'],
-    ['Compare pairs', 'Use the same evaluation for every run.'],
+    ['Sweep learning rates', 'Hold the middle batch size fixed.'],
+    ['Sweep batch sizes', 'Keep the best LR from the first sweep.'],
+    ['Search the full grid', 'The best LR may change with batch size.'],
   ];
   return (
-    <Plot label="Each point is a candidate pair of batch size and learning rate. Compare them at a fixed token budget.">
+    <Plot label="Illustrative search. Sweep the middle column, then one row, then all pairs at the same token budget.">
       <Caption x={380} y={34} anchor="middle">Learning rate</Caption>
       <T x={100} y={104} size={24} fill={muted} anchor="end">High</T>
       <T x={100} y={426} size={24} fill={muted} anchor="end">Low</T>
+      <rect className="sr-change" x={step ? 138 : 333} y={step === 1 ? 139 : 59}
+        width={step ? 484 : 94} height={step === 1 ? 78 : 398} rx={18} fill="#dceee3" />
       {['Small', 'Medium', 'Large'].map((label, col) => (
         <g key={label} transform={`translate(${185 + col * 195} 0)`}>
-          <Line x={0} x2={0} y={96} y2={418} dash="4 7" />
-          {range(5).map(row => (
-            <circle key={row} className="sr-change" cy={418 - row * 80} r={step === 2 ? 18 : 15}
-              fill={step === 2 ? accent : paper} stroke={accent} strokeWidth={4}
-              opacity={row === 2 || step > 0 ? 1 : 0} style={{ transitionDelay: step === 1 ? col * 110 + 'ms' : '0ms' }} />
-          ))}
-          <T x={0} y={482} anchor="middle" fill={muted} size={26}>{label}</T>
+          {range(5).map(row => {
+            const selected = step === 0 ? col === 1 : step === 1 ? row === 3 : true;
+            return <circle key={row} className="sr-change" cy={418 - row * 80} r={selected ? 17 : 10}
+              fill={selected ? accent : col === 1 ? muted : paper} stroke={selected ? accent : faint} strokeWidth={3}
+              style={{ transitionDelay: selected ? (step === 1 ? col : 4-row)*65+'ms' : '0ms' }} />;
+          })}
+          <T x={0} y={491} anchor="middle" fill={muted} size={26}>{label}</T>
         </g>
       ))}
-      <Caption x={380} y={550} anchor="middle">Global batch size</Caption>
+      <Reveal show={step < 2} delay={500}>
+        <circle cx={380} cy={178} r={28} fill="none" stroke="#a25b19" strokeWidth={4} />
+      </Reveal>
+      <Caption x={380} y={552} anchor="middle">Global batch size</Caption>
       {explanations.map(([action, detail], i) => (
         <Reveal key={action} show={step >= i}>
-          <T x={800} y={108 + 172*i} size={42} weight={500} fill={step === i ? accent : ink}>{action}</T>
-          <T x={800} y={160 + 172*i} size={29} fill={muted}>{detail}</T>
+          <T x={800} y={122 + 172*i} size={41} weight={500} fill={step === i ? accent : ink}>{action}</T>
+          <T x={800} y={173 + 172*i} size={28} fill={muted}>{detail}</T>
         </Reveal>
+      ))}
+    </Plot>
+  );
+}
+
+const schedules = [
+  { name: 'Warmup–stable–decay (WSD)', color: '#00756e', value: (x: number) => Math.min(1,(1-x)/0.3) },
+  { name: 'Cosine decay', color: '#24598a', value: (x: number) => (1+Math.cos(Math.PI*x))/2 },
+  { name: 'Polynomial decay', color: '#a25b19', value: (x: number) => (1-x)**2 },
+];
+
+export function Schedules({ step }: SceneProps) {
+  return <>
+    <Plot label="After a common warmup, WSD holds the peak before a late linear decline. Cosine and quadratic decay begin immediately.">
+      <Caption x={0} y={33}>Relative learning rate</Caption>
+      <Line x={66} x2={66} y={84} y2={467} />
+      <Line x={66} x2={826} y={467} />
+      <Line x={66} x2={826} y={104} dash="5 7" />
+      <Line x={161} x2={161} y={104} y2={467} dash="5 7" />
+      <T x={27} y={114}>1</T><T x={27} y={475}>0</T>
+      <T x={161} y={514} anchor="middle" size={24}>Warmup ends</T>
+      <T x={826} y={514} anchor="end" size={26}>Training progress →</T>
+      <Path d="M66 467L161 104" color={ink} arrow={false} width={5} />
+      {schedules.map(({name,color,value},i) => (
+        <Reveal key={name} show={step >= i}>
+          <Path d={range(101).map(j => (j ? 'L' : 'M')+(161+6.65*j)+' '+(467-363*value(j/100))).join(' ')}
+            color={color} arrow={false} width={6} />
+          <T x={936} y={72+166*i} fill={color} size={35} weight={500}>{name}</T>
+        </Reveal>
+      ))}
+      <T x={936} y={127} size={27} fill={muted}>Hold peak LR, then decay linearly</T>
+      <T x={936} y={556} size={24} fill={muted}>x = progress after warmup</T>
+    </Plot>
+    <Formula x={1082} y={297} size={30} math={String.raw`(1+\cos(\pi x))/2`} visible={step>=1}/>
+    <Formula x={1082} y={464} size={31} math={String.raw`(1-x)^p,\quad p=2`} visible={step>=2}/>
+  </>;
+}
+
+export function WeightDecay() {
+  return (
+    <Plot label="Compare decay settings under the same training conditions.">
+      {[
+        ['Keep fixed', 'LR schedule, batch size and token budget'],
+        ['Vary', 'Weight decay from zero to strong'],
+        ['Compare', 'Validation loss at the same token count'],
+      ].map(([action, detail], i) => (
+        <g key={action} transform={`translate(0 ${128 + 157 * i})`}>
+          <T x={0} y={0} fill={accent} size={38} weight={500}>{action}</T>
+          <T x={375} y={0} size={38}>{detail}</T>
+          <Line x={0} x2={1400} y={49} />
+        </g>
       ))}
     </Plot>
   );

@@ -2,13 +2,14 @@ import { type ComponentType, type CSSProperties, useEffect } from 'react';
 import { defineDeck, type SlideRenderProps } from '../../src/presentation';
 import type { SceneProps } from './Art';
 import { Motivation } from './Motivation';
-import { Optimizers, Soap, JointSweep, Scaling, Transfer } from './Optimization';
+import { optimizerSteps, Optimizers, Schedules, WeightDecay, JointSweep, Scaling, Transfer } from './Optimization';
 import { Mixtures, DataDecide } from './Data';
 import { Experts, SharedExpert, Ple } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
 import { refs as r, type Source } from './evidence';
 import clouds from './assets/clouds.jpg';
 import snow from './assets/snow.jpg';
+import lake from './assets/lake.jpg';
 import forest from './assets/forest.jpg';
 import reflection from './assets/reflection.jpg';
 import horizon from './assets/horizon.jpg';
@@ -25,6 +26,13 @@ export const chapters = [
     src: snow,
     focus: '50% 0%',
     color: '#296b73',
+  },
+  {
+    title: 'LR Schedulers',
+    id: 'schedulers',
+    src: lake,
+    focus: '50%',
+    color: '#24598a',
   },
   {
     title: 'HP Tuning & Transfer',
@@ -76,36 +84,38 @@ const divider = (n: number): Page => ({
 });
 const title = 'Semester Report';
 export const pages: Page[] = [
-  { id: 'cover', title, chapter: 2, seconds: 10, steps: 1, kind: 'cover' },
+  { id: 'cover', title, chapter: 3, seconds: 10, steps: 1, kind: 'cover' },
   { id: 'motivation', title: 'Training Efficiency', chapter: 0, seconds: 2, steps: 1, kind: 'motivation' },
   { id: 'training-question', title: 'How to train a good model in fewer steps?', chapter: 0, seconds: 4, steps: 1, kind: 'motivation' },
   { id: 'training-step', title: 'One training step', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
-  { id: 'training-map', title: 'Five ways to improve training efficiency', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
+  { id: 'training-map', title: 'Six ways to improve training efficiency', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
   divider(1),
   {
     id: 'geometry',
-    title: 'Weight updates',
+    title: 'What does each optimizer fix?',
     chapter: 1,
-    seconds: 50,
-    steps: 3,
+    seconds: 120,
+    steps: optimizerSteps,
     scene: Optimizers,
-    sources: [r.adam, r.muon, r.shampoo],
+    sources: [r.adam, r.moments, r.muon, r.shampoo, r.soap],
   },
-  { id: 'soap', title: 'Adam + Shampoo = SOAP', chapter: 1, seconds: 55, steps: 3, scene: Soap, sources: [r.soap] },
   divider(2),
+  { id: 'schedules', title: 'Learning rate schedules', chapter: 2, seconds: 50, steps: 3, scene: Schedules, sources: [r.wsd, r.cosine, r.poly] },
+  divider(3),
   {
     id: 'joint-sweep',
     title: 'Batch size and learning rate',
-    chapter: 2,
+    chapter: 3,
     seconds: 55,
     steps: 3,
     scene: JointSweep,
     sources: [r.sweep, r.config],
   },
+  { id: 'weight-decay', title: 'Tuning weight decay', chapter: 3, seconds: 35, steps: 1, scene: WeightDecay, sources: [r.adam] },
   {
     id: 'forecast',
     title: 'Loss forecast for a 750M model',
-    chapter: 2,
+    chapter: 3,
     seconds: 40,
     steps: 3,
     scene: Scaling,
@@ -114,17 +124,17 @@ export const pages: Page[] = [
   {
     id: 'width',
     title: 'Learning rate transfer',
-    chapter: 2,
+    chapter: 3,
     seconds: 55,
     steps: 3,
     scene: Transfer,
     sources: [r.lab6, r.mup, r.complete],
   },
-  divider(3),
+  divider(4),
   {
     id: 'mixtures',
     title: 'Data mixture strategies',
-    chapter: 3,
+    chapter: 4,
     seconds: 65,
     steps: 3,
     scene: Mixtures,
@@ -133,17 +143,17 @@ export const pages: Page[] = [
   {
     id: 'screen',
     title: 'Faster data selection with DataDecide',
-    chapter: 3,
+    chapter: 4,
     seconds: 65,
     steps: 4,
     scene: DataDecide,
     sources: [r.experiments, r.decide],
   },
-  divider(4),
+  divider(5),
   {
     id: 'experts',
     title: 'Dense models vs. mixture of experts',
-    chapter: 4,
+    chapter: 5,
     seconds: 45,
     steps: 1,
     scene: Experts,
@@ -152,7 +162,7 @@ export const pages: Page[] = [
   {
     id: 'shared',
     title: 'Shared experts in DeepSeekMoE',
-    chapter: 4,
+    chapter: 5,
     seconds: 50,
     steps: 1,
     scene: SharedExpert,
@@ -161,17 +171,17 @@ export const pages: Page[] = [
   {
     id: 'ple',
     title: 'Per-layer embeddings (PLE)',
-    chapter: 4,
+    chapter: 5,
     seconds: 50,
     steps: 3,
     scene: Ple,
     sources: [r.experiments, r.ple],
   },
-  divider(5),
+  divider(6),
   {
     id: 'parallel',
     title: 'Data and expert parallelism',
-    chapter: 5,
+    chapter: 6,
     seconds: 45,
     steps: 3,
     scene: Parallel,
@@ -180,7 +190,7 @@ export const pages: Page[] = [
   {
     id: 'kernels',
     title: 'GPU scheduling and kernel fusion',
-    chapter: 5,
+    chapter: 6,
     seconds: 45,
     steps: 3,
     scene: Kernels,
@@ -189,13 +199,13 @@ export const pages: Page[] = [
   {
     id: 'distributed',
     title: 'Distributed Muon',
-    chapter: 5,
+    chapter: 6,
     seconds: 55,
     steps: 3,
     scene: Distributed,
     sources: [r.sweep, r.bench],
   },
-  { id: 'questions', title: 'Q&A', chapter: 2, seconds: 5, steps: 1, kind: 'qa' },
+  { id: 'questions', title: 'Q&A', chapter: 3, seconds: 5, steps: 1, kind: 'qa' },
 ];
 const num = (i: number) => String(i).padStart(2, '0');
 
