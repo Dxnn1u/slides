@@ -8,7 +8,7 @@ type Props = {
 };
 
 const positions = [
-  [730, 418], [858, 67], [88, 67], [365, 67], [595, 527],
+  [931, 418], [534, 418], [858, 67], [88, 67], [365, 67], [595, 527],
 ];
 
 function Network() {
@@ -93,14 +93,14 @@ export function Motivation({ title, id, chapters }: Props) {
             <g key={title} className={i ? 'sr-map-context' : undefined}>
               <g className="sr-appear" style={{ animationDelay: `${i * 180}ms` }}>
                 <g stroke={color} strokeWidth={2} fill="none" opacity={0.65}>
-                  {[2, 3].includes(i) && <path d={`M${x} 85V130`} strokeDasharray="4 5" />}
-                  {i === 4 && <path d="M12 465V483Q12 515 44 515H455M735 515H1146Q1178 515 1178 483V465" />}
+                  {[3, 4].includes(i) && <path d={`M${x} 85V130`} strokeDasharray="4 5" />}
+                  {i === 5 && <path d="M12 465V483Q12 515 44 515H455M735 515H1146Q1178 515 1178 483V465" />}
                 </g>
                 <text x={x} y={y} textAnchor="middle" fill={color} fontSize={32} fontWeight={600}>
                   <tspan fontWeight={400}>{String(i + 1).padStart(2, '0')}</tspan>
                   <tspan dx={12}>{title}</tspan>
                 </text>
-                {i === 1 && <T x={x} y={102} size={23} fill={muted} anchor="middle">Batch size · Learning rate · Scaling laws</T>}
+                {i === 2 && <T x={x} y={102} size={23} fill={muted} anchor="middle">LR · Batch size · Weight decay · Scaling laws</T>}
               </g>
             </g>
           );

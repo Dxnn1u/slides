@@ -204,35 +204,126 @@ export function Soap({ step }: SceneProps) {
 
 export function JointSweep({ step }: SceneProps) {
   const explanations = [
-    ['Fix the token budget', 'Larger batches mean fewer updates.'],
-    ['Sweep learning rates', 'Test each rate at every batch size.'],
-    ['Compare pairs', 'Use the same evaluation for every run.'],
+    ['Sweep learning rates', 'Hold the middle batch size fixed.'],
+    ['Sweep batch sizes', 'Keep the best LR from the first sweep.'],
+    ['Search the full grid', 'The best LR may change with batch size.'],
   ];
   return (
-    <Plot label="Each point is a candidate pair of batch size and learning rate. Compare them at a fixed token budget.">
+    <Plot label="Illustrative search. Sweep the middle column, then one row, then all pairs at the same token budget.">
       <Caption x={380} y={34} anchor="middle">Learning rate</Caption>
       <T x={100} y={104} size={24} fill={muted} anchor="end">High</T>
       <T x={100} y={426} size={24} fill={muted} anchor="end">Low</T>
+      <rect className="sr-change" x={step ? 138 : 333} y={step === 1 ? 139 : 59}
+        width={step ? 484 : 94} height={step === 1 ? 78 : 398} rx={18} fill="#dceee3" />
       {['Small', 'Medium', 'Large'].map((label, col) => (
         <g key={label} transform={`translate(${185 + col * 195} 0)`}>
-          <Line x={0} x2={0} y={96} y2={418} dash="4 7" />
-          {range(5).map(row => (
-            <circle key={row} className="sr-change" cy={418 - row * 80} r={step === 2 ? 18 : 15}
-              fill={step === 2 ? accent : paper} stroke={accent} strokeWidth={4}
-              opacity={row === 2 || step > 0 ? 1 : 0} style={{ transitionDelay: step === 1 ? col * 110 + 'ms' : '0ms' }} />
-          ))}
-          <T x={0} y={482} anchor="middle" fill={muted} size={26}>{label}</T>
+          {range(5).map(row => {
+            const selected = step === 0 ? col === 1 : step === 1 ? row === 3 : true;
+            return <circle key={row} className="sr-change" cy={418 - row * 80} r={selected ? 17 : 10}
+              fill={selected ? accent : col === 1 ? muted : paper} stroke={selected ? accent : faint} strokeWidth={3}
+              style={{ transitionDelay: selected ? (step === 1 ? col : 4-row)*65+'ms' : '0ms' }} />;
+          })}
+          <T x={0} y={491} anchor="middle" fill={muted} size={26}>{label}</T>
         </g>
       ))}
-      <Caption x={380} y={550} anchor="middle">Global batch size</Caption>
+      <Reveal show={step < 2} delay={500}>
+        <circle cx={380} cy={178} r={28} fill="none" stroke="#a25b19" strokeWidth={4} />
+      </Reveal>
+      <Caption x={380} y={552} anchor="middle">Global batch size</Caption>
+      <T x={800} y={32} fill={muted} size={25}>Illustration · Fixed token budget</T>
       {explanations.map(([action, detail], i) => (
         <Reveal key={action} show={step >= i}>
-          <T x={800} y={108 + 172*i} size={42} weight={500} fill={step === i ? accent : ink}>{action}</T>
-          <T x={800} y={160 + 172*i} size={29} fill={muted}>{detail}</T>
+          <T x={800} y={122 + 172*i} size={41} weight={500} fill={step === i ? accent : ink}>{action}</T>
+          <T x={800} y={173 + 172*i} size={28} fill={muted}>{detail}</T>
         </Reveal>
       ))}
     </Plot>
   );
+}
+
+export function AdamUpdate({ step }: SceneProps) {
+  return <>
+    <Plot label="AdamW tracks the gradient and its square separately, corrects initialization bias and decays the weight separately.">
+      <Caption x={0} y={34}>Gradient</Caption>
+      <Caption x={340} y={34}>Moving averages</Caption>
+      <Caption x={995} y={34}>Bias correction</Caption>
+      <Path d="M130 224H200V128H302" />
+      <Path d="M200 224V307H302" />
+      {[128,307].map(y => <Path key={y} d={`M790 ${y}H942`} />)}
+      <Reveal show={step > 0}>
+        <Line x={0} x2={1400} y={399} />
+        <T x={0} y={488} size={32} weight={500}>Weight update</T>
+        <T x={0} y={537} fill={muted} size={25}>α = LR   ·   λ = weight decay</T>
+      </Reveal>
+    </Plot>
+    <Formula x={65} y={224} size={51} math="g_t" />
+    <Formula x={543} y={128} size={34} math={String.raw`m_t=\beta_1 m_{t-1}+(1-\beta_1)g_t`} />
+    <Formula x={543} y={307} size={34} math={String.raw`v_t=\beta_2 v_{t-1}+(1-\beta_2)g_t^2`} />
+    <Formula x={1144} y={128} size={36} math={String.raw`\hat m_t=\frac{m_t}{1-\beta_1^t}`} />
+    <Formula x={1144} y={307} size={36} math={String.raw`\hat v_t=\frac{v_t}{1-\beta_2^t}`} />
+    <Formula x={861} y={496} size={43} visible={step > 0} math={String.raw`w_t=(1-\alpha_t\lambda)w_{t-1}-\alpha_t\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon}`} />
+  </>;
+}
+
+const schedules = [
+  { name: 'Warmup–stable–decay (WSD)', color: '#00756e', value: (x: number) => Math.min(1,(1-x)/0.3) },
+  { name: 'Cosine decay', color: '#24598a', value: (x: number) => (1+Math.cos(Math.PI*x))/2 },
+  { name: 'Polynomial decay', color: '#a25b19', value: (x: number) => (1-x)**2 },
+];
+
+export function Schedules({ step }: SceneProps) {
+  return <>
+    <Plot label="After a common warmup, WSD holds the peak before a late linear decline. Cosine and quadratic decay begin immediately.">
+      <Caption x={0} y={33}>Relative learning rate</Caption>
+      <Line x={66} x2={66} y={84} y2={467} />
+      <Line x={66} x2={826} y={467} />
+      <Line x={66} x2={826} y={104} dash="5 7" />
+      <Line x={161} x2={161} y={104} y2={467} dash="5 7" />
+      <T x={27} y={114}>1</T><T x={27} y={475}>0</T>
+      <T x={161} y={514} anchor="middle" size={24}>Warmup ends</T>
+      <T x={826} y={514} anchor="end" size={26}>Training progress →</T>
+      <Path d="M66 467L161 104" color={ink} arrow={false} width={5} />
+      {schedules.map(({name,color,value},i) => (
+        <Reveal key={name} show={step >= i}>
+          <Path d={range(101).map(j => (j ? 'L' : 'M')+(161+6.65*j)+' '+(467-363*value(j/100))).join(' ')}
+            color={color} arrow={false} width={6} />
+          <T x={936} y={72+166*i} fill={color} size={35} weight={500}>{name}</T>
+        </Reveal>
+      ))}
+      <T x={936} y={127} size={27} fill={muted}>Hold peak LR, then decay linearly</T>
+      <T x={936} y={556} size={24} fill={muted}>x = progress after warmup</T>
+    </Plot>
+    <Formula x={1082} y={297} size={30} math={String.raw`(1+\cos(\pi x))/2`} visible={step>=1}/>
+    <Formula x={1082} y={464} size={31} math={String.raw`(1-x)^p,\quad p=2`} visible={step>=2}/>
+  </>;
+}
+
+export function WeightDecay({step}: SceneProps) {
+  return <>
+    <Plot label="Isolate AdamW shrinkage by omitting the gradient update. Compare weight decay candidates with the same LR schedule and token budget.">
+      <Caption x={0} y={36}>AdamW shrinkage alone</Caption>
+      {['No decay', 'Mild decay', 'Stronger decay'].map((label,i) => (
+        <g key={label} transform={`translate(0 ${218+i*128})`}>
+          <T x={0} y={10} size={28}>{label}</T>
+          <Line x={240} x2={710} y={0} width={9} color="#dbe6e3" />
+          <Line x={240} x2={710-i*114} y={0} width={9} color={accent} />
+          <circle cx={710-i*114} r={13} fill={accent}/>
+        </g>
+      ))}
+      <T x={240} y={549} size={25} fill={muted}>Remaining weight magnitude · schematic</T>
+      <Reveal show={step>0}>
+        <Caption x={840} y={36}>How to tune λ</Caption>
+        {['Fix the LR schedule', 'Vary weight decay', 'Compare validation loss'].map((t,i) => (
+          <g key={t}>
+            <T x={842} y={150+i*154} size={39} weight={500}>{t}</T>
+            {i<2 && <Path d={`M868 ${177+i*154}v65`}/>}
+          </g>
+        ))}
+        <T x={842} y={549} size={26} fill={muted}>Keep batch size and token budget fixed.</T>
+      </Reveal>
+    </Plot>
+    <Formula x={346} y={114} size={38} math={String.raw`w\leftarrow(1-\alpha_t\lambda)w`} />
+  </>;
 }
 
 export function Scaling({ step }: SceneProps) {

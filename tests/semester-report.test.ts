@@ -23,14 +23,14 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 24 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 28 main slides', () => {
   const main = pages;
-  expect(main).toHaveLength(24);
+  expect(main).toHaveLength(28);
   expect(main.slice(-2).map(page => page.id)).toEqual(['distributed', 'questions']);
   expect(main.slice(1, 5).map((p) => p.id)).toEqual(['motivation', 'training-question', 'training-step', 'training-map']);
-  expect(chapters.map(c => c.id)).toEqual(['optimizer', 'tuning', 'data', 'architecture', 'acceleration']);
-  expect(main.slice(9, 12).map(p => p.id)).toEqual(['joint-sweep', 'forecast', 'width']);
-  expect(main.slice(16, 19).map(p => p.id)).toEqual(['experts', 'shared', 'ple']);
+  expect(chapters.map(c => c.id)).toEqual(['optimizer', 'schedulers', 'tuning', 'data', 'architecture', 'acceleration']);
+  expect(main.slice(9, 16).map(p => p.id)).toEqual(['schedulers', 'schedules', 'tuning', 'joint-sweep', 'weight-decay', 'forecast', 'width']);
+  expect(main.slice(20, 23).map(p => p.id)).toEqual(['experts', 'shared', 'ple']);
   expect(main[5].id).toBe('optimizer');
 
   expect(main.filter((p) => p.kind === 'photo').map((p) => p.id)).toEqual(chapters.map((c) => c.id));
@@ -47,7 +47,7 @@ it('keeps the spoken script, click cues and timing in sync with the 24 main slid
     expect(section.split('**推進**').length, page.id).toBe(page.steps);
     start += page.seconds;
   }
-  expect(start).toBe(12 * 60 + 50);
+  expect(start).toBe(14 * 60 + 40);
 });
 
 it('stops both step and page navigation at Q&A', () => {
@@ -90,7 +90,15 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
         expect(render(true, step).match(/class="sr-transfer-dot"/g)).toHaveLength(16);
       }
     }
+    if (page.id === 'experts') {
+      for (const label of ['× N layers', 'Self-attention', 'LM head']) {
+        expect(visible.split(label)).toHaveLength(3);
+      }
+    }
+    if (['joint-sweep', 'schedules', 'ple'].includes(page.id)) expect(slide.steps).toBe(3);
     if (page.id === 'ple') {
+      expect(render(true, 0)).toContain('Split by layer');
+      expect(render(true, 1)).toContain('Gated token information');
       expect(visible).toMatch(/qa_rc.*basic_skills.*MMLU/);
       for (const score of [combine.dclm.avg, architectures[0].avg, combine.data.avg, combine.ple.avg]) {
         expect(visible).toContain(pct(score));
