@@ -1,3 +1,4 @@
+import { initialState, reduce } from '../src/presentation/state';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
@@ -23,7 +24,7 @@ import {
 } from '../decks/semester-report/evidence';
 
 it('keeps the spoken script, click cues and timing in sync with the 24 main slides', () => {
-  const main = pages.filter((page) => page.kind !== 'appendix');
+  const main = pages;
   expect(main).toHaveLength(24);
   expect(main.slice(-2).map(page => page.id)).toEqual(['distributed', 'questions']);
   expect(main.slice(1, 5).map((p) => p.id)).toEqual(['motivation', 'training-question', 'training-step', 'training-map']);
@@ -31,7 +32,7 @@ it('keeps the spoken script, click cues and timing in sync with the 24 main slid
   expect(main.slice(9, 12).map(p => p.id)).toEqual(['joint-sweep', 'forecast', 'width']);
   expect(main.slice(16, 19).map(p => p.id)).toEqual(['experts', 'shared', 'ple']);
   expect(main[5].id).toBe('optimizer');
-  expect(pages.length - main.length).toBe(4);
+
   expect(main.filter((p) => p.kind === 'photo').map((p) => p.id)).toEqual(chapters.map((c) => c.id));
   const sections = notes.split(/^## /m).slice(1, -1);
   const two = (i: number) => String(i).padStart(2, '0');
@@ -47,6 +48,13 @@ it('keeps the spoken script, click cues and timing in sync with the 24 main slid
     start += page.seconds;
   }
   expect(start).toBe(12 * 60 + 50);
+});
+
+it('stops both step and page navigation at Q&A', () => {
+  const qa = reduce(semesterReport, initialState(semesterReport), { type: 'jump', id: 'questions' });
+  expect(qa.slideId).toBe('questions');
+  expect(reduce(semesterReport, qa, { type: 'next' })).toEqual(qa);
+  expect(reduce(semesterReport, qa, { type: 'nextSlide' })).toEqual(qa);
 });
 
 it('keeps the cover and chapter photographs free of credits and retains the technical references', () => {

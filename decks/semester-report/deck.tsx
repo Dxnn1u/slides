@@ -6,7 +6,6 @@ import { Optimizers, Soap, JointSweep, Scaling, Transfer } from './Optimization'
 import { Mixtures, DataDecide } from './Data';
 import { Experts, SharedExpert, Ple } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
-import { SweepDetail, RankDetail, Interaction, Bench } from './Results';
 import { refs as r, type Source } from './evidence';
 import clouds from './assets/clouds.jpg';
 import snow from './assets/snow.jpg';
@@ -63,7 +62,7 @@ type Page = {
   chapter: number;
   seconds: number;
   steps: number;
-  kind?: 'motivation' | 'cover' | 'photo' | 'qa' | 'appendix';
+  kind?: 'motivation' | 'cover' | 'photo' | 'qa';
   scene?: ComponentType<SceneProps>;
   sources?: Source[];
 };
@@ -197,48 +196,7 @@ export const pages: Page[] = [
     sources: [r.sweep, r.bench],
   },
   { id: 'questions', title: 'Q&A', chapter: 2, seconds: 5, steps: 1, kind: 'qa' },
-  {
-    id: 'grid',
-    title: 'Hyperparameter sweep',
-    chapter: 2,
-    seconds: 0,
-    steps: 1,
-    kind: 'appendix',
-    scene: SweepDetail,
-    sources: [r.sweep, r.config],
-  },
-  {
-    id: 'ranking',
-    title: 'Recipe rankings by evaluation',
-    chapter: 3,
-    seconds: 0,
-    steps: 2,
-    kind: 'appendix',
-    scene: RankDetail,
-    sources: [r.experiments],
-  },
-  {
-    id: 'interaction',
-    title: 'PLE gains by dataset',
-    chapter: 4,
-    seconds: 0,
-    steps: 1,
-    kind: 'appendix',
-    scene: Interaction,
-    sources: [r.lab8],
-  },
-  {
-    id: 'benchmark',
-    title: 'Step time by batch size',
-    chapter: 5,
-    seconds: 0,
-    steps: 2,
-    kind: 'appendix',
-    scene: Bench,
-    sources: [r.bench],
-  },
 ];
-const appendixStart = pages.findIndex((page) => page.kind === 'appendix');
 const num = (i: number) => String(i).padStart(2, '0');
 
 function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderProps) {
@@ -248,7 +206,6 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
       ? { id: 'motivation', src: clouds, focus: '50%', color: '#296b73' }
       : chapters[page.chapter - 1];
   const Scene = page.scene,
-    appendix = page.kind === 'appendix',
     end = page.kind === 'qa';
   useEffect(() => {
     if (!active || mode !== 'playback' || index !== 0) return;
@@ -311,7 +268,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
             <Scene step={step} />
           </main>
           <footer>
-            <div className="sr-page">{appendix ? String.fromCharCode(65 + index - appendixStart) : num(index + 1)}</div>
+            <div className="sr-page">{num(index + 1)}</div>
           </footer>
         </>
       )}

@@ -2,7 +2,7 @@
 
 晨恩 & 晟甫 · 15 分鐘報告＋5 分鐘問答
 
-24 頁主講，目標 12:50，保留 2 分 10 秒。下方是中文口說稿。「推進」表示在同一頁按一次 →。每段講完再按 → 換頁。Page Down 跳過當頁剩下的動畫。第 24 頁出現 Q&A 就停下來，問答時按 O 選備頁。F 全螢幕。
+24 頁主講，目標 12:50，保留 2 分 10 秒。下方是中文口說稿。「推進」表示在同一頁按一次 →。每段講完再按 → 換頁。Page Down 跳過當頁剩下的動畫。第 24 頁 Q&A 為最後一頁。F 全螢幕。
 
 ## 01　00:00–00:10　Semester Report
 
@@ -150,7 +150,7 @@
 
 ---
 
-## Q&A　備頁與原始證據
+## Q&A　問答筆記與原始證據
 
 **A　調參是否公平？** 同一資料流、seed 42、5B targets。1.4× 相較 1.5× 高 0.428 pp。沒有獨立選擇集或重複 seed 的證據，不能把搜尋最高值當成普遍最優。不同 optimizer 的比較應分別調參，對齊搜尋算力與評測。
 
@@ -168,6 +168,6 @@
 
 - [實驗記錄，11 月 14–17 日](https://app.notion.com/p/cerulean-dot-works/Lab-6-40daca4a7ce280228d02cdf85288d3dd) 與 [750M forecast](https://app.notion.com/p/cerulean-dot-works/Forecasting-for-the-750M-run-41baca4a7ce280d3a5d9e35ce3cc30fc) 對應第 11、12、22 頁。
 - [實驗記錄，11 月 19–24 日](https://app.notion.com/p/cerulean-dot-works/Lab-7-41baca4a7ce2807e9db7d8e4e4006d81) 對應第 14 頁。三個方法的成本問題是我們的討論角度。
-- [實驗記錄，12 月 5–8 日](https://app.notion.com/p/cerulean-dot-works/Lab-8-42baca4a7ce280229faee316f642918a) 對應第 10、15、19、23 頁與備頁 A–C。展開 12 月 7 日兩個 Result 可看架構與配方，12 月 8 日有換資料後的實測。
-- [Upwash 034](https://github.com/Aubadia/Upwash/blob/experiments/lab8-parallel/roadmap/034-lab8-mobilemoe.md) 對應第 10 頁和備頁 A 的訓練設定。
-- [Upwash 038](https://github.com/Aubadia/Upwash/blob/experiments/lab8-parallel/roadmap/038-distributed-muon.md) 的 981167 benchmark 對應第 23 頁與備頁 D。
+- [實驗記錄，12 月 5–8 日](https://app.notion.com/p/cerulean-dot-works/Lab-8-42baca4a7ce280229faee316f642918a) 對應第 10、15、19、23 頁與問答筆記 A–C。展開 12 月 7 日兩個 Result 可看架構與配方，12 月 8 日有換資料後的實測。
+- [Upwash 034](https://github.com/Aubadia/Upwash/blob/experiments/lab8-parallel/roadmap/034-lab8-mobilemoe.md) 對應第 10 頁和問答筆記 A 的訓練設定。
+- [Upwash 038](https://github.com/Aubadia/Upwash/blob/experiments/lab8-parallel/roadmap/038-distributed-muon.md) 的 981167 benchmark 對應第 23 頁與問答筆記 D。

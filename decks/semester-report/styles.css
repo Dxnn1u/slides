@@ -120,7 +120,7 @@
   background: linear-gradient(155deg, #fcfbf7fa 40%, #fcfbf7df);
 }
 :where([data-deck='semester-report'])
-  .sr[data-section='tuning']:is([data-kind='content'], [data-kind='appendix'])
+  .sr[data-section='tuning'][data-kind='content']
   .sr-scenery::after {
   background: linear-gradient(115deg, #f9fcf8ff 10%, #f4f9f3f2 85%, #f4f9f3eb);
 }
