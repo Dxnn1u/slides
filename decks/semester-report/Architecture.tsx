@@ -55,17 +55,15 @@ export function Experts({ step }: SceneProps) {
 }
 
 export function SharedExpert({ step }: SceneProps) {
-  // Start with token B, matching the previous slide's final frame.
-  const token = 1 - step;
   return (
     <Plot label="Every token runs the shared expert. Its output is added to the weighted output from a token-specific routed expert.">
-      <Token x={700} index={token} />
+      <Token x={700} index={step} />
       <Path d="M615 93H261V279" color={teal} width={4} />
       <Path d="M785 93H984V150" color={blue} width={4} />
       <T x={232} y={197} anchor="end" size={27} fill={teal} weight={500}>Always on</T>
       <Block x={91} y={284} w={340} h={72} fill={teal} stroke={teal} color={paper} size={29}>Shared expert</Block>
       <Path d="M261 357V435H668" color={teal} width={4} />
-      <RoutedBranch expert={step === 0 ? 3 : 2} />
+      <RoutedBranch expert={step === 0 ? 2 : 3} />
       <Path d="M859 435H732" color={blue} width={4} />
       <circle cx={700} cy={435} r={28} fill={ink} />
       <T x={700} y={447} size={39} anchor="middle" fill={paper}>+</T>

@@ -106,9 +106,9 @@
 
 ## 18　08:30–09:20　Shared experts in DeepSeekMoE
 
-如果不同專家都要學到一些共同知識，能不能留一條每個 token 都會走的路？DeepSeekMoE 提出 shared expert isolation。先看剛才的 token B，沿用簡化的 top-1 示意。左側直接進共享專家，右側由 router 選專家 3。兩條路徑在加號處合併。
+如果不同專家都要學到一些共同知識，能不能留一條每個 token 都會走的路？DeepSeekMoE 提出 shared expert isolation。先看 token A，沿用簡化的 top-1 示意。左側直接進共享專家，右側由 router 選專家 2。兩條路徑在加號處合併。
 
-**推進**　換回 token A，右側選到專家 2，左側仍然是同一個共享專家。設計目的是讓共通知識有固定的學習路徑，減少不同專家重複學習的需求。下一頁換個方向，看看怎麼讓每一層都拿到該 token 的專屬資訊。
+**推進**　換成 token B，右側選到專家 3，左側仍然是同一個共享專家。設計目的是讓共通知識有固定的學習路徑，減少不同專家重複學習的需求。下一頁換個方向，看看怎麼讓每一層都拿到該 token 的專屬資訊。
 
 ## 19　09:20–10:10　Per-layer embeddings (PLE)
 
