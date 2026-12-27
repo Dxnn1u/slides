@@ -2,7 +2,7 @@
 
 晨恩 & 晟甫 · 15 分鐘報告＋5 分鐘問答
 
-25 頁主講，目標 13:25，保留 95 秒。下方是中文口說稿。「推進」表示在同一頁按一次 →。每段講完再按 → 換頁。Page Down 跳過當頁剩下的動畫。第 25 頁出現 Q&A 就停下來，問答時按 O 選備頁。F 全螢幕。
+24 頁主講，目標 12:50，保留 2 分 10 秒。下方是中文口說稿。「推進」表示在同一頁按一次 →。每段講完再按 → 換頁。Page Down 跳過當頁剩下的動畫。第 24 頁出現 Q&A 就停下來，問答時按 O 選備頁。F 全螢幕。
 
 ## 01　00:00–00:10　Semester Report
 
@@ -100,19 +100,19 @@
 
 ## 17　07:45–08:30　Dense models vs. mixture of experts
 
-看同一層的兩種設計。左邊是 dense model，每個 token 都通過同一個前饋網路。右邊把這個位置換成一組專家，router 依 token 的 hidden state 挑選要執行的專家。示意圖為了好讀，每次只選一個。
+看同一層的兩種設計。左邊是 dense model，每個 token 都通過同一個前饋網路。右邊把這個位置換成一組專家，router 依 token 的 hidden state 挑選要執行的專家。圖上沿用 Switch Transformer 的 top-1 路由。Token A 選到專家 1，輸出再乘上路由權重。
 
-**推進**　換成 token B，左邊還是同一套參數，右邊這次選到另一個專家。這樣就能增加模型總容量，同時只啟用部分參數。實際的路由也可以同時選多個專家。
+**推進**　換成 token B，左邊還是同一套參數，右邊這次選到專家 3。這樣就能增加模型總容量，同時只啟用部分參數。實際的路由也可以同時選多個專家。
 
 ## 18　08:30–09:20　Shared experts in DeepSeekMoE
 
-如果不同專家都要學到一些共同知識，能不能留一條每個 token 都會走的路？DeepSeekMoE 提出 shared expert isolation。左側的 shared expert 固定啟用，右側的 routed experts 由 router 選擇。
+如果不同專家都要學到一些共同知識，能不能留一條每個 token 都會走的路？DeepSeekMoE 提出 shared expert isolation。先看剛才的 token B，沿用簡化的 top-1 示意。左側直接進共享專家，右側由 router 選專家 3。兩條路徑在加號處合併。
 
-**推進**　兩邊的輸出會相加。比較兩列，左邊仍然啟用，右邊選到不同專家。設計目的是讓共通知識有固定的學習路徑，減少不同專家重複學習的需求。下一頁換個方向，看看怎麼讓每一層都拿到該 token 的專屬資訊。
+**推進**　換回 token A，右側選到專家 1，左側仍然是同一個共享專家。設計目的是讓共通知識有固定的學習路徑，減少不同專家重複學習的需求。下一頁換個方向，看看怎麼讓每一層都拿到該 token 的專屬資訊。
 
 ## 19　09:20–10:10　Per-layer embeddings (PLE)
 
-一般 token embedding 在輸入端進模型。Per-layer embeddings 讓 token ID 查到的資訊和 embedding 的投影合在一起，再切出給不同層的向量。
+右邊的分數是 qa_rc、basic_skills 和 MMLU 三個評測的平均。一般 token embedding 在輸入端進模型。Per-layer embeddings 讓 token ID 查到的資訊和 embedding 的投影合在一起，再切出給不同層的向量。
 
 **推進**　同一個 token 到第二層，就拿另一段向量。當前 hidden state 透過 gate 決定要用多少，投影和正規化後再加回 residual。用 DCLM，加入 PLE 後從 39.564% 到 39.814%。
 
@@ -146,15 +146,7 @@
 
 **推進**　相同形狀的 expert 矩陣也可以分組批次處理，93.5 降到 31.1 毫秒。用八張 H200 和隨機 tokens，batch 128 的完整一步從 664.9 降到 569.1 毫秒，縮短 14.4%。這是獨立的速度測試。
 
-## 24　12:45–13:20　MobileMoE-S at 5B tokens
-
-回到開頭。如果重跑同樣的五十億 tokens，我們會先確認自己要優化的評測。這是調過學習率和 batch 的基準，39.564%。
-
-**推進**　先篩資料，這一組比較的改善最大，增加 2.738 個百分點。
-
-**推進**　再加 PLE，多了 0.532 個百分點，最後到 42.8345%。這學期最重要的收穫，是學會判斷哪些結果值得帶到下一次實驗。資料先用小成本縮小範圍，換規模或 optimizer 時重查 LR，加速則量整步時間。
-
-## 25　13:20–13:25　Q&A
+## 24　12:45–12:50　Q&A
 
 謝謝老師，歡迎提問。
 
@@ -172,12 +164,12 @@
 
 **預測準嗎？** 我們用來擬合的三點為 149.825280M / 30B、298.273792M / 60B、498.731520M / 100B。用 2.05655268 + 0.72554732 × (N / 149.825280)^(−0.79725338)，N 單位為百萬參數。750M 是名義預測點，設定表的模型為 745.75M，未見最後實測 loss。
 
-**時間不夠時**　到 05:15 應進入 Data，10:10 進入 Acceleration。若落後半分鐘，第 14 頁只講三種方法的差別，第 22 頁直接點到融合後的圖，保留第 23、24 頁的完整數據。
+**時間不夠時**　到 05:15 應進入 Data，10:10 進入 Acceleration。若落後半分鐘，第 14 頁只講三種方法的差別，第 22 頁直接點到融合後的圖，保留第 23 頁的完整數據。
 
 ### 可追溯的結果
 
 - [實驗記錄，11 月 14–17 日](https://app.notion.com/p/cerulean-dot-works/Lab-6-40daca4a7ce280228d02cdf85288d3dd) 與 [750M forecast](https://app.notion.com/p/cerulean-dot-works/Forecasting-for-the-750M-run-41baca4a7ce280d3a5d9e35ce3cc30fc) 對應第 11、12、22 頁。
 - [實驗記錄，11 月 19–24 日](https://app.notion.com/p/cerulean-dot-works/Lab-7-41baca4a7ce2807e9db7d8e4e4006d81) 對應第 14 頁。三個方法的成本問題是我們的討論角度。
-- [實驗記錄，12 月 5–8 日](https://app.notion.com/p/cerulean-dot-works/Lab-8-42baca4a7ce280229faee316f642918a) 對應第 10、15、19、23、24 頁與備頁 A–C。展開 12 月 7 日兩個 Result 可看架構與配方，12 月 8 日有換資料後的實測。
+- [實驗記錄，12 月 5–8 日](https://app.notion.com/p/cerulean-dot-works/Lab-8-42baca4a7ce280229faee316f642918a) 對應第 10、15、19、23 頁與備頁 A–C。展開 12 月 7 日兩個 Result 可看架構與配方，12 月 8 日有換資料後的實測。
 - [Upwash 034](https://github.com/Aubadia/Upwash/blob/experiments/lab8-parallel/roadmap/034-lab8-mobilemoe.md) 對應第 10 頁和備頁 A 的訓練設定。
 - [Upwash 038](https://github.com/Aubadia/Upwash/blob/experiments/lab8-parallel/roadmap/038-distributed-muon.md) 的 981167 benchmark 對應第 23 頁與備頁 D。

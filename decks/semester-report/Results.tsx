@@ -16,57 +16,6 @@ import {
 } from './Art';
 import { architectures, combine, pct, pp, recipes, savings, stageThree, stageTwo, timings, winner } from './evidence';
 
-export function Takeaway({ step }: SceneProps) {
-  const points = [
-    ['Tuned DCLM', combine.dclm.avg],
-    ['Selected data', combine.data.avg],
-    ['Selected data + PLE', combine.ple.avg],
-  ] as const;
-  const xs = [166, 695, 1224],
-    ys = points.map(([, n]) => 365 - (n - combine.dclm.avg) * 65);
-  return (
-    <Plot label="At 5B tokens, the Mean evaluation score rose from 39.564 to 42.3023 to 42.8345 percent. Changing the data produced the larger gain.">
-      <Caption x={0} y={29}>
-        Mean evaluation score
-      </Caption>
-      {points.map(([name, n], i) => (
-        <Reveal key={name} show={step >= i}>
-          {i > 0 && (
-            <g>
-              <Line x={xs[i - 1]} x2={xs[i]} y={ys[i - 1]} y2={ys[i]} width={3.5} color={i === 1 ? blue : teal} />
-              <T
-                x={xs[i] - 260}
-                y={(ys[i - 1] + ys[i]) / 2 + 68}
-                anchor="middle"
-                size={38}
-                weight={620}
-                fill={i === 1 ? blue : teal}
-              >
-                {pp(points[i - 1][1], n)}
-              </T>
-            </g>
-          )}
-          <Line x={xs[i]} x2={xs[i]} y={ys[i] + 20} y2={443} dash="4 8" color="#83a9b8" />
-          <circle cx={xs[i]} cy={ys[i]} r={13} stroke={paper} strokeWidth={4} fill={[ink, blue, teal][i]} />
-          <T
-            x={xs[i]}
-            y={ys[i] - (i === 0 ? 88 : 51)}
-            face="display"
-            size={72}
-            anchor="middle"
-            fill={[ink, blue, teal][i]}
-          >
-            {pct(n)}
-          </T>
-          <T x={xs[i]} y={502} anchor="middle" size={34} weight={500}>
-            {name}
-          </T>
-        </Reveal>
-      ))}
-    </Plot>
-  );
-}
-
 export function SweepDetail() {
   return (
     <Plot label="Fifteen initial settings plus two new multiplier runs and two new decay runs. The best learning rate and batch both lay on the search boundary.">

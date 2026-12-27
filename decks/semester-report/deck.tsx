@@ -6,7 +6,7 @@ import { Optimizers, Soap, JointSweep, Scaling, Transfer } from './Optimization'
 import { Mixtures, DataDecide } from './Data';
 import { Experts, SharedExpert, Ple } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
-import { Takeaway, SweepDetail, RankDetail, Interaction, Bench } from './Results';
+import { SweepDetail, RankDetail, Interaction, Bench } from './Results';
 import { refs as r, type Source } from './evidence';
 import clouds from './assets/clouds.jpg';
 import snow from './assets/snow.jpg';
@@ -63,7 +63,7 @@ type Page = {
   chapter: number;
   seconds: number;
   steps: number;
-  kind?: 'motivation' | 'cover' | 'photo' | 'end' | 'qa' | 'appendix';
+  kind?: 'motivation' | 'cover' | 'photo' | 'qa' | 'appendix';
   scene?: ComponentType<SceneProps>;
   sources?: Source[];
 };
@@ -148,7 +148,7 @@ export const pages: Page[] = [
     seconds: 45,
     steps: 2,
     scene: Experts,
-    sources: [r.ep, r.moe],
+    sources: [r.switch, r.moe],
   },
   {
     id: 'shared',
@@ -195,16 +195,6 @@ export const pages: Page[] = [
     steps: 3,
     scene: Distributed,
     sources: [r.sweep, r.bench],
-  },
-  {
-    id: 'takeaways',
-    title: 'MobileMoE-S at 5B tokens',
-    chapter: 2,
-    seconds: 35,
-    steps: 3,
-    kind: 'end',
-    scene: Takeaway,
-    sources: [r.lab8],
   },
   { id: 'questions', title: 'Q&A', chapter: 2, seconds: 5, steps: 1, kind: 'qa' },
   {
@@ -275,7 +265,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
       : chapters[page.chapter - 1];
   const Scene = page.scene,
     appendix = page.kind === 'appendix',
-    end = page.kind === 'end' || page.kind === 'qa';
+    end = page.kind === 'qa';
   useEffect(() => {
     if (!active || mode !== 'playback' || index !== 0) return;
     const images = [{ src: clouds }, ...chapters].map(({ src }) => {
@@ -315,7 +305,12 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
           </div>
         </div>
       )}
-      {page.kind === 'qa' && <div className="sr-cover"><h1>{page.title}</h1></div>}
+      {page.kind === 'qa' && (
+        <div className="sr-cover">
+          <h1>{page.title}</h1>
+          <div className="sr-thanks">Thank you for listening.</div>
+        </div>
+      )}
       {page.kind === 'motivation' && <Motivation title={page.title} id={page.id} chapters={chapters} />}
       {page.kind === 'photo' && (
         <div className="sr-chapter">
@@ -381,7 +376,6 @@ export const semesterReport = defineDeck({
     { id: 'intro', title: 'Opening', slideId: 'cover' },
     { id: 'motivation', title: 'Motivation', slideId: 'motivation' },
     ...chapters.map(({ id, title }) => ({ id, title, slideId: id })),
-    { id: 'results', title: 'Results', slideId: 'takeaways' },
     { id: 'qa', title: 'Q&A', slideId: 'questions' },
   ],
   previews: [
@@ -394,7 +388,7 @@ export const semesterReport = defineDeck({
     'architecture',
     'experts',
     'distributed',
-    'takeaways',
+    'questions',
   ].map((slideId) => ({ slideId })),
   handout: { title: 'Speaker notes and sources', href: notes },
 });

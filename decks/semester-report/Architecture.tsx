@@ -3,54 +3,81 @@ import {
 } from './Art';
 import { architectures, combine, pct } from './evidence';
 
-// Reuse the same pair of tokens across both slides so the routing change is explicit.
-function ExpertRow({ y, label, active, shared, combineOutputs }: {
-  y: number; label: string; active: number; shared: boolean; combineOutputs: boolean;
-}) {
+// Switch Transformer Fig. 2 and DeepSeekMoE Fig. 2(c), simplified to one
+// routed expert per token. Keep the routed branch stationary across pages.
+function RoutedBranch({ token }: { token: number }) {
+  const selected = token === 0 ? 0 : 2;
   return (
-    <g transform={`translate(0 ${y})`}>
-      <T x={0} y={12} size={33} weight={500}>{label}</T>
-      {shared ? (
-        <Block x={190} y={-40} w={248} h={80} fill={teal} color={paper} stroke={teal} size={29}>Shared FFN</Block>
-      ) : (
-        <Block x={190} y={-40} w={248} h={80} fill={ink} color={paper} stroke={ink} size={29}>Dense FFN</Block>
-      )}
-      {shared ? <Reveal show={combineOutputs}><T x={540} y={14} size={48} anchor="middle" fill={teal}>+</T></Reveal> :
-        <Line x={550} x2={550} y={-68} y2={68} />}
-      <Block x={640} y={-32} w={155} h={64}>Router</Block>
-      <Path d={active === 0 ? 'M795 0H853' : `M795 0H827V-69H${920 + active * 136}V-47`} color={blue} />
-      {range(4).map(j => (
-        <Block key={j} x={863 + 136*j} y={-40} w={114} h={80}
-          fill={active === j ? blue : paper} color={active === j ? paper : muted}
-          stroke={active === j ? blue : faint} size={28}>E{j+1}</Block>
-      ))}
+    <g transform="translate(984 0)">
+      <Block x={-105} y={154} w={210} h={60} stroke={blue} color={blue} size={27}>Top-1 router</Block>
+      {range(4).map(i => {
+        const x = (i - 1.5) * 167;
+        const active = selected === i;
+        return (
+          <g key={i}>
+            <Reveal show={active}>
+              <Path d={`M0 215 C0 256 ${x} 232 ${x} 279`} color={blue} width={4} />
+              <Path d={`M${x} 357 C${x} 404 0 373 0 417`} color={blue} width={4} />
+            </Reveal>
+            <Block x={x-73} y={284} w={146} h={72} size={26}
+              fill={active ? blue : paper} color={active ? paper : muted} stroke={active ? blue : faint}>
+              Expert {i+1}
+            </Block>
+          </g>
+        );
+      })}
+      <T x={0} y={449} anchor="middle" fill={blue} weight={500} size={28}>Weighted output</T>
     </g>
   );
 }
 
-function ExpertComparison({ step, shared }: SceneProps & { shared: boolean }) {
+function Token({ x, index }: { x: number; index: number }) {
+  return <Block x={x-84} y={64} w={168} h={58} fill={ink} stroke={ink} color={paper} size={27}>
+    Token {index ? 'B' : 'A'}
+  </Block>;
+}
+
+export function Experts({ step }: SceneProps) {
   return (
-    <Plot label={shared ? 'Each token uses the shared expert plus a routed expert.' : 'A dense layer uses the same feed-forward network for every token. A sparse layer selects experts per token.'}>
-      <Caption x={314} y={50} anchor="middle">{shared ? 'Always active' : 'Dense'}</Caption>
-      <Caption x={1010} y={50} anchor="middle">{shared ? 'Selected by the router' : 'Sparse MoE'}</Caption>
-      <ExpertRow label="Token A" y={180} active={0} shared={shared} combineOutputs={step > 0} />
-      <Reveal show={shared || step > 0}>
-        <ExpertRow label="Token B" y={370} active={2} shared={shared} combineOutputs={step > 0} />
-      </Reveal>
-      <T x={700} y={543} anchor="middle" size={34} weight={500} fill={teal}>
-        {shared
-          ? step === 0 ? 'Every token also uses the same shared expert.' : 'Add the shared output to the weighted routed output.'
-          : 'Dense layers reuse one FFN. MoE routes each token to selected experts.'}
+    <Plot label="The same dense FFN processes both tokens. The router selects expert 1 for A and expert 3 for B.">
+      <Line x={555} x2={555} y={0} y2={483} />
+      <Caption x={261} y={25} anchor="middle">Dense</Caption>
+      <Caption x={984} y={25} anchor="middle">Sparse MoE</Caption>
+      <Token x={261} index={step} />
+      <Token x={984} index={step} />
+      <Path d="M261 123V278" color={ink} />
+      <Block x={91} y={284} w={340} h={72} fill={ink} stroke={ink} color={paper} size={29}>Feed-forward network</Block>
+      <Path d="M261 357V417" color={ink} />
+      <T x={261} y={449} anchor="middle" weight={500}>Output</T>
+      <Path d="M984 123V150" color={blue} />
+      <RoutedBranch token={step} />
+      <T x={700} y={558} size={33} anchor="middle" weight={500}>
+        {step ? 'Token B uses the same dense network, but the router selects expert 3.' :
+          'Token A uses the full dense network or one selected expert.'}
       </T>
     </Plot>
   );
 }
 
-export function Experts({ step }: SceneProps) {
-  return <ExpertComparison step={step} shared={false} />;
-}
 export function SharedExpert({ step }: SceneProps) {
-  return <ExpertComparison step={step} shared />;
+  // Start with token B, matching the previous slide's final frame.
+  const token = 1 - step;
+  return (
+    <Plot label="Every token runs the shared expert. Its output is added to the weighted output from a token-specific routed expert.">
+      <Token x={700} index={token} />
+      <Path d="M615 93H261V279" color={teal} width={4} />
+      <Path d="M785 93H984V150" color={blue} width={4} />
+      <T x={232} y={197} anchor="end" size={27} fill={teal} weight={500}>Always on</T>
+      <Block x={91} y={284} w={340} h={72} fill={teal} stroke={teal} color={paper} size={29}>Shared expert</Block>
+      <Path d="M261 357V435H668" color={teal} width={4} />
+      <RoutedBranch token={token} />
+      <Path d="M859 435H732" color={blue} width={4} />
+      <circle cx={700} cy={435} r={28} fill={ink} />
+      <T x={700} y={447} size={39} anchor="middle" fill={paper}>+</T>
+      <Path d="M700 464V504" color={ink} />
+      <T x={700} y={544} anchor="middle" size={32} weight={500}>Output</T>
+    </Plot>
+  );
 }
 
 export function Ple({ step }: SceneProps) {
@@ -88,8 +115,9 @@ export function Ple({ step }: SceneProps) {
       <Path d="M596 513H710" color={ink} />
       <Line x={763} x2={763} y={0} y2={560} />
       <Caption x={827} y={32}>Mean score at 5B tokens</Caption>
+      <T x={827} y={82} size={30} fill={teal} weight={500}>qa_rc　·　basic_skills　·　MMLU</T>
       {pairs.map(([name, before, after], i) => (
-        <g key={name} transform={`translate(827 ${116 + i * 245})`}>
+        <g key={name} transform={`translate(827 ${162 + i * 223})`}>
           <T x={0} y={0} size={36} weight={500}>{name}</T>
           <T x={0} y={64} size={26} fill={muted}>Without PLE</T>
           <T x={0} y={131} size={48} face="display">{pct(before)}</T>

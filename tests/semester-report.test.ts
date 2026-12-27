@@ -22,9 +22,10 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 25 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 24 main slides', () => {
   const main = pages.filter((page) => page.kind !== 'appendix');
-  expect(main).toHaveLength(25);
+  expect(main).toHaveLength(24);
+  expect(main.slice(-2).map(page => page.id)).toEqual(['distributed', 'questions']);
   expect(main.slice(1, 5).map((p) => p.id)).toEqual(['motivation', 'training-question', 'training-step', 'training-map']);
   expect(chapters.map(c => c.id)).toEqual(['optimizer', 'tuning', 'data', 'architecture', 'acceleration']);
   expect(main.slice(9, 12).map(p => p.id)).toEqual(['joint-sweep', 'forecast', 'width']);
@@ -45,7 +46,7 @@ it('keeps the spoken script, click cues and timing in sync with the 25 main slid
     expect(section.split('**推進**').length, page.id).toBe(page.steps);
     start += page.seconds;
   }
-  expect(start).toBe(13 * 60 + 25);
+  expect(start).toBe(12 * 60 + 50);
 });
 
 it('keeps the cover and chapter photographs free of credits and retains the technical references', () => {
@@ -82,12 +83,12 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
       }
     }
     if (page.id === 'ple') {
+      expect(visible).toMatch(/qa_rc.*basic_skills.*MMLU/);
       for (const score of [combine.dclm.avg, architectures[0].avg, combine.data.avg, combine.ple.avg]) {
         expect(visible).toContain(pct(score));
       }
     }
-    if (page.id === 'takeaways') expect(visible).not.toContain('Q&amp;A');
-    if (page.id === 'questions') expect(visible).toBe('Q&amp;A');
+    if (page.id === 'questions') expect(visible).toBe('Q&amp;AThank you for listening.');
     if (page.scene) {
       expect(page.sources?.length, slide.id).toBeGreaterThan(0);
       for (const [, url] of page.sources!) expect(html).toContain(url);
