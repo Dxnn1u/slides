@@ -2,16 +2,15 @@ import { type ComponentType, type CSSProperties, useEffect } from 'react';
 import { defineDeck, type SlideRenderProps } from '../../src/presentation';
 import type { SceneProps } from './Art';
 import { Motivation } from './Motivation';
-import { Optimizers, Soap, Heatmap, TwoRates, Scaling, Transfer } from './Optimization';
+import { Optimizers, Soap, JointSweep, Scaling, Transfer } from './Optimization';
 import { Mixtures, DataDecide } from './Data';
-import { Experts, Ple, Routing } from './Architecture';
+import { Experts, SharedExpert, Ple } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
 import { Takeaway, SweepDetail, RankDetail, Interaction, Bench } from './Results';
 import { refs as r, type Source } from './evidence';
 import clouds from './assets/clouds.jpg';
 import snow from './assets/snow.jpg';
 import forest from './assets/forest.jpg';
-import lake from './assets/lake.jpg';
 import reflection from './assets/reflection.jpg';
 import horizon from './assets/horizon.jpg';
 import surf from './assets/surf.jpg';
@@ -29,18 +28,11 @@ export const chapters = [
     color: '#296b73',
   },
   {
-    title: 'HP Tuning',
+    title: 'HP Tuning & Transfer',
     id: 'tuning',
     src: forest,
     focus: '50%',
     color: '#196043',
-  },
-  {
-    title: 'HP Transfer',
-    id: 'transfer',
-    src: lake,
-    focus: '50%',
-    color: '#24598a',
   },
   {
     title: 'Data',
@@ -73,7 +65,6 @@ type Page = {
   steps: number;
   kind?: 'motivation' | 'cover' | 'photo' | 'end' | 'appendix';
   scene?: ComponentType<SceneProps>;
-  lab?: 6 | 7 | 8;
   sources?: Source[];
 };
 const divider = (n: number): Page => ({
@@ -86,11 +77,11 @@ const divider = (n: number): Page => ({
 });
 const title = 'Semester Report';
 export const pages: Page[] = [
-  { id: 'cover', title, chapter: 3, seconds: 10, steps: 1, kind: 'cover' },
+  { id: 'cover', title, chapter: 2, seconds: 10, steps: 1, kind: 'cover' },
   { id: 'motivation', title: 'Training Efficiency', chapter: 0, seconds: 2, steps: 1, kind: 'motivation' },
   { id: 'training-question', title: 'How to train a good model in fewer steps?', chapter: 0, seconds: 4, steps: 1, kind: 'motivation' },
   { id: 'training-step', title: 'One training step', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
-  { id: 'training-map', title: 'Six ways to improve training efficiency', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
+  { id: 'training-map', title: 'Five ways to improve training efficiency', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
   divider(1),
   {
     id: 'geometry',
@@ -104,31 +95,18 @@ export const pages: Page[] = [
   { id: 'soap', title: 'Adam + Shampoo = SOAP', chapter: 1, seconds: 55, steps: 3, scene: Soap, sources: [r.soap] },
   divider(2),
   {
-    id: 'heatmap',
-    lab: 8,
+    id: 'joint-sweep',
     title: 'Batch size and learning rate',
     chapter: 2,
     seconds: 55,
     steps: 3,
-    scene: Heatmap,
+    scene: JointSweep,
     sources: [r.sweep, r.config],
   },
-  {
-    id: 'rates',
-    lab: 8,
-    title: 'Tuning AdamW alongside Muon',
-    chapter: 2,
-    seconds: 45,
-    steps: 3,
-    scene: TwoRates,
-    sources: [r.sweep, r.config],
-  },
-  divider(3),
   {
     id: 'forecast',
-    lab: 6,
     title: 'Loss forecast for a 750M model',
-    chapter: 3,
+    chapter: 2,
     seconds: 40,
     steps: 3,
     scene: Scaling,
@@ -136,20 +114,18 @@ export const pages: Page[] = [
   },
   {
     id: 'width',
-    lab: 6,
     title: 'Learning rate transfer',
-    chapter: 3,
+    chapter: 2,
     seconds: 55,
     steps: 3,
     scene: Transfer,
     sources: [r.lab6, r.mup, r.complete],
   },
-  divider(4),
+  divider(3),
   {
     id: 'mixtures',
-    lab: 7,
     title: 'Data mixture strategies',
-    chapter: 4,
+    chapter: 3,
     seconds: 65,
     steps: 3,
     scene: Mixtures,
@@ -157,50 +133,46 @@ export const pages: Page[] = [
   },
   {
     id: 'screen',
-    lab: 8,
-    title: 'Screening recipes with DataDecide',
-    chapter: 4,
+    title: 'Faster data selection with DataDecide',
+    chapter: 3,
     seconds: 65,
     steps: 4,
     scene: DataDecide,
     sources: [r.experiments, r.decide],
   },
-  divider(5),
+  divider(4),
   {
     id: 'experts',
-    lab: 8,
-    title: 'Expert routing in MobileMoE-S',
-    chapter: 5,
+    title: 'Dense models vs. mixture of experts',
+    chapter: 4,
     seconds: 45,
     steps: 2,
     scene: Experts,
-    sources: [r.moe, r.config],
+    sources: [r.ep, r.moe],
+  },
+  {
+    id: 'shared',
+    title: 'Shared experts in DeepSeekMoE',
+    chapter: 4,
+    seconds: 50,
+    steps: 2,
+    scene: SharedExpert,
+    sources: [r.deepseek],
   },
   {
     id: 'ple',
-    lab: 8,
     title: 'Per-layer embeddings (PLE)',
-    chapter: 5,
+    chapter: 4,
     seconds: 50,
     steps: 3,
     scene: Ple,
     sources: [r.experiments, r.ple],
   },
-  {
-    id: 'router',
-    lab: 8,
-    title: 'Router balance and stability',
-    chapter: 5,
-    seconds: 50,
-    steps: 3,
-    scene: Routing,
-    sources: [r.config, r.st],
-  },
-  divider(6),
+  divider(5),
   {
     id: 'parallel',
     title: 'Data and expert parallelism',
-    chapter: 6,
+    chapter: 5,
     seconds: 45,
     steps: 3,
     scene: Parallel,
@@ -208,9 +180,8 @@ export const pages: Page[] = [
   },
   {
     id: 'kernels',
-    lab: 6,
     title: 'GPU scheduling and kernel fusion',
-    chapter: 6,
+    chapter: 5,
     seconds: 45,
     steps: 3,
     scene: Kernels,
@@ -218,9 +189,8 @@ export const pages: Page[] = [
   },
   {
     id: 'distributed',
-    lab: 8,
     title: 'Distributed Muon',
-    chapter: 6,
+    chapter: 5,
     seconds: 55,
     steps: 3,
     scene: Distributed,
@@ -228,9 +198,8 @@ export const pages: Page[] = [
   },
   {
     id: 'takeaways',
-    lab: 8,
     title: 'MobileMoE-S at 5B tokens',
-    chapter: 3,
+    chapter: 2,
     seconds: 40,
     steps: 3,
     kind: 'end',
@@ -239,7 +208,6 @@ export const pages: Page[] = [
   },
   {
     id: 'grid',
-    lab: 8,
     title: 'Hyperparameter sweep',
     chapter: 2,
     seconds: 0,
@@ -250,9 +218,8 @@ export const pages: Page[] = [
   },
   {
     id: 'ranking',
-    lab: 8,
     title: 'Recipe rankings by evaluation',
-    chapter: 4,
+    chapter: 3,
     seconds: 0,
     steps: 2,
     kind: 'appendix',
@@ -261,9 +228,8 @@ export const pages: Page[] = [
   },
   {
     id: 'interaction',
-    lab: 8,
     title: 'PLE gains by dataset',
-    chapter: 5,
+    chapter: 4,
     seconds: 0,
     steps: 1,
     kind: 'appendix',
@@ -272,9 +238,8 @@ export const pages: Page[] = [
   },
   {
     id: 'benchmark',
-    lab: 8,
     title: 'Step time by batch size',
-    chapter: 6,
+    chapter: 5,
     seconds: 0,
     steps: 2,
     kind: 'appendix',
@@ -360,7 +325,6 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
         <>
           <header>
             <h1>{page.title}</h1>
-            {page.lab && <span className="sr-lab">Lab {page.lab}</span>}
           </header>
           <main>
             <Scene step={step} />
@@ -422,7 +386,7 @@ export const semesterReport = defineDeck({
     'cover',
     'training-map',
     'optimizer',
-    'heatmap',
+    'joint-sweep',
     'forecast',
     'data',
     'architecture',

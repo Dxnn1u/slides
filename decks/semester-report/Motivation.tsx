@@ -8,7 +8,7 @@ type Props = {
 };
 
 const positions = [
-  [730, 418], [1030, 67], [690, 67], [88, 67], [365, 67], [595, 527],
+  [730, 418], [858, 67], [88, 67], [365, 67], [595, 527],
 ];
 
 function Network() {
@@ -79,7 +79,7 @@ export function Motivation({ title, id, chapters }: Props) {
             <path d="M989 160Q1028 281 1071 160" stroke="#8cacb9" />
             <path d="M1067 157L1037 205M1037 189V205H1053" stroke={teal} />
           </g>
-          {['Token batch', 'Model', 'Loss', 'Gradient'].map((label, i) => (
+          {['Dataset', 'Model', 'Loss', 'Gradient'].map((label, i) => (
             <T key={label} x={[88, 365, 690, 1030][i]} y={270} size={26} anchor="middle">{label}</T>
           ))}
           <path d="M620 345L635 367L652 351L665 366" fill="none" stroke={teal} strokeWidth={3} />
@@ -93,16 +93,14 @@ export function Motivation({ title, id, chapters }: Props) {
             <g key={title} className={i ? 'sr-map-context' : undefined}>
               <g className="sr-appear" style={{ animationDelay: `${i * 180}ms` }}>
                 <g stroke={color} strokeWidth={2} fill="none" opacity={0.65}>
-                  {[3, 4].includes(i) && <path d={`M${x} 85V130`} strokeDasharray="4 5" />}
-                  {i === 2 && <path d="M810 56H918M908 48L918 56L908 64" />}
-                  {i === 5 && <path d="M12 465V483Q12 515 44 515H455M735 515H1146Q1178 515 1178 483V465" />}
+                  {[2, 3].includes(i) && <path d={`M${x} 85V130`} strokeDasharray="4 5" />}
+                  {i === 4 && <path d="M12 465V483Q12 515 44 515H455M735 515H1146Q1178 515 1178 483V465" />}
                 </g>
                 <text x={x} y={y} textAnchor="middle" fill={color} fontSize={32} fontWeight={600}>
                   <tspan fontWeight={400}>{String(i + 1).padStart(2, '0')}</tspan>
                   <tspan dx={12}>{title}</tspan>
                 </text>
-                {i === 1 && <T x={x} y={102} size={23} fill={muted} anchor="middle">Batch size · Learning rate</T>}
-                {i === 2 && <T x={x} y={102} size={23} fill={muted} anchor="middle">Scaling law</T>}
+                {i === 1 && <T x={x} y={102} size={23} fill={muted} anchor="middle">Batch size · Learning rate · Scaling laws</T>}
               </g>
             </g>
           );

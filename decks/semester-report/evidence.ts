@@ -46,7 +46,7 @@ export const refs = {
   decide: paper('DataDecide', '2504.11393'),
   moe: paper('MobileMoE', '2605.27358'),
   ple: ['Per-layer embeddings', 'https://sebastianraschka.com/llm-architecture-gallery/per-layer-embeddings/'],
-  st: ['ST-MoE, Table 4', 'https://arxiv.org/pdf/2202.08906#page=8'],
+  deepseek: paper('DeepSeekMoE', '2401.06066'),
   ddp: paper('PyTorch DDP', '2006.15704'),
   ep: paper('GShard', '2006.16668'),
   fa3: paper('FlashAttention-3', '2407.08608'),
@@ -60,13 +60,6 @@ export const dense = [
   { parameters: 498.73152, tokens: 100, loss: 2.3347 },
 ];
 export const predict = (n: number) => 2.05655268 + 0.72554732 * (n / dense[0].parameters) ** -0.79725338;
-
-// Table 4 of ST-MoE. Quality is negative log perplexity, higher is better.
-export const routerStudy = [
-  ['Baseline', '4 / 6', '−1.755'],
-  ['Update clipping', '3 / 3', '−4.206'],
-  ['Router z-loss', '3 / 3', '−1.741'],
-] as const;
 
 // Upwash 038, job 981167. Random tokens, 10 timed steps, max across ranks.
 export const timings = [

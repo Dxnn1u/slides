@@ -116,9 +116,6 @@
 :where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='tuning'] .sr-scenery::after {
   background: linear-gradient(75deg, #061f1cb3, transparent 80%);
 }
-:where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='transfer'] .sr-scenery::after {
-  background: linear-gradient(35deg, #071d37d1, transparent 72%);
-}
 :where([data-deck='semester-report']) .sr[data-section='optimizer'][data-kind='content'] .sr-scenery::after {
   background: linear-gradient(155deg, #fcfbf7fa 40%, #fcfbf7df);
 }
@@ -126,9 +123,6 @@
   .sr[data-section='tuning']:is([data-kind='content'], [data-kind='appendix'])
   .sr-scenery::after {
   background: linear-gradient(115deg, #f9fcf8ff 10%, #f4f9f3f2 85%, #f4f9f3eb);
-}
-:where([data-deck='semester-report']) .sr[data-section='transfer'][data-kind='content'] .sr-scenery::after {
-  background: linear-gradient(150deg, #f8fbfffc 52%, #edf6ffe3);
 }
 /* Keep the gap in the flock behind the heading as the projection widens. */
 :where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='architecture'] .sr-scenery {
@@ -203,14 +197,6 @@
   top: 92px;
   left: calc(var(--sr-inset) - 3px);
   right: var(--sr-inset);
-}
-:where([data-deck='semester-report']) .sr .sr-lab {
-  font-size: 40px;
-  font-weight: 600;
-  color: var(--sr-accent);
-  letter-spacing: -0.035em;
-  white-space: nowrap;
-  animation: sr-appear 0.5s 0.1s var(--sr-ease) both;
 }
 :where([data-deck='semester-report']) .sr main {
   position: absolute;
@@ -288,13 +274,9 @@
 :where([data-deck='semester-report']) .sr .sr-reveal {
   transition: opacity 0.38s var(--sr-ease);
 }
-:where([data-deck='semester-report']) .sr .sr-trace,
-:where([data-deck='semester-report']) .sr .sr-return {
+:where([data-deck='semester-report']) .sr .sr-trace {
   stroke-dasharray: 1;
   animation: sr-draw 0.75s var(--sr-ease) both;
-}
-:where([data-deck='semester-report']) .sr .sr-return {
-  animation-duration: 0.5s;
 }
 :where([data-deck='semester-report']) .sr .sr-appear {
   animation: sr-appear 0.44s var(--sr-ease) both;
@@ -371,18 +353,6 @@
 }
 :where([data-deck='semester-report']) .sr .sr-formula .katex-display {
   margin: 0;
-}
-:where([data-deck='semester-report']) .sr .sr-transfer-dot {
-  offset-distance: 100%;
-  animation: sr-dispatch 0.65s var(--sr-ease) both;
-}
-@keyframes sr-dispatch {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
-  }
 }
 
 .sr .sr-motivation {

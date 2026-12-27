@@ -1,109 +1,52 @@
-import { Fragment } from 'react';
 import {
-  accent,
-  Block,
-  blue,
-  Caption,
-  faint,
-  ink,
-  Line,
-  move,
-  muted,
-  paper,
-  Path,
-  Plot,
-  range,
-  Reveal,
-  sky,
-  T,
-  teal,
-  type SceneProps,
+  accent, Block, blue, Caption, faint, ink, Line, muted, paper, Path, Plot, range, Reveal, T, teal, type SceneProps,
 } from './Art';
-import { architectures, combine, pp, routerStudy } from './evidence';
+import { architectures, combine, pp } from './evidence';
 
-const sets = [
-  [3, 17, 34, 52],
-  [5, 23, 34, 49],
-];
-export function Experts({ step }: SceneProps) {
-  const chosen = sets[step];
+// Reuse the same pair of tokens across both slides so the routing change is explicit.
+function ExpertRow({ y, label, active, shared }: { y: number; label: string; active: number; shared: boolean }) {
   return (
-    <Plot label="MobileMoE-S routes each token to four of sixty experts. A shared expert processes every token. The two token routes are illustrative.">
-      <Caption x={90} y={155} anchor="middle">
-        Token
-      </Caption>
-      <Caption x={706} y={30} anchor="middle">
-        60 routed experts
-      </Caption>
-      <Caption x={1354} y={155} anchor="middle">
-        Output
-      </Caption>
-      <Path d="M137 244H243" color={ink} />
-      <Block x={242} y={202} w={170} h={84} fill={ink} color={paper} stroke={ink}>
-        Top-4 router
-      </Block>
-      <Path d="M90 291 V484 H577" color={teal} />
-      <Block x={577} y={448} w={260} h={72} fill="#d7f2ee" stroke={teal} color={teal} size={27}>
-        Shared expert
-      </Block>
-      <Path d="M837 484 H1190 V278" color={teal} />
-      <Path d="M1222 244 H1313" color={ink} />
-      <circle cx={1190} cy={244} r={32} fill={paper} stroke={ink} strokeWidth={3} />
-      <T x={1190} y={257} anchor="middle" size={41}>
-        +
-      </T>
-      <circle cx={90} cy={244} r={47} fill={step ? teal : blue} />
-      <T x={90} y={256} fill={paper} anchor="middle" size={35}>
-        {step ? 'B' : 'A'}
-      </T>
-      <T x={1354} y={257} anchor="middle" face="display" size={54}>
-        y
-      </T>
-      {chosen.map((id) => {
-        const x = 493 + (id % 10) * 47,
-          y = 101 + Math.floor(id / 10) * 55;
-        const lane = y - 27;
-        return (
-          <g key={id}>
-            <Path
-              animated
-              d={`M412 244C455 244 423 ${lane} 478 ${lane}H${x - 27}L${x - 14} ${y - 14}`}
-              width={2.5}
-              color={blue}
-              arrow={false}
-            />
-            <Path
-              animated
-              d={`M${x + 14} ${y - 14} L${x + 27} ${lane} H947 C1040 ${lane} 1070 244 1156 244`}
-              width={2.5}
-              color={blue}
-            />
-          </g>
-        );
-      })}
-      {range(60).map((id) => {
-        const picked = chosen.includes(id),
-          x = 493 + (id % 10) * 47,
-          y = 101 + Math.floor(id / 10) * 55;
-        return (
-          <g key={id}>
-            <circle
-              cx={x}
-              cy={y}
-              className="sr-change"
-              r={picked ? 18 : 9}
-              fill={picked ? blue : faint}
-              stroke={paper}
-              strokeWidth={2}
-            />
-          </g>
-        );
-      })}
-      <T x={1190} y={130} size={25} fill={muted} anchor="middle">
-        Weighted sum
+    <g transform={`translate(0 ${y})`}>
+      <T x={0} y={12} size={33} weight={500}>{label}</T>
+      {shared ? (
+        <Block x={190} y={-40} w={248} h={80} fill={teal} color={paper} stroke={teal} size={29}>Shared FFN</Block>
+      ) : (
+        <Block x={190} y={-40} w={248} h={80} fill={ink} color={paper} stroke={ink} size={29}>Dense FFN</Block>
+      )}
+      {shared ? <T x={540} y={14} size={48} anchor="middle" fill={teal}>+</T> :
+        <Line x={550} x2={550} y={-68} y2={68} />}
+      <Block x={640} y={-32} w={155} h={64}>Router</Block>
+      <Path d={active === 0 ? 'M795 0H853' : `M795 0H827V-69H${920 + active * 136}V-47`} color={blue} />
+      {range(4).map(j => (
+        <Block key={j} x={863 + 136*j} y={-40} w={114} h={80}
+          fill={active === j ? blue : paper} color={active === j ? paper : muted}
+          stroke={active === j ? blue : faint} size={28}>E{j+1}</Block>
+      ))}
+    </g>
+  );
+}
+
+function ExpertComparison({ step, shared }: SceneProps & { shared: boolean }) {
+  return (
+    <Plot label={shared ? 'Each token uses the shared expert plus a routed expert.' : 'A dense layer uses the same feed-forward network for every token. A sparse layer selects experts per token.'}>
+      <Caption x={314} y={50} anchor="middle">{shared ? 'Always active' : 'Dense'}</Caption>
+      <Caption x={1010} y={50} anchor="middle">{shared ? 'Selected by the router' : 'Sparse MoE'}</Caption>
+      <ExpertRow label="Token A" y={180} active={0} shared={shared} />
+      <Reveal show={step > 0}>
+        <ExpertRow label="Token B" y={370} active={2} shared={shared} />
+      </Reveal>
+      <T x={700} y={543} anchor="middle" size={34} weight={500} fill={teal}>
+        {shared ? 'Add the shared output to the weighted routed output.' : 'Dense layers reuse one FFN. MoE routes each token to selected experts.'}
       </T>
     </Plot>
   );
+}
+
+export function Experts({ step }: SceneProps) {
+  return <ExpertComparison step={step} shared={false} />;
+}
+export function SharedExpert({ step }: SceneProps) {
+  return <ExpertComparison step={step} shared />;
 }
 
 export function Ple({ step }: SceneProps) {
@@ -174,82 +117,6 @@ export function Ple({ step }: SceneProps) {
           </Reveal>
         </g>
       ))}
-    </Plot>
-  );
-}
-
-export function Routing({ step }: SceneProps) {
-  const counts = step ? [15, 4, 3, 2] : [6, 6, 6, 6];
-  return (
-    <Plot label="A schematic load imbalance and a separate published stability ablation from ST-MoE. Our setup used load-dependent expert biases and a router z-loss.">
-      <Caption x={0} y={32}>
-        24 assignments (example)
-      </Caption>
-      <T x={0} y={110} size={49} face="display">
-        {step ? 'Uneven load' : 'Balanced load'}
-      </T>
-      {range(4).map((i) => (
-        <g key={i}>
-          <T x={0} y={188 + i * 70} size={24}>
-            E{i + 1}
-          </T>
-          <T x={608} y={190 + i * 70} size={27} anchor="end" weight={630}>
-            {counts[i]}
-          </T>
-        </g>
-      ))}
-      {range(24).map((i) => {
-        const row = counts.findIndex((_, j) => counts.slice(0, j + 1).reduce((a, b) => a + b, 0) > i);
-        const col = i - counts.slice(0, row).reduce((a, b) => a + b, 0);
-        return (
-          <g key={i} style={move(75 + col * 33, 181 + row * 70)}>
-            <circle r={11.5} fill={row === 0 ? blue : sky} />
-          </g>
-        );
-      })}
-      <Reveal show={step >= 1}>
-        <Caption x={0} y={523} fill={teal}>
-          Lab 8 · Adaptive routing bias
-        </Caption>
-      </Reveal>
-      <g transform="translate(718 0)">
-        <Caption x={0} y={32}>
-          ST-MoE, Table 4
-        </Caption>
-        <T x={0} y={110} size={49} face="display">
-          Router ablation
-        </T>
-        <T x={0} y={180} size={24} fill={muted}>
-          Method
-        </T>
-        <T x={420} y={180} size={24} fill={muted} anchor="end">
-          Stable runs
-        </T>
-        <T x={680} y={180} size={24} fill={muted} anchor="end">
-          −log perplexity ↑
-        </T>
-        {routerStudy.map(([method, ok, quality], i) => (
-          <Fragment key={method}>
-            {i === 0 && <Line x={0} x2={680} y={206} />}
-            <Reveal show={i === 0 || step >= i}>
-              <T x={0} y={254 + 73 * i} size={27} fill={i === 2 ? teal : ink}>
-                {method}
-              </T>
-              <T x={420} y={254 + 73 * i} size={28} anchor="end">
-                {ok}
-              </T>
-              <T x={680} y={254 + 73 * i} size={28} anchor="end" weight={610} fill={i === 2 ? teal : ink}>
-                {quality}
-              </T>
-            </Reveal>
-          </Fragment>
-        ))}
-        <Reveal show={step >= 2}>
-          <Caption x={0} y={523} fill={teal}>
-            Lab 8 · Router z-loss weight 0.0001
-          </Caption>
-        </Reveal>
-      </g>
     </Plot>
   );
 }

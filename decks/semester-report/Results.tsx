@@ -25,9 +25,9 @@ export function Takeaway({ step }: SceneProps) {
   const xs = [166, 695, 1224],
     ys = points.map(([, n]) => 365 - (n - combine.dclm.avg) * 65);
   return (
-    <Plot label="At 5B tokens, the Lab 8 mean rose from 39.564 to 42.3023 to 42.8345 percent. Changing the data produced the larger gain.">
+    <Plot label="At 5B tokens, the Mean evaluation score rose from 39.564 to 42.3023 to 42.8345 percent. Changing the data produced the larger gain.">
       <Caption x={0} y={29}>
-        Lab 8 mean
+        Mean evaluation score
       </Caption>
       {points.map(([name, n], i) => (
         <Reveal key={name} show={step >= i}>
@@ -131,11 +131,11 @@ export function RankDetail({ step }: SceneProps) {
   const chosen = [recipes[0], recipes[5]];
   const xs = [466, 851, 1260];
   return (
-    <Plot label="Falcon plus CC QC Orig 10 percent ranks sixth under Lab 8, second on QA only, and first under OLMES.">
+    <Plot label="Falcon plus CC QC Orig 10 percent ranks sixth on our evaluation, second on QA only, and first under OLMES.">
       <Caption x={0} y={36}>
         First seed, rank 1 is best
       </Caption>
-      {['Lab 8', 'QA only', 'OLMES'].map((name, i) => (
+      {['Our mean', 'QA only', 'OLMES'].map((name, i) => (
         <g key={name}>
           <T x={xs[i]} y={109} size={35} anchor="middle" fill={muted}>
             {name}
@@ -183,7 +183,7 @@ export function Interaction() {
   return (
     <Plot label="PLE improved the mean under both data recipes. There is no replicated interaction estimate.">
       <Caption x={0} y={49}>
-        MobileMoE-S, Lab 8 mean at 5B tokens
+        MobileMoE-S, Mean evaluation score at 5B tokens
       </Caption>
       {['Data', 'Without PLE', 'With PLE', 'Difference'].map((s, i) => (
         <T key={s} x={[0, 672, 1033, 1390][i]} y={148} anchor={i ? 'end' : 'start'} size={30} fill={muted}>

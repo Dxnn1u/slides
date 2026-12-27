@@ -22,10 +22,13 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 26 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 24 main slides', () => {
   const main = pages.filter((page) => page.kind !== 'appendix');
-  expect(main).toHaveLength(26);
+  expect(main).toHaveLength(24);
   expect(main.slice(1, 5).map((p) => p.id)).toEqual(['motivation', 'training-question', 'training-step', 'training-map']);
+  expect(chapters.map(c => c.id)).toEqual(['optimizer', 'tuning', 'data', 'architecture', 'acceleration']);
+  expect(main.slice(9, 12).map(p => p.id)).toEqual(['joint-sweep', 'forecast', 'width']);
+  expect(main.slice(16, 19).map(p => p.id)).toEqual(['experts', 'shared', 'ple']);
   expect(main[5].id).toBe('optimizer');
   expect(pages.length - main.length).toBe(4);
   expect(main.filter((p) => p.kind === 'photo').map((p) => p.id)).toEqual(chapters.map((c) => c.id));
@@ -42,7 +45,7 @@ it('keeps the spoken script, click cues and timing in sync with the 26 main slid
     expect(section.split('**推進**').length, page.id).toBe(page.steps);
     start += page.seconds;
   }
-  expect(start).toBe(14 * 60 + 20);
+  expect(start).toBe(13 * 60 + 25);
 });
 
 it('keeps the cover and chapter photographs free of credits and retains the technical references', () => {
@@ -65,15 +68,10 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
     const html = render(true);
     expect(html).toContain('data-still="true"');
     expect(html).not.toContain('NaN');
-    const lab = ['forecast', 'width', 'kernels'].includes(page.id)
-      ? 6
-      : page.id === 'mixtures'
-        ? 7
-        : page.scene && !['geometry', 'soap', 'parallel'].includes(page.id)
-          ? 8
-          : undefined;
-    if (lab) expect(html).toContain(`<span class="sr-lab">Lab ${lab}</span>`);
-    else expect(html).not.toContain('class="sr-lab"');
+    const visible = html.replace(/<[^>]+>/g, '');
+    expect(visible).not.toMatch(/Lab \d/);
+    if (page.id === 'joint-sweep' || page.id === 'screen') expect(visible).not.toMatch(/%|\d+\.\d+|\d+ pp/);
+    if (page.id === 'screen') expect(visible).toContain('qa_rc　·　basic_skills　·　MMLU');
     if (page.scene) {
       expect(page.sources?.length, slide.id).toBeGreaterThan(0);
       for (const [, url] of page.sources!) expect(html).toContain(url);
@@ -88,13 +86,14 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
         expect(html.replace(/<[^>]+>/g, '')).toBe('How to train a good model in fewer steps?');
       }
       if (slide.id === 'training-step') {
+        expect(html).toContain('Dataset');
         expect(html).toContain('Time per step');
         expect(html).not.toContain('Optimizer Design');
       }
       if (slide.id === 'training-map') {
         expect(html).toContain('Scaling law');
         chapters.forEach(({ title }, index) => {
-          expect(html).toContain(`0${index + 1}</tspan><tspan dx="12">${title}</tspan>`);
+          expect(visible.replaceAll('&amp;', '&')).toContain(`0${index + 1}${title}`);
         });
       }
       if (slide.id === 'cover') {
