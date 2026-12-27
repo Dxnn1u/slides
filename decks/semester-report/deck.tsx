@@ -1,15 +1,15 @@
 import { type ComponentType, type CSSProperties, useEffect } from 'react';
 import { defineDeck, type SlideRenderProps } from '../../src/presentation';
 import type { SceneProps } from './Art';
-import { Optimizers, Soap, Heatmap, TwoRates, Scaling, Transfer } from './Optimization';
+import { Motivation } from './Motivation';
+import { Optimizers, Soap, JointSweep, Scaling, Transfer } from './Optimization';
 import { Mixtures, DataDecide } from './Data';
-import { Experts, Ple, Routing } from './Architecture';
+import { Experts, SharedExpert, Ple } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
-import { Takeaway, SweepDetail, RankDetail, Interaction, Bench } from './Results';
 import { refs as r, type Source } from './evidence';
+import clouds from './assets/clouds.jpg';
 import snow from './assets/snow.jpg';
 import forest from './assets/forest.jpg';
-import lake from './assets/lake.jpg';
 import reflection from './assets/reflection.jpg';
 import horizon from './assets/horizon.jpg';
 import surf from './assets/surf.jpg';
@@ -27,18 +27,11 @@ export const chapters = [
     color: '#296b73',
   },
   {
-    title: 'HP Tuning',
+    title: 'HP Tuning & Transfer',
     id: 'tuning',
     src: forest,
     focus: '50%',
     color: '#196043',
-  },
-  {
-    title: 'HP Transfer',
-    id: 'transfer',
-    src: lake,
-    focus: '50%',
-    color: '#24598a',
   },
   {
     title: 'Data',
@@ -69,9 +62,8 @@ type Page = {
   chapter: number;
   seconds: number;
   steps: number;
-  kind?: 'cover' | 'photo' | 'end' | 'appendix';
+  kind?: 'motivation' | 'cover' | 'photo' | 'qa';
   scene?: ComponentType<SceneProps>;
-  lab?: 6 | 7 | 8;
   sources?: Source[];
 };
 const divider = (n: number): Page => ({
@@ -84,7 +76,11 @@ const divider = (n: number): Page => ({
 });
 const title = 'Semester Report';
 export const pages: Page[] = [
-  { id: 'cover', title, chapter: 3, seconds: 30, steps: 1, kind: 'cover' },
+  { id: 'cover', title, chapter: 2, seconds: 10, steps: 1, kind: 'cover' },
+  { id: 'motivation', title: 'Training Efficiency', chapter: 0, seconds: 2, steps: 1, kind: 'motivation' },
+  { id: 'training-question', title: 'How to train a good model in fewer steps?', chapter: 0, seconds: 4, steps: 1, kind: 'motivation' },
+  { id: 'training-step', title: 'One training step', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
+  { id: 'training-map', title: 'Five ways to improve training efficiency', chapter: 0, seconds: 12, steps: 1, kind: 'motivation' },
   divider(1),
   {
     id: 'geometry',
@@ -98,31 +94,18 @@ export const pages: Page[] = [
   { id: 'soap', title: 'Adam + Shampoo = SOAP', chapter: 1, seconds: 55, steps: 3, scene: Soap, sources: [r.soap] },
   divider(2),
   {
-    id: 'heatmap',
-    lab: 8,
+    id: 'joint-sweep',
     title: 'Batch size and learning rate',
     chapter: 2,
     seconds: 55,
     steps: 3,
-    scene: Heatmap,
+    scene: JointSweep,
     sources: [r.sweep, r.config],
   },
-  {
-    id: 'rates',
-    lab: 8,
-    title: 'Tuning AdamW alongside Muon',
-    chapter: 2,
-    seconds: 45,
-    steps: 3,
-    scene: TwoRates,
-    sources: [r.sweep, r.config],
-  },
-  divider(3),
   {
     id: 'forecast',
-    lab: 6,
     title: 'Loss forecast for a 750M model',
-    chapter: 3,
+    chapter: 2,
     seconds: 40,
     steps: 3,
     scene: Scaling,
@@ -130,20 +113,18 @@ export const pages: Page[] = [
   },
   {
     id: 'width',
-    lab: 6,
     title: 'Learning rate transfer',
-    chapter: 3,
+    chapter: 2,
     seconds: 55,
     steps: 3,
     scene: Transfer,
     sources: [r.lab6, r.mup, r.complete],
   },
-  divider(4),
+  divider(3),
   {
     id: 'mixtures',
-    lab: 7,
     title: 'Data mixture strategies',
-    chapter: 4,
+    chapter: 3,
     seconds: 65,
     steps: 3,
     scene: Mixtures,
@@ -151,50 +132,46 @@ export const pages: Page[] = [
   },
   {
     id: 'screen',
-    lab: 8,
-    title: 'Screening recipes with DataDecide',
-    chapter: 4,
+    title: 'Faster data selection with DataDecide',
+    chapter: 3,
     seconds: 65,
-    steps: 3,
+    steps: 4,
     scene: DataDecide,
     sources: [r.experiments, r.decide],
   },
-  divider(5),
+  divider(4),
   {
     id: 'experts',
-    lab: 8,
-    title: 'Expert routing in MobileMoE-S',
-    chapter: 5,
+    title: 'Dense models vs. mixture of experts',
+    chapter: 4,
     seconds: 45,
-    steps: 2,
+    steps: 1,
     scene: Experts,
-    sources: [r.moe, r.config],
+    sources: [r.switch, r.moe],
+  },
+  {
+    id: 'shared',
+    title: 'Shared experts in DeepSeekMoE',
+    chapter: 4,
+    seconds: 50,
+    steps: 1,
+    scene: SharedExpert,
+    sources: [r.deepseek],
   },
   {
     id: 'ple',
-    lab: 8,
     title: 'Per-layer embeddings (PLE)',
-    chapter: 5,
+    chapter: 4,
     seconds: 50,
     steps: 3,
     scene: Ple,
     sources: [r.experiments, r.ple],
   },
-  {
-    id: 'router',
-    lab: 8,
-    title: 'Router balance and stability',
-    chapter: 5,
-    seconds: 50,
-    steps: 3,
-    scene: Routing,
-    sources: [r.config, r.st],
-  },
-  divider(6),
+  divider(5),
   {
     id: 'parallel',
     title: 'Data and expert parallelism',
-    chapter: 6,
+    chapter: 5,
     seconds: 45,
     steps: 3,
     scene: Parallel,
@@ -202,9 +179,8 @@ export const pages: Page[] = [
   },
   {
     id: 'kernels',
-    lab: 6,
     title: 'GPU scheduling and kernel fusion',
-    chapter: 6,
+    chapter: 5,
     seconds: 45,
     steps: 3,
     scene: Kernels,
@@ -212,98 +188,28 @@ export const pages: Page[] = [
   },
   {
     id: 'distributed',
-    lab: 8,
     title: 'Distributed Muon',
-    chapter: 6,
+    chapter: 5,
     seconds: 55,
     steps: 3,
     scene: Distributed,
     sources: [r.sweep, r.bench],
   },
-  {
-    id: 'takeaways',
-    lab: 8,
-    title: 'MobileMoE-S at 5B tokens',
-    chapter: 3,
-    seconds: 40,
-    steps: 3,
-    kind: 'end',
-    scene: Takeaway,
-    sources: [r.lab8],
-  },
-  {
-    id: 'grid',
-    lab: 8,
-    title: 'Hyperparameter sweep',
-    chapter: 2,
-    seconds: 0,
-    steps: 1,
-    kind: 'appendix',
-    scene: SweepDetail,
-    sources: [r.sweep, r.config],
-  },
-  {
-    id: 'ranking',
-    lab: 8,
-    title: 'Recipe rankings by evaluation',
-    chapter: 4,
-    seconds: 0,
-    steps: 2,
-    kind: 'appendix',
-    scene: RankDetail,
-    sources: [r.experiments],
-  },
-  {
-    id: 'interaction',
-    lab: 8,
-    title: 'PLE gains by dataset',
-    chapter: 5,
-    seconds: 0,
-    steps: 1,
-    kind: 'appendix',
-    scene: Interaction,
-    sources: [r.lab8],
-  },
-  {
-    id: 'benchmark',
-    lab: 8,
-    title: 'Step time by batch size',
-    chapter: 6,
-    seconds: 0,
-    steps: 2,
-    kind: 'appendix',
-    scene: Bench,
-    sources: [r.bench],
-  },
+  { id: 'questions', title: 'Q&A', chapter: 2, seconds: 5, steps: 1, kind: 'qa' },
 ];
 const num = (i: number) => String(i).padStart(2, '0');
-
-function Sources({ active, items }: { active: boolean; items: Source[] }) {
-  return (
-    <div className="sr-sources">
-      {items.map(([label, url]) =>
-        active ? (
-          <a key={label} href={url} rel="noreferrer" target="_blank">
-            {label}
-          </a>
-        ) : (
-          <span key={label}>{label}</span>
-        ),
-      )}
-    </div>
-  );
-}
 
 function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderProps) {
   const index = pages.findIndex((p) => p.id === slide.id),
     page = pages[index],
-    section = chapters[page.chapter - 1];
+    section = page.kind === 'motivation'
+      ? { id: 'motivation', src: clouds, focus: '50%', color: '#296b73' }
+      : chapters[page.chapter - 1];
   const Scene = page.scene,
-    appendix = page.kind === 'appendix',
-    end = page.kind === 'end';
+    end = page.kind === 'qa';
   useEffect(() => {
     if (!active || mode !== 'playback' || index !== 0) return;
-    const images = chapters.map(({ src }) => {
+    const images = [{ src: clouds }, ...chapters].map(({ src }) => {
       const img = new Image();
       img.src = src;
       void img.decode().catch(() => {});
@@ -329,7 +235,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
           src={page.kind === 'cover' ? reflection : end ? horizon : section.src}
           alt=""
           decoding="sync"
-          style={{ objectPosition: section.focus }}
+          style={{ objectPosition: page.kind === 'cover' ? '50% 14%' : section.focus }}
         />
       </div>
       {page.kind === 'cover' && (
@@ -340,6 +246,13 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
           </div>
         </div>
       )}
+      {page.kind === 'qa' && (
+        <div className="sr-cover">
+          <h1>{page.title}</h1>
+          <div className="sr-thanks">Thank you for listening.</div>
+        </div>
+      )}
+      {page.kind === 'motivation' && <Motivation title={page.title} id={page.id} chapters={chapters} />}
       {page.kind === 'photo' && (
         <div className="sr-chapter">
           <span className="sr-chapter-no">{num(page.chapter)}</span>
@@ -350,19 +263,12 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
         <>
           <header>
             <h1>{page.title}</h1>
-            {page.lab && <span className="sr-lab">Lab {page.lab}</span>}
           </header>
           <main>
             <Scene step={step} />
           </main>
           <footer>
-            <Sources active={active} items={page.sources ?? []} />
-            {end && (
-              <span className="sr-questions" style={{ opacity: step === 2 ? 1 : 0 }}>
-                Q&amp;A
-              </span>
-            )}
-            <div className="sr-page">{appendix ? String.fromCharCode(65 + index - 22) : num(index + 1)}</div>
+            <div className="sr-page">{num(index + 1)}</div>
           </footer>
         </>
       )}
@@ -382,6 +288,21 @@ export const semesterReport = defineDeck({
     name: 'semester-dissolve',
     retainOutgoing: true,
     animate: ({ outgoing, incoming }) => {
+      // The two expert slides share geometry. Crossfade once, without replaying entrances.
+      const experts = '.sr:is([data-scene="experts"], [data-scene="shared"])';
+      if (incoming.querySelector(experts) && outgoing.querySelector(experts)) {
+        return outgoing.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'both' });
+      }
+      const focus = outgoing.querySelector('.sr[data-scene="training-map"]');
+      if (focus && incoming.querySelector('.sr[data-kind="photo"][data-section="optimizer"]')) {
+        focus.querySelectorAll('.sr-map-context').forEach((element) =>
+          element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'both' }),
+        );
+        return outgoing.animate([{ opacity: 1, offset: 0.36 }, { opacity: 0 }], {
+          duration: 720,
+          fill: 'both',
+        });
+      }
       const photo =
         incoming.querySelector('.sr[data-kind="photo"]') || outgoing.querySelector('.sr[data-kind="photo"]');
       return outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -393,20 +314,21 @@ export const semesterReport = defineDeck({
   },
   chapters: [
     { id: 'intro', title: 'Opening', slideId: 'cover' },
+    { id: 'motivation', title: 'Motivation', slideId: 'motivation' },
     ...chapters.map(({ id, title }) => ({ id, title, slideId: id })),
-    { id: 'results', title: 'Results', slideId: 'takeaways' },
-    { id: 'qa', title: 'Q&A', slideId: 'grid' },
+    { id: 'qa', title: 'Q&A', slideId: 'questions' },
   ],
   previews: [
     'cover',
+    'training-map',
     'optimizer',
-    'heatmap',
+    'joint-sweep',
     'forecast',
     'data',
     'architecture',
     'experts',
     'distributed',
-    'takeaways',
+    'questions',
   ].map((slideId) => ({ slideId })),
   handout: { title: 'Speaker notes and sources', href: notes },
 });

@@ -6,9 +6,7 @@ import {
   Caption,
   faint,
   ink,
-  KeyValue,
   Line,
-  move,
   muted,
   paper,
   Path,
@@ -18,7 +16,7 @@ import {
   T,
   type SceneProps,
 } from './Art';
-import { dense, pp, predict, stageOne, stageTwo, sweepBatches, sweepLrs, winner } from './evidence';
+import { dense, predict } from './evidence';
 
 // HTML overlays keep the typeset equations aligned with the SVG at every zoom level.
 function Formula({
@@ -204,145 +202,35 @@ export function Soap({ step }: SceneProps) {
   );
 }
 
-export function Heatmap({ step }: SceneProps) {
-  const row = step === 0 ? 2 : 4,
-    column = step === 0 ? 0 : 2;
-  const heat = ['#e6efe6', '#d3e5d4', '#b9d7c4', '#a2cbb0', '#8abb9b', '#71ac91', '#36785e', '#226547', '#124b37'];
-  const left = 208,
-    top = 100,
-    width = 228,
-    height = 83;
-  const scores = stageOne.flat(),
-    min = Math.min(...scores),
-    max = Math.max(...scores);
+export function JointSweep({ step }: SceneProps) {
+  const explanations = [
+    ['Fix the token budget', 'Larger batches mean fewer updates.'],
+    ['Sweep learning rates', 'Test each rate at every batch size.'],
+    ['Compare pairs', 'Use the same evaluation for every run.'],
+  ];
   return (
-    <Plot label="At Muon LR 0.002, batch 32 beat batch 128 by 1.240 points. At LR 0.003, batch 128 beat batch 32 by 0.181 points.">
-      <Caption x={0} y={77}>
-        Muon peak LR
-      </Caption>
-      <Caption x={547} y={30} anchor="middle">
-        Global batch (sequences)
-      </Caption>
-      {sweepBatches.map((batch, i) => (
-        <T key={batch} x={left + i * width + 111} y={78} anchor="middle" size={32} weight={600}>
-          {batch}
-        </T>
-      ))}
-      {stageOne.map((runs, i) => (
-        <g
-          key={i}
-          className="sr-change"
-          opacity={step === 2 || row === i ? 1 : 0.29}
-          transform={'translate(0 ' + (top + i * height) + ')'}
-        >
-          <T x={0} y={51} size={32}>
-            {sweepLrs[i].toFixed(4)}
-          </T>
-          {runs.map((n, j) => {
-            const tone = Math.round(((n - min) / (max - min)) * 8);
-            return (
-              <g key={j} transform={'translate(' + (left + j * width) + ' 0)'}>
-                <rect width={222} height={77} rx={3} fill={heat[tone]} />
-                <T x={111} y={51} size={34} weight={500} anchor="middle" fill={tone >= 6 ? 'white' : ink}>
-                  {n.toFixed(3)}
-                </T>
-              </g>
-            );
-          })}
+    <Plot label="Each point is a candidate pair of batch size and learning rate. Compare them at a fixed token budget.">
+      <Caption x={380} y={34} anchor="middle">Learning rate</Caption>
+      <T x={100} y={104} size={24} fill={muted} anchor="end">High</T>
+      <T x={100} y={426} size={24} fill={muted} anchor="end">Low</T>
+      {['Small', 'Medium', 'Large'].map((label, col) => (
+        <g key={label} transform={`translate(${185 + col * 195} 0)`}>
+          <Line x={0} x2={0} y={96} y2={418} dash="4 7" />
+          {range(5).map(row => (
+            <circle key={row} className="sr-change" cy={418 - row * 80} r={step === 2 ? 18 : 15}
+              fill={step === 2 ? accent : paper} stroke={accent} strokeWidth={4}
+              opacity={row === 2 || step > 0 ? 1 : 0} style={{ transitionDelay: step === 1 ? col * 110 + 'ms' : '0ms' }} />
+          ))}
+          <T x={0} y={482} anchor="middle" fill={muted} size={26}>{label}</T>
         </g>
       ))}
-      <g style={move(left + column * width, top + row * height)}>
-        <rect width={222} height={77} rx={4} stroke={ink} strokeWidth={5} fill="none" />
-        <rect x={5} y={5} width={212} height={67} rx={1} stroke={paper} strokeWidth={3} fill="none" />
-      </g>
-      <Caption x={0} y={562}>
-        Mean score (%) · AdamW 1.5× · WSD decay 40%
-      </Caption>
-      {[2, 4].map((r, i) => {
-        const best = i ? 2 : 0,
-          other = 2 - best;
-        return (
-          <g key={r} transform={'translate(1002 ' + (77 + i * 244) + ')'}>
-            <g
-              className="sr-change"
-              opacity={step === i || step === 2 ? 1 : step < i ? 0 : 0.32}
-              aria-hidden={step < i}
-            >
-              <Caption x={0} y={28}>
-                LR {sweepLrs[r].toFixed(3)}
-              </Caption>
-              <T x={-3} y={110} size={65} face="display" fill={i ? accent : ink}>
-                Batch {sweepBatches[best]}
-              </T>
-              <T x={0} y={166} size={29} fill={i ? accent : ink}>
-                {pp(stageOne[r][other], stageOne[r][best])} vs. batch {sweepBatches[other]}
-              </T>
-            </g>
-          </g>
-        );
-      })}
-    </Plot>
-  );
-}
-export function TwoRates({ step }: SceneProps) {
-  const x = (s: number) => 255 + (s - 39) * 1010;
-  return (
-    <Plot label="With Muon at 0.003 and batch 128, AdamW at 1.4 times that rate scores 39.564 percent.">
-      <Caption x={0} y={46}>
-        AdamW / Muon LR
-      </Caption>
-      <Caption x={862} y={46} anchor="end">
-        Mean score (%) · Batch {winner.batch}
-      </Caption>
-      {[39, 39.2, 39.4, 39.6].map((n) => (
-        <g key={n}>
-          <Line x={x(n)} x2={x(n)} y={448} y2={464} />
-          <T x={x(n)} y={510} anchor="middle" fill={muted} size={25}>
-            {n.toFixed(1)}
-          </T>
-        </g>
-      ))}
-      {stageTwo.map(({ label, avg, win, reused }, i) => (
-        <g key={label} transform={`translate(0 ${153 + i * 122})`}>
-          <T x={0} y={12} size={41} fill={win && step ? accent : ink}>
-            {label}
-          </T>
-          <Line x={x(39)} x2={x(39.6)} y={0} width={1.5} />
-          <Reveal show={reused || step > 0}>
-            <circle cx={x(avg)} cy={0} r={win ? 16 : 12} fill={win ? accent : muted} />
-            <T
-              x={x(avg) + (win ? -28 : 26)}
-              anchor={win ? 'end' : 'start'}
-              y={-20}
-              size={36}
-              weight={610}
-              fill={win ? accent : ink}
-            >
-              {avg.toFixed(3)}
-            </T>
-          </Reveal>
-        </g>
-      ))}
-      <g transform="translate(964 68)">
-        <Caption x={0} y={10}>
-          {step ? 'Gain over 1.5×' : 'AdamW multiplier'}
-        </Caption>
-        <T x={-3} y={107} size={78} face="display" fill={accent}>
-          {step ? pp(stageTwo[1].avg, winner.score.avg) : stageTwo[1].label}
-        </T>
-        <KeyValue x={0} y={246} width={436} name="Muon peak LR" value={String(winner.lr)} />
-        <KeyValue
-          x={0}
-          y={326}
-          width={436}
-          name="AdamW peak LR"
-          value={(winner.lr * (step ? winner.adamw : 1.5)).toFixed(4)}
-          highlight={!!step}
-        />
-        <Reveal show={step === 2}>
-          <KeyValue x={0} y={406} width={436} name="WSD decay" value={winner.decay + '%'} highlight />
+      <Caption x={380} y={550} anchor="middle">Global batch size</Caption>
+      {explanations.map(([action, detail], i) => (
+        <Reveal key={action} show={step >= i}>
+          <T x={800} y={108 + 172*i} size={42} weight={500} fill={step === i ? accent : ink}>{action}</T>
+          <T x={800} y={160 + 172*i} size={29} fill={muted}>{detail}</T>
         </Reveal>
-      </g>
+      ))}
     </Plot>
   );
 }
@@ -438,7 +326,7 @@ export function Scaling({ step }: SceneProps) {
 
 export function Transfer({ step }: SceneProps) {
   return (
-    <Plot label="μP scales training across width. CompleteP also accounts for residual depth. Lab 6 transferred the learning rate from 300M to 500M.">
+    <Plot label="μP scales training across width. CompleteP also accounts for residual depth. We transferred the learning rate from 300M to 500M.">
       {['Base model', 'μP', 'CompleteP'].map((label, i) => {
         const w = i && step >= 1 ? 278 : 139,
           h = i === 2 && step === 2 ? 8 : 4;

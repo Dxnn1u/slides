@@ -102,10 +102,10 @@
   );
 }
 :where([data-deck='semester-report']) .sr[data-section='architecture']:not([data-kind='photo']) .sr-scenery img {
-  filter: blur(10px);
+  opacity: 0.24;
 }
 :where([data-deck='semester-report']) .sr[data-kind='cover'] .sr-scenery::after {
-  background: linear-gradient(180deg, transparent 12%, #061d299e 45%, #061d2985 64%, transparent 95%);
+  background: linear-gradient(180deg, transparent 18%, #061b2b99 45%, #031d2d8a 63%, transparent 91%);
 }
 :where([data-deck='semester-report']) .sr[data-kind='photo'] .sr-scenery::after {
   background: linear-gradient(32deg, #062c45b8, transparent 78%);
@@ -116,19 +116,13 @@
 :where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='tuning'] .sr-scenery::after {
   background: linear-gradient(75deg, #061f1cb3, transparent 80%);
 }
-:where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='transfer'] .sr-scenery::after {
-  background: linear-gradient(35deg, #071d37d1, transparent 72%);
-}
 :where([data-deck='semester-report']) .sr[data-section='optimizer'][data-kind='content'] .sr-scenery::after {
   background: linear-gradient(155deg, #fcfbf7fa 40%, #fcfbf7df);
 }
 :where([data-deck='semester-report'])
-  .sr[data-section='tuning']:is([data-kind='content'], [data-kind='appendix'])
+  .sr[data-section='tuning'][data-kind='content']
   .sr-scenery::after {
   background: linear-gradient(115deg, #f9fcf8ff 10%, #f4f9f3f2 85%, #f4f9f3eb);
-}
-:where([data-deck='semester-report']) .sr[data-section='transfer'][data-kind='content'] .sr-scenery::after {
-  background: linear-gradient(150deg, #f8fbfffc 52%, #edf6ffe3);
 }
 /* Keep the gap in the flock behind the heading as the projection widens. */
 :where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='architecture'] .sr-scenery {
@@ -148,9 +142,6 @@
 :where([data-deck='semester-report']) .sr[data-kind='photo'][data-section='acceleration'] .sr-scenery::after {
   background: linear-gradient(28deg, #002d4aa8, transparent 65%);
 }
-:where([data-deck='semester-report']) .sr[data-kind='end'] .sr-scenery::after {
-  background: linear-gradient(180deg, #eaf7ffad, #ffffffa3 56%, #f8fdff40);
-}
 :where([data-deck='semester-report']) .sr h1 {
   margin: 0;
   font-size: 61px;
@@ -160,18 +151,18 @@
 }
 :where([data-deck='semester-report']) .sr .sr-cover {
   position: absolute;
-  top: 316px;
+  top: 332px;
   color: #fff;
   width: 100%;
   text-align: center;
 }
 :where([data-deck='semester-report']) .sr .sr-cover h1 {
-  font-size: 122px;
+  font-size: 134px;
   letter-spacing: -0.046em;
   font-weight: 500;
 }
 :where([data-deck='semester-report']) .sr .sr-authors {
-  margin-top: 58px;
+  margin-top: 66px;
   font-weight: 500;
   font-size: 34px;
   letter-spacing: 0.035em;
@@ -204,14 +195,6 @@
   left: calc(var(--sr-inset) - 3px);
   right: var(--sr-inset);
 }
-:where([data-deck='semester-report']) .sr .sr-lab {
-  font-size: 40px;
-  font-weight: 600;
-  color: var(--sr-accent);
-  letter-spacing: -0.035em;
-  white-space: nowrap;
-  animation: sr-appear 0.5s 0.1s var(--sr-ease) both;
-}
 :where([data-deck='semester-report']) .sr main {
   position: absolute;
   left: var(--sr-inset);
@@ -238,41 +221,11 @@
 :where([data-deck='semester-report']) .sr footer {
   position: absolute;
   bottom: 59px;
-  left: var(--sr-inset);
   right: var(--sr-inset);
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
   color: #496373;
-  font-size: 20px;
   letter-spacing: -0.012em;
-}
-:where([data-deck='semester-report']) .sr .sr-sources {
-  display: flex;
-  gap: 27px;
-}
-:where([data-deck='semester-report']) .sr footer a {
-  text-decoration: none;
-}
-:where([data-deck='semester-report']) .sr footer a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-:where([data-deck='semester-report']) .sr .sr-page {
   font-size: 22px;
   font-weight: 500;
-}
-:where([data-deck='semester-report']) .sr[data-kind='end'] footer {
-  color: var(--sr-ink);
-}
-:where([data-deck='semester-report']) .sr .sr-questions {
-  position: absolute;
-  right: 0;
-  bottom: 44px;
-  font-weight: 500;
-  font-size: 39px;
-  letter-spacing: -0.04em;
-  transition: opacity 0.4s 0.25s;
 }
 :where([data-deck='semester-report']) .sr .sr-change {
   transition:
@@ -288,13 +241,9 @@
 :where([data-deck='semester-report']) .sr .sr-reveal {
   transition: opacity 0.38s var(--sr-ease);
 }
-:where([data-deck='semester-report']) .sr .sr-trace,
-:where([data-deck='semester-report']) .sr .sr-return {
+:where([data-deck='semester-report']) .sr .sr-trace {
   stroke-dasharray: 1;
   animation: sr-draw 0.75s var(--sr-ease) both;
-}
-:where([data-deck='semester-report']) .sr .sr-return {
-  animation-duration: 0.5s;
 }
 :where([data-deck='semester-report']) .sr .sr-appear {
   animation: sr-appear 0.44s var(--sr-ease) both;
@@ -372,15 +321,70 @@
 :where([data-deck='semester-report']) .sr .sr-formula .katex-display {
   margin: 0;
 }
-:where([data-deck='semester-report']) .sr .sr-transfer-dot {
-  offset-distance: 100%;
-  animation: sr-dispatch 0.65s var(--sr-ease) both;
+
+.sr .sr-motivation {
+  position: absolute;
+  inset: 92px var(--sr-inset) auto;
 }
-@keyframes sr-dispatch {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
-  }
+.sr .sr-kicker {
+  font-size: 21px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin-bottom: 12px;
+}
+.sr h1.sr-question {
+  position: absolute;
+  inset: 0 260px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 94px;
+  line-height: 1.16;
+  animation: sr-appear 0.55s var(--sr-ease) both;
+}
+.sr[data-scene='training-question'] .sr-scenery::after {
+  background: #f6fbfd;
+}
+.sr[data-scene='motivation'] .sr-scenery::after {
+  background: linear-gradient(15deg, #041e30e0, #102e458c 38%, transparent 75%);
+}
+.sr .sr-motivation .sr-kicker {
+  color: var(--sr-accent);
+}
+.sr .sr-motivation .sr-plot {
+  margin-top: 50px;
+  height: auto;
+  animation: sr-appear 0.4s var(--sr-ease) both;
+}
+.sr .sr-pulse {
+  opacity: 0;
+  offset-path: path('M88 193H1094Q1140 193 1140 239V314Q1140 360 1094 360H411Q365 360 365 314V284');
+  filter: drop-shadow(0 0 7px #00c6b7);
+  animation: sr-cycle 3s 0.4s linear;
+}
+@keyframes sr-cycle {
+  0% { offset-distance: 0%; opacity: 0; }
+  3%, 97% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+.sr .sr-transfer-dot {
+  transition: offset-distance 850ms cubic-bezier(.42,0,.2,1), fill 220ms, opacity 200ms;
+}
+.sr:is([data-scene='shared'], [data-scene='experts']) :is(header h1, main) {
+  animation: none;
+}
+.sr[data-kind='qa'] .sr-scenery::after {
+  background: linear-gradient(180deg, #06253933, #04273980 52%, #06253944);
+}
+.sr[data-kind='qa'] .sr-cover {
+  top: 312px;
+}
+.sr .sr-thanks {
+  margin-top: 92px;
+  font-size: 45px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  animation: sr-appear 0.6s 0.34s var(--sr-ease) both;
 }

@@ -1,107 +1,74 @@
-import { Fragment } from 'react';
 import {
-  accent,
-  Block,
-  blue,
-  Caption,
-  faint,
-  ink,
-  Line,
-  move,
-  muted,
-  paper,
-  Path,
-  Plot,
-  range,
-  Reveal,
-  sky,
-  T,
-  teal,
-  type SceneProps,
+  Block, blue, Caption, faint, ink, Line, muted, paper, Path, Plot, range, Reveal, T, teal, type SceneProps,
 } from './Art';
-import { architectures, combine, pp, routerStudy } from './evidence';
+import { architectures, combine, pct } from './evidence';
 
-const sets = [
-  [3, 17, 34, 52],
-  [5, 23, 34, 49],
-];
-export function Experts({ step }: SceneProps) {
-  const chosen = sets[step];
+// Switch Transformer Fig. 2 and DeepSeekMoE Fig. 2(c), simplified to one
+// routed expert per token. Keep the routed branch stationary across pages.
+function RoutedBranch() {
   return (
-    <Plot label="MobileMoE-S routes each token to four of sixty experts. A shared expert processes every token. The two token routes are illustrative.">
-      <Caption x={90} y={155} anchor="middle">
-        Token
-      </Caption>
-      <Caption x={706} y={30} anchor="middle">
-        60 routed experts
-      </Caption>
-      <Caption x={1354} y={155} anchor="middle">
-        Output
-      </Caption>
-      <Path d="M137 244H243" color={ink} />
-      <Block x={242} y={202} w={170} h={84} fill={ink} color={paper} stroke={ink}>
-        Top-4 router
-      </Block>
-      <Path d="M90 291 V484 H577" color={teal} />
-      <Block x={577} y={448} w={260} h={72} fill="#d7f2ee" stroke={teal} color={teal} size={27}>
-        Shared expert
-      </Block>
-      <Path d="M837 484 H1190 V278" color={teal} />
-      <Path d="M1222 244 H1313" color={ink} />
-      <circle cx={1190} cy={244} r={32} fill={paper} stroke={ink} strokeWidth={3} />
-      <T x={1190} y={257} anchor="middle" size={41}>
-        +
-      </T>
-      <circle cx={90} cy={244} r={47} fill={step ? teal : blue} />
-      <T x={90} y={256} fill={paper} anchor="middle" size={35}>
-        {step ? 'B' : 'A'}
-      </T>
-      <T x={1354} y={257} anchor="middle" face="display" size={54}>
-        y
-      </T>
-      {chosen.map((id) => {
-        const x = 493 + (id % 10) * 47,
-          y = 101 + Math.floor(id / 10) * 55;
-        const lane = y - 27;
+    <g transform="translate(984 0)">
+      <Block x={-105} y={154} w={210} h={60} stroke={blue} color={blue} size={27}>Top-1 router</Block>
+      {range(4).map(i => {
+        const x = (i - 1.5) * 167;
+        const active = i + 1 === 3;
         return (
-          <g key={id}>
-            <Path
-              animated
-              d={`M412 244C455 244 423 ${lane} 478 ${lane}H${x - 27}L${x - 14} ${y - 14}`}
-              width={2.5}
-              color={blue}
-              arrow={false}
-            />
-            <Path
-              animated
-              d={`M${x + 14} ${y - 14} L${x + 27} ${lane} H947 C1040 ${lane} 1070 244 1156 244`}
-              width={2.5}
-              color={blue}
-            />
+          <g key={i}>
+            {active && <>
+              <Path d={`M0 215 C0 256 ${x} 232 ${x} 279`} color={blue} width={4} />
+              <Path d={`M${x} 357 C${x} 404 0 373 0 417`} color={blue} width={4} />
+            </>}
+            <Block x={x-73} y={284} w={146} h={72} size={26}
+              fill={active ? blue : paper} color={active ? paper : muted} stroke={active ? blue : faint}>
+              Expert {i+1}
+            </Block>
           </g>
         );
       })}
-      {range(60).map((id) => {
-        const picked = chosen.includes(id),
-          x = 493 + (id % 10) * 47,
-          y = 101 + Math.floor(id / 10) * 55;
-        return (
-          <g key={id}>
-            <circle
-              cx={x}
-              cy={y}
-              className="sr-change"
-              r={picked ? 18 : 9}
-              fill={picked ? blue : faint}
-              stroke={paper}
-              strokeWidth={2}
-            />
-          </g>
-        );
-      })}
-      <T x={1190} y={130} size={25} fill={muted} anchor="middle">
-        Weighted sum
-      </T>
+      <T x={0} y={449} anchor="middle" fill={blue} weight={500} size={28}>Weighted output</T>
+    </g>
+  );
+}
+
+function Token({ x }: { x: number }) {
+  return <Block x={x-84} y={64} w={168} h={58} fill={ink} stroke={ink} color={paper} size={27}>
+    Token B
+  </Block>;
+}
+
+export function Experts() {
+  return (
+    <Plot label="Token B passes through the dense FFN or is routed to expert 3.">
+      <Line x={555} x2={555} y={0} y2={483} />
+      <Caption x={261} y={25} anchor="middle">Dense</Caption>
+      <Caption x={984} y={25} anchor="middle">Sparse MoE</Caption>
+      <Token x={261} />
+      <Token x={984} />
+      <Path d="M261 123V278" color={ink} />
+      <Block x={91} y={284} w={340} h={72} fill={ink} stroke={ink} color={paper} size={29}>Feed-forward network</Block>
+      <Path d="M261 357V417" color={ink} />
+      <T x={261} y={449} anchor="middle" weight={500}>Output</T>
+      <Path d="M984 123V150" color={blue} />
+      <RoutedBranch />
+    </Plot>
+  );
+}
+
+export function SharedExpert() {
+  return (
+    <Plot label="The shared expert output is added to the weighted output of expert 3 for token B.">
+      <Token x={700} />
+      <Path d="M615 93H261V279" color={teal} width={4} />
+      <Path d="M785 93H984V150" color={blue} width={4} />
+      <T x={232} y={197} anchor="end" size={27} fill={teal} weight={500}>Always on</T>
+      <Block x={91} y={284} w={340} h={72} fill={teal} stroke={teal} color={paper} size={29}>Shared expert</Block>
+      <Path d="M261 357V435H668" color={teal} width={4} />
+      <RoutedBranch />
+      <Path d="M859 435H732" color={blue} width={4} />
+      <circle cx={700} cy={435} r={28} fill={ink} />
+      <T x={700} y={447} size={39} anchor="middle" fill={paper}>+</T>
+      <Path d="M700 464V504" color={ink} />
+      <T x={700} y={544} anchor="middle" size={32} weight={500}>Output</T>
     </Plot>
   );
 }
@@ -111,145 +78,49 @@ export function Ple({ step }: SceneProps) {
     ['DCLM', combine.dclm.avg, architectures[0].avg],
     ['Selected recipe', combine.data.avg, combine.ple.avg],
   ] as const;
-  const layer = step === 0 ? 0 : 1;
   return (
-    <Plot label="Layer-specific token inputs feed a gated residual branch. PLE gained 0.250 points on DCLM and 0.532 points on the selected recipe.">
-      <Block x={0} y={242} w={131} h={70}>
-        Token ID
-      </Block>
-      <Path d="M131 277 H190" />
-      <Block x={190} y={242} w={262} h={70} fill={ink} color={paper} stroke={ink} size={24}>
-        Lookup + projection
-      </Block>
-      <Caption x={565} y={43} anchor="middle">
-        Layer inputs
-      </Caption>
-      {range(3).map((i) => {
-        const y = 130 + i * 147,
-          picked = i === layer;
-        return (
-          <g key={i}>
-            <Path d={`M452 277C512 277 471 ${y} 525 ${y}`} color={picked ? blue : faint} width={picked ? 4 : 2} />
-            <g className="sr-change" opacity={picked ? 1 : 0.48}>
-              {range(5).map((j) => (
-                <rect
-                  key={j}
-                  x={532 + j * 14}
-                  y={y - 21}
-                  width={11}
-                  height={42}
-                  fill={picked ? blue : muted}
-                  opacity={0.38 + ((i * 3 + j) % 5) * 0.15}
-                />
-              ))}
-              <Path d={`M606 ${y}h43`} color={picked ? blue : muted} />
-              <Block x={651} y={y - 33} w={148} h={66} fill={picked ? '#d8eef8' : paper} stroke={picked ? blue : faint}>
-                Layer {i + 1}
-              </Block>
-            </g>
-          </g>
-        );
-      })}
-      <T x={727} y={204} anchor="middle" size={27} fill={muted}>
-        ↓
-      </T>
-      <T x={727} y={351} anchor="middle" size={27} fill={muted}>
-        ↓
-      </T>
-      <T x={727} y={504} anchor="middle" size={31} fill={muted}>
-        ⋮
-      </T>
-      <Caption x={1000} y={58}>
-        Mean gain at 5B tokens
-      </Caption>
-      {pairs.map(([label, before, after], i) => (
-        <g key={label} transform={`translate(1000 ${125 + i * 225})`}>
-          <T x={0} y={39} size={34} weight={500}>
-            {label}
-          </T>
+    <Plot label="Token lookup and projected embeddings provide a slice for each layer. The hidden state gates that slice before a residual addition. Scores compare the same recipe without and with PLE.">
+      <Caption x={0} y={32}>Prepare one vector per layer</Caption>
+      <Block x={0} y={82} w={235} h={66}>Token ID lookup</Block>
+      <Block x={0} y={182} w={235} h={66} size={22}>Projected embedding</Block>
+      <Path d="M235 115H268V165H297" />
+      <Path d="M235 215H268V165" arrow={false} />
+      <circle cx={326} cy={165} r={26} fill={ink} />
+      <T x={326} y={176} size={36} anchor="middle" fill={paper}>+</T>
+      <Path d="M354 165H420" />
+      <T x={565} y={99} anchor="middle" size={25} fill={muted}>Split by layer</T>
+      {['1', '2', '3', '…'].map((label, i) => (
+        <Block key={label} x={426 + i*72} y={128} w={64} h={74} fill={i === 1 ? teal : paper}
+          color={i === 1 ? paper : muted} stroke={i === 1 ? teal : faint}>{label}</Block>
+      ))}
+      <Path d="M530 202V308H327V347" />
+      <Caption x={0} y={317}>Inside layer 2</Caption>
+      <Block x={245} y={350} w={164} h={68} fill={teal} color={paper} stroke={teal}>Gate</Block>
+      <Path d="M409 384H452" />
+      <Block x={455} y={350} w={225} h={68} size={22}>Project + normalize</Block>
+      <Path d="M568 418V484" />
+      <T x={0} y={522} size={27}>Hidden state</T>
+      <Path d="M165 513H536" color={ink} />
+      <Path d="M327 513V422" color={ink} />
+      <circle cx={327} cy={513} r={5} fill={ink} />
+      <circle cx={568} cy={513} r={26} fill={ink} />
+      <T x={568} y={524} size={36} anchor="middle" fill={paper}>+</T>
+      <Path d="M596 513H710" color={ink} />
+      <Line x={763} x2={763} y={0} y2={560} />
+      <Caption x={827} y={32}>Mean score at 5B tokens</Caption>
+      <T x={827} y={82} size={30} fill={teal} weight={500}>qa_rc　·　basic_skills　·　MMLU</T>
+      {pairs.map(([name, before, after], i) => (
+        <g key={name} transform={`translate(827 ${162 + i * 223})`}>
+          <T x={0} y={0} size={36} weight={500}>{name}</T>
+          <T x={0} y={64} size={26} fill={muted}>Without PLE</T>
+          <T x={0} y={131} size={48} face="display">{pct(before)}</T>
           <Reveal show={step > i}>
-            <T x={-3} y={137} size={73} face="display" fill={accent}>
-              {pp(before, after)}
-            </T>
+            <Path d="M226 115H307" />
+            <T x={343} y={64} size={26} fill={teal}>With PLE</T>
+            <T x={343} y={131} size={48} face="display" fill={teal}>{pct(after)}</T>
           </Reveal>
         </g>
       ))}
-    </Plot>
-  );
-}
-
-export function Routing({ step }: SceneProps) {
-  const counts = step ? [15, 4, 3, 2] : [6, 6, 6, 6];
-  return (
-    <Plot label="A schematic load imbalance and a separate published stability ablation from ST-MoE. Our setup used load-dependent expert biases and a router z-loss.">
-      <Caption x={0} y={32}>
-        24 assignments (example)
-      </Caption>
-      <T x={0} y={110} size={49} face="display">
-        {step ? 'Uneven load' : 'Balanced load'}
-      </T>
-      {range(4).map((i) => (
-        <g key={i}>
-          <T x={0} y={188 + i * 70} size={24}>
-            E{i + 1}
-          </T>
-          <T x={608} y={190 + i * 70} size={27} anchor="end" weight={630}>
-            {counts[i]}
-          </T>
-        </g>
-      ))}
-      {range(24).map((i) => {
-        const row = counts.findIndex((_, j) => counts.slice(0, j + 1).reduce((a, b) => a + b, 0) > i);
-        const col = i - counts.slice(0, row).reduce((a, b) => a + b, 0);
-        return (
-          <g key={i} style={move(75 + col * 33, 181 + row * 70)}>
-            <circle r={11.5} fill={row === 0 ? blue : sky} />
-          </g>
-        );
-      })}
-      <Reveal show={step >= 1}>
-        <Caption x={0} y={523} fill={teal}>
-          Lab 8 · Adaptive routing bias
-        </Caption>
-      </Reveal>
-      <g transform="translate(718 0)">
-        <Caption x={0} y={32}>
-          ST-MoE, Table 4
-        </Caption>
-        <T x={0} y={110} size={49} face="display">
-          Router ablation
-        </T>
-        <T x={0} y={180} size={24} fill={muted}>
-          Method
-        </T>
-        <T x={420} y={180} size={24} fill={muted} anchor="end">
-          Stable runs
-        </T>
-        <T x={680} y={180} size={24} fill={muted} anchor="end">
-          −log perplexity ↑
-        </T>
-        {routerStudy.map(([method, ok, quality], i) => (
-          <Fragment key={method}>
-            {i === 0 && <Line x={0} x2={680} y={206} />}
-            <Reveal show={i === 0 || step >= i}>
-              <T x={0} y={254 + 73 * i} size={27} fill={i === 2 ? teal : ink}>
-                {method}
-              </T>
-              <T x={420} y={254 + 73 * i} size={28} anchor="end">
-                {ok}
-              </T>
-              <T x={680} y={254 + 73 * i} size={28} anchor="end" weight={610} fill={i === 2 ? teal : ink}>
-                {quality}
-              </T>
-            </Reveal>
-          </Fragment>
-        ))}
-        <Reveal show={step >= 2}>
-          <Caption x={0} y={523} fill={teal}>
-            Lab 8 · Router z-loss weight 0.0001
-          </Caption>
-        </Reveal>
-      </g>
     </Plot>
   );
 }

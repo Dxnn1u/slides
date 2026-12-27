@@ -12,7 +12,7 @@ export const deckEntries: DeckEntry[] = [
   {
     id: 'semester-report', title: 'Semester Report',
     load: () => import('../decks/semester-report/deck').then(module => module.semesterReport),
-    coverMosaic: ['optimizer', 'heatmap', 'architecture', 'forecast', 'experts', 'data', 'distributed', 'takeaways'],
+    coverMosaic: ['optimizer', 'joint-sweep', 'architecture', 'forecast', 'experts', 'data', 'distributed', 'ple'],
   },
   {
     id: 'hoops-and-loops', title: 'Hoops and Loops',

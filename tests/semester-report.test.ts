@@ -1,3 +1,4 @@
+import { initialState, reduce } from '../src/presentation/state';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
@@ -22,10 +23,16 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 22 main slides', () => {
-  const main = pages.filter((page) => page.kind !== 'appendix');
-  expect(main).toHaveLength(22);
-  expect(pages.length - main.length).toBe(4);
+it('keeps the spoken script, click cues and timing in sync with the 24 main slides', () => {
+  const main = pages;
+  expect(main).toHaveLength(24);
+  expect(main.slice(-2).map(page => page.id)).toEqual(['distributed', 'questions']);
+  expect(main.slice(1, 5).map((p) => p.id)).toEqual(['motivation', 'training-question', 'training-step', 'training-map']);
+  expect(chapters.map(c => c.id)).toEqual(['optimizer', 'tuning', 'data', 'architecture', 'acceleration']);
+  expect(main.slice(9, 12).map(p => p.id)).toEqual(['joint-sweep', 'forecast', 'width']);
+  expect(main.slice(16, 19).map(p => p.id)).toEqual(['experts', 'shared', 'ple']);
+  expect(main[5].id).toBe('optimizer');
+
   expect(main.filter((p) => p.kind === 'photo').map((p) => p.id)).toEqual(chapters.map((c) => c.id));
   const sections = notes.split(/^## /m).slice(1, -1);
   const two = (i: number) => String(i).padStart(2, '0');
@@ -40,7 +47,14 @@ it('keeps the spoken script, click cues and timing in sync with the 22 main slid
     expect(section.split('**推進**').length, page.id).toBe(page.steps);
     start += page.seconds;
   }
-  expect(start).toBe(14 * 60 + 10);
+  expect(start).toBe(12 * 60 + 50);
+});
+
+it('stops both step and page navigation at Q&A', () => {
+  const qa = reduce(semesterReport, initialState(semesterReport), { type: 'jump', id: 'questions' });
+  expect(qa.slideId).toBe('questions');
+  expect(reduce(semesterReport, qa, { type: 'next' })).toEqual(qa);
+  expect(reduce(semesterReport, qa, { type: 'nextSlide' })).toEqual(qa);
 });
 
 it('keeps the cover and chapter photographs free of credits and retains the technical references', () => {
@@ -48,11 +62,11 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
   const actions = { next: noop, previous: noop, nextSlide: noop, previousSlide: noop, jump: noop, restart: noop };
   for (const slide of semesterReport.slides) {
     const page = pages.find((p) => p.id === slide.id)!;
-    const render = (active: boolean) =>
+    const render = (active: boolean, step = slide.steps - 1) =>
       renderToStaticMarkup(
         createElement(semesterReport.RenderSlide, {
           slide,
-          step: slide.steps - 1,
+          step,
           actions,
           mode: 'preview',
           active,
@@ -63,22 +77,56 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
     const html = render(true);
     expect(html).toContain('data-still="true"');
     expect(html).not.toContain('NaN');
-    const lab = ['forecast', 'width', 'kernels'].includes(page.id)
-      ? 6
-      : page.id === 'mixtures'
-        ? 7
-        : page.scene && !['geometry', 'soap', 'parallel'].includes(page.id)
-          ? 8
-          : undefined;
-    if (lab) expect(html).toContain(`<span class="sr-lab">Lab ${lab}</span>`);
-    else expect(html).not.toContain('class="sr-lab"');
+    const visible = html.replace(/<[^>]+>/g, '');
+    expect(visible).not.toMatch(/Lab \d/);
+    if (page.id === 'joint-sweep' || page.id === 'screen') expect(visible).not.toMatch(/%|\d+\.\d+|\d+ pp/);
+    if (page.id === 'screen') {
+      for (let step = 0; step < slide.steps; step++) {
+        expect(render(true, step)).not.toMatch(/qa_rc|basic_skills|MMLU|MobileMoE-S/);
+      }
+    }
+    if (page.id === 'parallel') {
+      for (let step = 0; step < slide.steps; step++) {
+        expect(render(true, step).match(/class="sr-transfer-dot"/g)).toHaveLength(16);
+      }
+    }
+    if (page.id === 'ple') {
+      expect(visible).toMatch(/qa_rc.*basic_skills.*MMLU/);
+      for (const score of [combine.dclm.avg, architectures[0].avg, combine.data.avg, combine.ple.avg]) {
+        expect(visible).toContain(pct(score));
+      }
+    }
+    if (page.id === 'questions') expect(visible).toBe('Q&amp;AThank you for listening.');
     if (page.scene) {
       expect(page.sources?.length, slide.id).toBeGreaterThan(0);
-      for (const [, url] of page.sources!) expect(html).toContain(url);
+      expect(html).not.toMatch(/sr-sources|<a /);
+      expect(html).toContain('class="sr-page"');
+      if (page.id === 'experts' || page.id === 'shared') {
+        expect(slide.steps).toBe(1);
+        expect(html).toContain('expert 3');
+        expect(visible).toContain('Token B');
+      }
     } else {
       expect(html).not.toContain('<footer');
       expect(html).not.toContain('<a ');
       expect(html).not.toMatch(/Unsplash/i);
+      if (slide.id === 'motivation') {
+        expect(html).not.toContain('How to train');
+      }
+      if (slide.id === 'training-question') {
+        expect(html.replace(/<[^>]+>/g, '')).toBe('How to train a good model in fewer steps?');
+      }
+      if (slide.id === 'training-step') {
+        expect(html).toContain('Dataset');
+        expect(html).toContain('Time per step');
+        expect(html).not.toContain('Optimizer Design');
+      }
+      if (slide.id === 'training-map') {
+        expect(html).toContain('Scaling law');
+        chapters.forEach(({ title }, index) => {
+          expect(visible.replaceAll('&amp;', '&')).toContain(`0${index + 1}${title}`);
+        });
+      }
       if (slide.id === 'cover') {
         expect(semesterReport.title).toBe('Semester Report');
         expect(html).toContain('<h1>Semester Report</h1>');
