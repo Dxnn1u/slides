@@ -20,42 +20,67 @@ import {
 import { savings, timings } from './evidence';
 
 const laneColors = [ink, blue, teal, '#407e99'];
+const lanes = [208, 532, 856, 1180];
+
+// Symmetric routes keep dispatch and return on a single motion path. The
+// midpoint is inside the expert, 50 units below the dispatch endpoint.
+function route(src: number, dest: number) {
+  const x = lanes[src] - 51 + dest * 34;
+  const target = lanes[dest] - 51 + src * 34;
+  const send = `M${x} 182 C${x} 250 ${target} 240 ${target} 308`;
+  const back = `C${target} 476 ${x} 466 ${x} 534`;
+  return { send, back: `M${target} 408 ${back}`, full: `${send} V408 ${back}` };
+}
+
 export function Parallel({ step }: SceneProps) {
   const ep = step > 0;
   return (
-    <Plot label="DDP synchronizes gradients. Expert parallelism sends token states to the expert owner and returns the output to the source GPU.">
-      <T x={700} y={48} anchor="middle" size={40} weight={500}>
-        {ep ? 'Expert parallelism' : 'Data parallelism'}
-      </T>
-      {[320, 1080].map((x,i) => (
-        <g key={x}>
-          <Caption x={x} y={157} anchor="middle">GPU {i}</Caption>
-          <Block x={x-145} y={215} w={290} h={120} fill={ep && i ? teal : ink} color={paper} stroke="none" size={32}>
-            {ep ? (i ? 'Expert B' : 'Expert A') : 'Model replica'}
-          </Block>
-          <T x={x} y={406} size={28} fill={muted} anchor="middle">
-            {ep ? (i ? 'Selected expert' : 'Token origin') : (i ? 'Local batch B' : 'Local batch A')}
-          </T>
+    <Plot label="Four GPUs synchronize gradients in DDP. In expert parallelism, follow GPU 0's tokens to their experts and back.">
+      <T x={90} y={42} size={35} weight={500} fill={ep ? muted : teal}>DDP</T>
+      <T x={188} y={42} size={29} fill={muted}>Gradient all-reduce</T>
+      <T x={975} y={42} size={35} weight={500} fill={ep ? teal : muted}>EP</T>
+      <T x={1046} y={42} size={29} fill={muted}>Token all-to-all</T>
+      {lanes.map((x, src) => (
+        <g key={src}>
+          <Caption x={x} y={126} anchor="middle">GPU {src}</Caption>
+          <g className="sr-reveal" opacity={ep ? 0 : 1}>
+            <Path d={`M${x} 207V304`} color={laneColors[src]} />
+            <Path d={`M${x} 409V479`} color={teal} arrow={false} />
+            <circle cx={x} cy={479} r={8} fill={teal} />
+          </g>
+          {range(4).map(dest => {
+            const { send, back } = route(src, dest);
+            return (
+              <g key={dest} className="sr-reveal" opacity={!ep ? 0 : src ? 0.12 : 0.95}>
+                <path d={send} stroke={laneColors[dest]} fill="none" strokeWidth={src ? 2 : 4} />
+                <path d={back} stroke={laneColors[dest]} fill="none" strokeWidth={src ? 2 : 4}
+                  className="sr-reveal" opacity={step === 2 ? 1 : 0} />
+              </g>
+            );
+          })}
         </g>
       ))}
-      {!ep ? (
-        <g>
-          <Caption x={700} y={228} anchor="middle">Gradient all-reduce</Caption>
-          <Path d="M495 266H905" color={blue} />
-          <Path d="M905 300H495" color={blue} />
+      <g className="sr-reveal" opacity={ep ? 0 : 1}>
+        <Line x={lanes[0]} x2={lanes[3]} y={479} color={teal} width={4} />
+      </g>
+      {lanes.map((x, src) => (
+        <g key={src}>
+          {range(4).map(dest => (
+            <circle key={dest} className="sr-transfer-dot"
+              style={{
+                offsetPath: `path("${route(src, dest).full}")`,
+                offsetDistance: !ep ? '0%' : step === 1 ? 'calc(50% - 50px)' : '100%',
+                opacity: ep && src ? 0.2 : 1,
+              }}
+              r={11} fill={laneColors[ep ? dest : src]} stroke={paper} strokeWidth={2} />
+          ))}
+          <Block x={x-111} y={323} w={222} h={70} fill={ep ? laneColors[src] : ink} stroke="none" color={paper} size={27}>
+            {ep ? 'Expert ' + (src+1) : 'Model replica'}
+          </Block>
         </g>
-      ) : (
-        <g>
-          <T x={700} y={203} anchor="middle" size={29} fill={step === 1 ? blue : muted}>Token state</T>
-          <Path d="M495 240H905" color={step === 1 ? blue : '#adc8d2'} animated={step === 1} />
-          <Reveal show={step === 2}>
-            <Path d="M905 309H495" color={teal} />
-            <T x={700} y={365} anchor="middle" size={29} fill={teal}>Expert output</T>
-          </Reveal>
-        </g>
-      )}
-      <T x={700} y={542} anchor="middle" size={34} weight={500} fill={teal}>
-        {['Synchronize gradients across replicas.', 'The router selects expert B on GPU 1.', 'GPU 0 combines the returned outputs.'][step]}
+      ))}
+      <T x={700} y={588} anchor="middle" size={29} weight={500} fill={teal}>
+        {['Synchronize gradients', 'Follow GPU 0’s tokens to their experts', 'Return expert outputs to GPU 0'][step]}
       </T>
     </Plot>
   );

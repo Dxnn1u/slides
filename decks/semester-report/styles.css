@@ -102,7 +102,7 @@
   );
 }
 :where([data-deck='semester-report']) .sr[data-section='architecture']:not([data-kind='photo']) .sr-scenery img {
-  filter: blur(10px);
+  opacity: 0.24;
 }
 :where([data-deck='semester-report']) .sr[data-kind='cover'] .sr-scenery::after {
   background: linear-gradient(180deg, transparent 18%, #061b2b99 45%, #031d2d8a 63%, transparent 91%);
@@ -251,15 +251,6 @@
 :where([data-deck='semester-report']) .sr[data-kind='end'] footer {
   color: var(--sr-ink);
 }
-:where([data-deck='semester-report']) .sr .sr-questions {
-  position: absolute;
-  right: 0;
-  bottom: 44px;
-  font-weight: 500;
-  font-size: 39px;
-  letter-spacing: -0.04em;
-  transition: opacity 0.4s 0.25s;
-}
 :where([data-deck='semester-report']) .sr .sr-change {
   transition:
     transform 0.65s var(--sr-ease),
@@ -400,4 +391,17 @@
   0% { offset-distance: 0%; opacity: 0; }
   3%, 97% { opacity: 1; }
   100% { offset-distance: 100%; opacity: 0; }
+}
+
+.sr .sr-transfer-dot {
+  transition: offset-distance 850ms cubic-bezier(.42,0,.2,1), fill 220ms, opacity 200ms;
+}
+.sr:is([data-scene='shared'], [data-scene='experts']) :is(header h1, main) {
+  animation: none;
+}
+.sr[data-kind='qa'] .sr-scenery::after {
+  background: linear-gradient(180deg, #06253933, #04273980 52%, #06253944);
+}
+.sr[data-kind='qa'] .sr-cover {
+  top: 378px;
 }

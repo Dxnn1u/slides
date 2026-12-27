@@ -63,7 +63,7 @@ type Page = {
   chapter: number;
   seconds: number;
   steps: number;
-  kind?: 'motivation' | 'cover' | 'photo' | 'end' | 'appendix';
+  kind?: 'motivation' | 'cover' | 'photo' | 'end' | 'qa' | 'appendix';
   scene?: ComponentType<SceneProps>;
   sources?: Source[];
 };
@@ -200,12 +200,13 @@ export const pages: Page[] = [
     id: 'takeaways',
     title: 'MobileMoE-S at 5B tokens',
     chapter: 2,
-    seconds: 40,
+    seconds: 35,
     steps: 3,
     kind: 'end',
     scene: Takeaway,
     sources: [r.lab8],
   },
+  { id: 'questions', title: 'Q&A', chapter: 2, seconds: 5, steps: 1, kind: 'qa' },
   {
     id: 'grid',
     title: 'Hyperparameter sweep',
@@ -274,7 +275,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
       : chapters[page.chapter - 1];
   const Scene = page.scene,
     appendix = page.kind === 'appendix',
-    end = page.kind === 'end';
+    end = page.kind === 'end' || page.kind === 'qa';
   useEffect(() => {
     if (!active || mode !== 'playback' || index !== 0) return;
     const images = [{ src: clouds }, ...chapters].map(({ src }) => {
@@ -314,6 +315,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
           </div>
         </div>
       )}
+      {page.kind === 'qa' && <div className="sr-cover"><h1>{page.title}</h1></div>}
       {page.kind === 'motivation' && <Motivation title={page.title} id={page.id} chapters={chapters} />}
       {page.kind === 'photo' && (
         <div className="sr-chapter">
@@ -331,11 +333,6 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
           </main>
           <footer>
             <Sources active={active} items={page.sources ?? []} />
-            {end && (
-              <span className="sr-questions" style={{ opacity: step === 2 ? 1 : 0 }}>
-                Q&amp;A
-              </span>
-            )}
             <div className="sr-page">{appendix ? String.fromCharCode(65 + index - appendixStart) : num(index + 1)}</div>
           </footer>
         </>
@@ -356,6 +353,11 @@ export const semesterReport = defineDeck({
     name: 'semester-dissolve',
     retainOutgoing: true,
     animate: ({ outgoing, incoming }) => {
+      // The two expert slides share geometry. Crossfade once, without replaying entrances.
+      const experts = '.sr:is([data-scene="experts"], [data-scene="shared"])';
+      if (incoming.querySelector(experts) && outgoing.querySelector(experts)) {
+        return outgoing.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'both' });
+      }
       const focus = outgoing.querySelector('.sr[data-scene="training-map"]');
       if (focus && incoming.querySelector('.sr[data-kind="photo"][data-section="optimizer"]')) {
         focus.querySelectorAll('.sr-map-context').forEach((element) =>
@@ -380,7 +382,7 @@ export const semesterReport = defineDeck({
     { id: 'motivation', title: 'Motivation', slideId: 'motivation' },
     ...chapters.map(({ id, title }) => ({ id, title, slideId: id })),
     { id: 'results', title: 'Results', slideId: 'takeaways' },
-    { id: 'qa', title: 'Q&A', slideId: 'grid' },
+    { id: 'qa', title: 'Q&A', slideId: 'questions' },
   ],
   previews: [
     'cover',

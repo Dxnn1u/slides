@@ -1,28 +1,61 @@
-import { Block, Caption, ink, Line, muted, paper, Path, Plot, range, Reveal, T, teal, type SceneProps } from './Art';
+import { Block, blue, Caption, ink, Line, muted, paper, Path, Plot, range, Reveal, T, teal, type SceneProps } from './Art';
 
-// RegMix §3, RegMix-D Fig. 1 (offline), Olmix §4 (mixture reuse).
-const methods = [
-  ['RegMix', 'Final proxy losses', 'Predict mixture loss', 'One fixed mixture'],
-  ['RegMix-D', 'Proxy loss curves', 'Predict stage losses', 'A mixture schedule'],
-  ['Olmix', 'Changed sources', 'Reuse relative weights', 'A revised mixture'],
+// Schematic source shares, not measured ratios. Olmix preserves the Web:Books
+// ratio when the two existing domains are reused as a group.
+const sources = [['Web', teal], ['Books', blue], ['Code', '#bc7429']];
+const strategies = [
+  { name: 'RegMix', caption: 'One recipe', inputs: 'Final proxy losses', shares: [[.6, .4], [.6, .4], [.6, .4]] },
+  { name: 'RegMix-D', caption: 'A schedule', inputs: 'Proxy loss curves', shares: [[.8, .2], [.5, .5], [.3, .7]] },
+  { name: 'Olmix', caption: 'Reuse past ratios', inputs: 'Add a new source', shares: [[.6, .4], [.42, .28, .3]] },
 ];
+
+function MixBar({ x, shares }: { x: number; shares: number[] }) {
+  return (
+    <g transform={`translate(${x} 0)`}>
+      {shares.map((share, i) => (
+        <rect key={i} x={shares.slice(0, i).reduce((sum, v) => sum + v, 0) * 210}
+          width={share * 210 - 2} height={56} fill={sources[i][1]} />
+      ))}
+    </g>
+  );
+}
 
 export function Mixtures({ step }: SceneProps) {
   return (
-    <Plot label="RegMix selects one mixture. Offline RegMix-D plans a schedule. Olmix reuses relative weights when data sources change.">
-      {['Method', 'Input', 'Decision', 'Output'].map((label, i) => (
-        <Caption key={label} x={[0, 300, 665, 1080][i]} y={35}>{label}</Caption>
+    <Plot label="Illustrative source shares. RegMix selects a fixed mixture. RegMix-D varies it by training stage. Olmix reuses the relative weights of web and books when adding code.">
+      <Caption x={0} y={30}>Illustrative source shares</Caption>
+      {sources.map(([name, color], i) => (
+        <g key={name} transform={`translate(${783 + i * 206} 8)`}>
+          <rect width={24} height={24} fill={color} />
+          <T x={36} y={23} size={28}>{name}</T>
+        </g>
       ))}
-      {methods.map(([name, input, decision, output], i) => (
-        <g key={name} transform={`translate(0 ${80 + i * 166})`}>
+      {strategies.map(({ name, caption, inputs, shares }, i) => (
+        <g key={name} transform={`translate(0 ${70 + i * 170})`}>
           <Line x={0} x2={1400} y={0} />
-          <T x={0} y={93} size={44} weight={500} fill={step === i ? teal : ink}>{name}</T>
+          <T x={0} y={76} size={43} weight={500} fill={step === i ? teal : ink}>{name}</T>
+          <T x={0} y={121} size={27} fill={muted}>{inputs}</T>
           <Reveal show={step >= i}>
-            <T x={300} y={91} size={29}>{input}</T>
-            <Path d="M570 81H632" />
-            <T x={665} y={91} size={29}>{decision}</T>
-            <Path d="M997 81H1050" />
-            <T x={1080} y={91} size={31} fill={teal} weight={500}>{output}</T>
+            <g transform="translate(340 48)">
+              {shares.map((mix, j) => {
+                const x = j * (i === 2 ? 500 : 250);
+                return (
+                  <g key={j}>
+                    <MixBar x={x} shares={mix} />
+                    <T x={x+105} y={94} anchor="middle" size={24} fill={muted}>
+                      {(i === 2 ? ['Original', 'Revised'] : ['Early', 'Middle', 'Late'])[j]}
+                    </T>
+                  </g>
+                );
+              })}
+              {i === 2 && (
+                <g>
+                  <T x={355} y={13} anchor="middle" fill={sources[2][1]} size={26}>Add code</T>
+                  <Path d="M240 36H470" color={muted} />
+                </g>
+              )}
+            </g>
+            <T x={1100} y={87} size={32} weight={500} fill={teal}>{caption}</T>
           </Reveal>
         </g>
       ))}
@@ -39,9 +72,8 @@ const stages = [
 
 export function DataDecide({ step }: SceneProps) {
   return (
-    <Plot label="We evaluated pretrained DataDecide checkpoints, checked promising recipes across seeds, and trained MobileMoE-S on the selected data.">
+    <Plot label="We evaluated pretrained DataDecide checkpoints, checked promising recipes across seeds, and trained the target model on the selected data.">
       <Caption x={0} y={36}>DataDecide checkpoints</Caption>
-      <Caption x={1390} y={36} anchor="end">MobileMoE-S</Caption>
       {stages.map(([title, subtitle], i) => (
         <g key={title} transform={`translate(${155 + i * 362} 0)`}>
           <Reveal show={step >= i}>
