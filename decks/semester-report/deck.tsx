@@ -2,7 +2,7 @@ import { type ComponentType, type CSSProperties, useEffect } from 'react';
 import { defineDeck, type SlideRenderProps } from '../../src/presentation';
 import type { SceneProps } from './Art';
 import { Motivation } from './Motivation';
-import { AdamUpdate, Optimizers, Soap, Schedules, WeightDecay, JointSweep, Scaling, Transfer } from './Optimization';
+import { AdamUpdate, Optimizers, Schedules, WeightDecay, JointSweep, Scaling, Transfer } from './Optimization';
 import { Mixtures, DataDecide } from './Data';
 import { Experts, SharedExpert, Ple } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
@@ -95,12 +95,11 @@ export const pages: Page[] = [
     id: 'geometry',
     title: 'What does each optimizer fix?',
     chapter: 1,
-    seconds: 40,
-    steps: 5,
+    seconds: 95,
+    steps: 9,
     scene: Optimizers,
-    sources: [r.adam, r.muon, r.shampoo],
+    sources: [r.adam, r.muon, r.shampoo, r.soap],
   },
-  { id: 'soap', title: 'SOAP finds better axes for Adam', chapter: 1, seconds: 55, steps: 3, scene: Soap, sources: [r.soap] },
   divider(2),
   { id: 'schedules', title: 'Learning rate schedules', chapter: 2, seconds: 50, steps: 3, scene: Schedules, sources: [r.wsd, r.cosine, r.poly] },
   divider(3),

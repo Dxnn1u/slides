@@ -23,14 +23,14 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 28 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 27 main slides', () => {
   const main = pages;
-  expect(main).toHaveLength(28);
+  expect(main).toHaveLength(27);
   expect(main.slice(-2).map(page => page.id)).toEqual(['distributed', 'questions']);
   expect(main.slice(1, 5).map((p) => p.id)).toEqual(['motivation', 'training-question', 'training-step', 'training-map']);
   expect(chapters.map(c => c.id)).toEqual(['optimizer', 'schedulers', 'tuning', 'data', 'architecture', 'acceleration']);
-  expect(main.slice(9, 16).map(p => p.id)).toEqual(['schedulers', 'schedules', 'tuning', 'joint-sweep', 'weight-decay', 'forecast', 'width']);
-  expect(main.slice(20, 23).map(p => p.id)).toEqual(['experts', 'shared', 'ple']);
+  expect(main.slice(8, 15).map(p => p.id)).toEqual(['schedulers', 'schedules', 'tuning', 'joint-sweep', 'weight-decay', 'forecast', 'width']);
+  expect(main.slice(19, 22).map(p => p.id)).toEqual(['experts', 'shared', 'ple']);
   expect(main[5].id).toBe('optimizer');
 
   expect(main.filter((p) => p.kind === 'photo').map((p) => p.id)).toEqual(chapters.map((c) => c.id));
@@ -91,12 +91,11 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
       }
     }
     if (page.id === 'geometry') {
-      expect(slide.steps).toBe(5);
-      for (const overview of [render(true, 0), html]) {
-        expect(overview.match(/data-focused="false"/g)).toHaveLength(3);
-      }
-      for (let step = 1; step <= 3; step++) {
-        expect(render(true, step).match(/data-focused="true"/g)).toHaveLength(1);
+      expect(slide.steps).toBe(9);
+      expect(visible).toContain('SOAP');
+      for (let step = 0; step < slide.steps; step++) {
+        const focused = Array.from(render(true, step).matchAll(/data-focused="(true|false)"/g), m => m[1] === 'true');
+        expect(focused).toEqual([1, 3, 5, 7].map(index => step === index));
       }
     }
     if (page.id === 'experts') {

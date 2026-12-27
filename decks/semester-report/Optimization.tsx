@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from 'react';
+import { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import {
@@ -51,21 +51,27 @@ function Formula({
 const updates = [
   {
     name: 'AdamW',
-    problem: 'Gradient scales vary by weight',
+    problem: 'Gradient sizes vary',
     action: 'Adapt each weight’s step size',
     detail: ['Track the typical gradient size for', 'each weight and scale its step accordingly.'],
   },
   {
     name: 'Muon',
     problem: 'A few directions dominate',
-    action: 'Balance the matrix directions',
+    action: 'Balance update directions',
     detail: ['Make the momentum matrix nearly', 'orthogonal to balance its directions.'],
   },
   {
     name: 'Shampoo',
     problem: 'Gradients move together',
-    action: 'Use row and column correlations',
+    action: 'Track rows and columns',
     detail: ['Track how rows and columns vary together.', 'Use both patterns to adjust the update.'],
+  },
+  {
+    name: 'SOAP',
+    problem: 'Key directions can be tilted',
+    action: 'Run Adam in rotated axes',
+    detail: ['Use Shampoo to find the axes. Apply Adam', 'along those axes, then rotate the step back.'],
   },
 ] as const;
 function UpdateMatrix({ method }: { method: number }) {
@@ -112,18 +118,18 @@ function UpdateMatrix({ method }: { method: number }) {
   );
 }
 export function Optimizers({ step }: SceneProps) {
-  const overview = step === 0 || step === updates.length + 1;
+  const overview = step % 2 === 0;
   return (
-    <Plot label="AdamW adjusts each weight, Muon balances matrix directions and Shampoo tracks row and column correlations.">
+    <Plot label="AdamW adjusts each weight, Muon balances matrix directions, Shampoo tracks row and column correlations, and SOAP applies Adam in Shampoo’s basis.">
       {updates.map(({ name, problem, action, detail }, i) => {
-        const selected = step === i + 1;
-        const x = 220 + i * 480;
+        const selected = step === 2 * i + 1;
+        const x = (i + 0.5) * 1400 / updates.length;
         return (
           <g key={name}>
             <Reveal show={overview} delay={310}>
               <T x={x} y={56} size={51} face="display" anchor="middle">{name}</T>
-              <T x={x} y={102} anchor="middle" size={28} fill={muted}>{problem}</T>
-              <T x={x} y={505} anchor="middle" size={28} weight={500} fill={accent}>{action}</T>
+              <T x={x} y={102} anchor="middle" size={23} fill={muted}>{problem}</T>
+              <T x={x} y={505} anchor="middle" size={24} weight={500} fill={accent}>{action}</T>
             </Reveal>
             <g
               className="sr-matrix-zoom"
@@ -133,7 +139,7 @@ export function Optimizers({ step }: SceneProps) {
                 transform: selected ? 'translate(300px, -240px) scale(1.8)' : `translate(${x}px, 0)`,
               }}
             >
-              <UpdateMatrix method={i} />
+              {name === 'SOAP' ? <SoapAxes selected={selected} /> : <UpdateMatrix method={i} />}
             </g>
             <g className="sr-optimizer-detail" opacity={selected ? 1 : 0} aria-hidden={!selected}>
               <T x={620} y={110} size={67} face="display" fill={accent}>{name}</T>
@@ -148,12 +154,9 @@ export function Optimizers({ step }: SceneProps) {
     </Plot>
   );
 }
-function Axes({ index, step }: { index: number; step: number }) {
-  const turn = index === 1 && step >= 1,
-    final = index === 2 && step === 2;
-  const rotated = turn || (index === 2 && step === 1);
+function SoapAxes({ selected }: { selected: boolean }) {
   return (
-    <g transform={`translate(${220 + index * 480} 291) scale(0.89)`}>
+    <g transform="translate(0 308) scale(0.8)">
       <g transform="rotate(-28)">
         {[1, 0.76, 0.5, 0.25].map((k, i) => (
           <ellipse
@@ -167,46 +170,19 @@ function Axes({ index, step }: { index: number; step: number }) {
           />
         ))}
       </g>
-      <g className="sr-change" style={{ transform: rotated ? 'rotate(-28deg)' : 'rotate(0deg)' }}>
+      <g className="sr-change" style={{
+        transform: selected ? 'rotate(-28deg)' : 'rotate(0deg)',
+        transitionDelay: selected ? '480ms' : '0ms',
+      }}>
         <Path d="M-181 0H181 M0 135V-135" color={muted} arrow={false} width={2} />
       </g>
-      <Path d="M0 0L55 -104" width={final ? 2 : 5} color={final ? faint : ink} />
-      {(turn || final) && (
-        <g>
-          <path d="M0 0L117 -62L95 -103" stroke="#915626" strokeDasharray="5 5" strokeWidth={2} fill="none" />
-          <Path animated d="M0 0L95 -103" width={5} color="#915626" />
-        </g>
-      )}
+      <Path d="M0 0L55 -104" width={4} color={ink} />
+      <Reveal show={selected} delay={1050}>
+        <path d="M0 0L117 -62L95 -103" stroke="#915626" strokeDasharray="5 5" strokeWidth={2} fill="none" />
+        <Path d="M0 0L95 -103" width={5} color="#915626" />
+      </Reveal>
       <circle r={6} fill={ink} />
     </g>
-  );
-}
-export function Soap({ step }: SceneProps) {
-  return (
-    <>
-      <Plot label="Shampoo supplies an eigenbasis. Adam adapts the coordinates there. Rotate the result back into weight space.">
-        {['Find the axes', 'Adjust the step', 'Rotate back'].map((a, i) => (
-          <Fragment key={a}>
-            <T x={220 + i * 480} y={62} size={43} face="display" anchor="middle" fill={i === step ? accent : ink}>
-              {a}
-            </T>
-            <Reveal show={step >= i}>
-              <T x={220 + i * 480} y={510} size={28} anchor="middle" fill={muted}>
-                {['Shampoo finds shared directions', 'Adam scales each direction', 'Update the original weights'][i]}
-              </T>
-            </Reveal>
-            <g className="sr-change" opacity={step >= i ? 1 : 0.18}>
-              <Axes index={i} step={step} />
-            </g>
-            {i < 2 && (
-              <Reveal show={step > i}>
-                <Path d={`M${412 + i * 480} 291h96`} width={3} />
-              </Reveal>
-            )}
-          </Fragment>
-        ))}
-      </Plot>
-    </>
   );
 }
 
