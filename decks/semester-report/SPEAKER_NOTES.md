@@ -100,9 +100,9 @@ Lab 8 的分數是閱讀理解、basic skills 和 MMLU 三項等權平均。每�
 
 ## 17　07:25–08:30　Screening recipes with DataDecide
 
-Lab 8 的分數怎麼算？qa_rc、basic_skills 和 MMLU 各占三分之一。
+Lab 8 我們用了三個評測，分別是 qa_rc、basic_skills 和 MMLU。
 
-**推進**　我們拿現成的 25 組 checkpoint，用這個平均分數重新排名。這樣就不用從頭訓練 25 種候選。前五名都是做過品質篩選的 DCLM，原本 DCLM 排第十一。
+**推進**　我們拿現成的 25 組 checkpoint，用這三項的平均分數重新排名。這樣就不用從頭訓練 25 種候選。前五名都是做過品質篩選的 DCLM，原本 DCLM 排第十一。
 
 **推進**　前五組各多評兩個 seeds。圖上是三個 seeds 的平均和標準差，前兩名只差 0.08 個百分點。這個結果比較能支持我們選中一群好配方，還不足以認定第一名一定最好。
 

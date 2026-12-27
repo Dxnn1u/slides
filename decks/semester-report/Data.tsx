@@ -191,19 +191,19 @@ export function DataDecide({ step }: SceneProps) {
   const intro = step === 0;
   return (
     <Plot label={intro
-      ? 'Lab 8 gives equal weight to qa_rc, basic_skills and MMLU.'
+      ? 'We used three evaluations in Lab 8: qa_rc, basic_skills and MMLU.'
       : 'All five leading checkpoints used quality-filtered DCLM. A separate MobileMoE-S run gained 2.738 percentage points over the tuned DCLM baseline.'}>
       <Reveal show={intro}>
         <T x={700} y={195} anchor="middle" size={36} fill={muted}>
-          Three evaluations, equal weight
+          We used three evaluations in Lab 8
         </T>
       </Reveal>
       <g
         className="sr-change"
-        style={{ transform: intro ? 'translate(700px, 308px) scale(1)' : 'translate(1104px, 31px) scale(0.4643)' }}
+        style={{ transform: intro ? 'translate(700px, 308px) scale(1)' : 'translate(1168px, 31px) scale(0.4)' }}
       >
-        <T x={0} y={0} anchor="middle" size={56} weight={500}>
-          Lab 8 mean = (<tspan fill={teal}>qa_rc</tspan> + <tspan fill={teal}>basic_skills</tspan> + <tspan fill={teal}>MMLU</tspan>) / 3
+        <T x={0} y={0} anchor="middle" size={76} weight={500} fill={teal}>
+          qa_rc<tspan fill={muted}>　·　</tspan>basic_skills<tspan fill={muted}>　·　</tspan>MMLU
         </T>
       </g>
       {!intro && (
