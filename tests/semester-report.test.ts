@@ -25,18 +25,18 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 27 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 25 main slides', () => {
   const main = pages;
-  expect(main).toHaveLength(27);
+  expect(main).toHaveLength(25);
   expect(main.slice(-3).map(page => page.title)).toEqual(['Sum Up', 'Next Step', 'Q&A']);
   expect(semesterReport.chapters?.slice(-3).map(c => c.slideId)).toEqual(['takeaways', 'next-step', 'questions']);
   expect(main.slice(1, 5).map(p => p.id)).toEqual(['presenters', 'training-question', 'training-step', 'training-map']);
   expect(chapters.map(c => c.id)).toEqual(['optimizer', 'data', 'architecture', 'acceleration']);
   expect(main.slice(6, 9).map(p => p.id)).toEqual(['optimizer-comparison', 'loss-spikes', 'small-model-tuning']);
   expect(main.slice(10, 16).map(p => p.id)).toEqual(['manual', 'search', 'penalty', 'waterfall', 'transfer-test', 'shortlist']);
-  expect(main.slice(17, 20).map(p => p.id)).toEqual(['trials', 'data-ple', 'suites']);
-  expect(main.reduce((sum,p) => sum + p.steps, 0)).toBe(56);
-  expect(appendix).toHaveLength(13);
+  expect(main.slice(16, 19).map(p => p.id)).toEqual(['architecture', 'ple', 'acceleration']);
+  expect(main.reduce((sum,p) => sum + p.steps, 0)).toBe(53);
+  expect(appendix).toHaveLength(10);
   expect(new Set([...main,...appendix].map(p=>p.id)).size).toBe(main.length+appendix.length);
   expect(main[5].id).toBe('optimizer');
 
@@ -54,7 +54,7 @@ it('keeps the spoken script, click cues and timing in sync with the 27 main slid
     expect(section.split('**推進**').length, page.id).toBe(page.steps);
     start += page.seconds;
   }
-  expect(start).toBe(14 * 60 + 46);
+  expect(start).toBe(13 * 60 + 6);
 });
 
 it('stops both step and page navigation at Q&A', () => {
@@ -120,11 +120,6 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
         expect(focused).toEqual([step === 1, step === 3, step === 5, step >= 7 && step <= 10]);
       }
     }
-    if (page.id === 'experts') {
-      for (const label of ['Self-attention', 'LM head']) {
-        expect(visible.split(label)).toHaveLength(3);
-      }
-    }
     if (['joint-sweep', 'schedules', 'ple'].includes(page.id)) expect(slide.steps).toBe(3);
     expect(html).not.toContain('sr-loss-insight');
     expect(visible).not.toMatch(/We spent|We carried|We flattened|We usually keep|Both spikes occurred/);
@@ -182,10 +177,6 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
     if (page.id === 'waterfall') {
       for (const key of ['74%', '18%', '8%', '1.4188', '1.3963', '1.4003']) expect(visible).toContain(key);
     }
-    if (page.id === 'data-ple') {
-      expect(visible).toContain('+0.532 pp');
-      expect(render(true,0)).toContain(combine.data.avg.toFixed(4));
-    }
     if (page.id === 'ple') {
       expect(render(true, 0)).toContain('Split by layer');
       expect(render(true, 1)).toContain('Gated token information');
@@ -211,12 +202,6 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
         expect(notes).toContain(url);
       }
 
-      if (page.id === 'experts' || page.id === 'shared') {
-        expect(slide.steps).toBe(1);
-        expect(html).toContain('expert 3');
-        expect(html).toContain('Token B');
-        expect(visible).toContain('Expert 3');
-      }
     } else {
       expect(html).not.toContain('<footer');
       if (slide.id === 'presenters') {

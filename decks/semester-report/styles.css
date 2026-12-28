@@ -393,9 +393,6 @@
 .sr .sr-transfer-dot {
   transition: offset-distance 850ms cubic-bezier(.42,0,.2,1), fill 220ms, opacity 200ms;
 }
-.sr:is([data-scene='shared'], [data-scene='experts']) :is(header h1, main) {
-  animation: none;
-}
 .sr[data-kind='qa'] .sr-scenery::after {
   background: linear-gradient(180deg, #06253933, #04273980 52%, #06253944);
 }
@@ -604,4 +601,21 @@
 [data-deck='semester-report'] .presentation-player:has(.page-incoming .sr-references) .presentation-controls {
   bottom: max(4px, env(safe-area-inset-bottom));
   padding-block: 3px;
+}
+
+.sr .sr-ple-frame {
+  position: absolute;
+  inset: 0;
+  transition: opacity 360ms ease, transform 440ms var(--sr-ease);
+}
+.sr .sr-ple-frame[aria-hidden='true'] {
+  opacity: 0;
+  transform: scale(.965);
+  pointer-events: none;
+}
+.sr .sr-ple-frame:first-child {
+  transform-origin: 83% 66%;
+}
+.sr .sr-ple-frame:first-child[aria-hidden='true'] {
+  transform: scale(1.14);
 }

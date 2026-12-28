@@ -4,10 +4,10 @@ import type { SceneProps } from './Art';
 import { Motivation } from './Motivation';
 import { optimizerSteps, Optimizers, Schedules, LossSpikes, NextStep, WeightDecay, JointSweep, Scaling, Transfer } from './Optimization';
 import { Mixtures, DataDecide } from './Data';
-import { Experts, SharedExpert, Ple } from './Architecture';
+import { Ple } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
 import { SmallModelTuning, OptimizerComparison, ManualMix, MixSearch, Extrapolation, MixWaterfall, TransferTest,
-  Shortlist, ArchitectureTrials, DataVsPle, Suites, BatchTiming, CompileCost } from './Experiments';
+  Shortlist, BatchTiming, CompileCost } from './Experiments';
 import { refs as r, transferRates, finalists, resultSource, optimizerSource, soapSource, mixSource, moeSources, type Source } from './evidence';
 import duPortrait from './assets/du.png';
 import portrait from './assets/presenter.jpg';
@@ -70,9 +70,8 @@ export const pages: Page[] = [
     [r.paloma, r.olmix, ...finalists.flatMap(({ id, proxy }) =>
       (proxy === null ? ['refine'] : ['proxy', 'refine']).map(stage => mixSource(`paloma-flock-${id}-${stage}-20261130`)))]),
   divider(3),
-  talk(3, 'trials', 'MobileMoE-S accuracy vs. baseline', 52, 2, ArchitectureTrials, [r.moe, r.gemma, r.stem, r.gate, r.dclm, r.experiments]),
-  talk(3, 'data-ple', 'Data filtering and per-layer embeddings', 75, 2, DataVsPle, [r.moe, r.gemma, r.decide, r.dclm, r.fineweb, r.mmlu, r.experiments, ...moeSources]),
-  talk(3, 'suites', 'Accuracy by task with and without PLE', 48, 2, Suites, [r.gemma, r.mmlu, r.decide, r.experiments, ...moeSources]),
+  talk(3, 'ple', 'Per-layer embeddings (PLE)', 75, 3, Ple,
+    [r.gemma, r.ple, r.decide, r.dclm, r.fineweb, r.mmlu, r.experiments, ...moeSources]),
   divider(4),
   talk(4, 'distributed', 'Distributed Muon', 50, 3, Distributed, [r.muon, r.sweep, r.bench]),
   talk(4, 'batch-time', 'Step time by batch size', 42, 2, BatchTiming, [r.muon, r.bench]),
@@ -92,9 +91,6 @@ export const appendix: Page[] = [
   talk(1,'width','Learning rate transfer',0,3,Transfer,[r.lab6,r.mup,r.complete]),
   talk(2,'mixtures','Data mixture strategies',0,3,Mixtures,[r.reg,r.dynamic,r.olmix]),
   talk(2,'screen','Faster data selection with DataDecide',0,4,DataDecide,[r.experiments,r.decide,r.mmlu]),
-  talk(3,'experts','Dense models vs. mixture of experts',0,1,Experts,[r.switch,r.moe]),
-  talk(3,'shared','Shared experts in DeepSeekMoE',0,1,SharedExpert,[r.deepseek]),
-  talk(3,'ple','Per-layer embeddings (PLE)',0,3,Ple,[r.experiments,r.gemma,r.ple,r.dclm,r.mmlu]),
   talk(4,'parallel','Data and expert parallelism',0,3,Parallel,[r.ddp,r.ep]),
   talk(4,'kernels','GPU scheduling and kernel fusion',0,3,Kernels,[r.lab6,r.fa3,r.torch,r.compile]),
 ];
@@ -269,7 +265,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
             <h1>{page.title}</h1>
           </header>
           <main>
-            <Scene step={step} />
+            <Scene step={step} still={still || reducedMotion} />
           </main>
           <References page={page} active={active} />
         </>
@@ -293,11 +289,6 @@ export const semesterReport = defineDeck({
     name: 'semester-dissolve',
     retainOutgoing: true,
     animate: ({ outgoing, incoming }) => {
-      // The two expert slides share geometry. Crossfade once, without replaying entrances.
-      const experts = '.sr:is([data-scene="experts"], [data-scene="shared"])';
-      if (incoming.querySelector(experts) && outgoing.querySelector(experts)) {
-        return outgoing.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'both' });
-      }
       const focus = outgoing.querySelector('.sr[data-scene="training-map"]');
       if (focus && incoming.querySelector('.sr[data-kind="photo"][data-section="optimizer"]')) {
         focus.querySelectorAll('.sr-map-context').forEach((element) =>
@@ -334,7 +325,7 @@ export const semesterReport = defineDeck({
     'waterfall',
     'data',
     'architecture',
-    'data-ple',
+    'ple',
     'distributed',
     'questions',
   ].map((slideId) => ({ slideId })),
