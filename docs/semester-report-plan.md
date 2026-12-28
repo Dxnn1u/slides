@@ -1,12 +1,12 @@
 # Semester Report
 
-兩位教授聽眾，15 分鐘報告、5 分鐘問答。主講 27 頁、56 個狀態，14:46 結束。保留 14 秒緩衝。開場提出如何分配算力，四次決策回到第 5 頁的訓練流程。
+兩位教授聽眾，15 分鐘報告、5 分鐘問答。主講 26 頁、55 個狀態，13:58 結束。保留 62 秒緩衝。開場提出如何分配算力，四次決策回到第 5 頁的訓練流程。
 
 ## 放映
 
 - [簡報原始碼](../decks/semester-report/deck.tsx) · [講稿和原始證據](../decks/semester-report/SPEAKER_NOTES.md) · [數據](../decks/semester-report/evidence.ts)
 - 執行 `npm run dev`，開啟 `/semester-report?start=1`。→ 推進，O 選頁，F 全螢幕，? 查看講稿。執行 `node decks/semester-report/export.mjs` 產生 [離線版](../output/semester-report/MobileMoE.html)。網址尾端加 `#print` 可列印各頁最後狀態。
-- 在 Q&A 按 B 或點選 Appendix。下拉選單直接跳圖，左右鍵依序說明，Page Up 和 Page Down 切圖，Esc 或 B 返回。A01–A06 為優化與外推，A07–A08 為資料方法，A09–A11 為架構，A12–A13 為分散與融合。原理圖不占用主講時間。
+- 在 Q&A 按 B 或點選 Appendix。下拉選單直接跳圖，左右鍵依序說明，Page Up 和 Page Down 切圖，Esc 或 B 返回。A01–A06 為優化與外推，A07–A08 為資料方法，A09–A10 為分散與融合。原理圖不占用主講時間。
 
 ## 逐頁分鏡
 
@@ -30,15 +30,14 @@
 | 16 | 07:31 | 52 | Four finalists from an 8-source search | 晨恩的八來源搜尋，32 組分成 28 組擬合與 4 組留驗 → 基準、實測前二與回歸提案 → 3B 排名 |
 | 17 | 08:23 | 5 | Architecture | 鳥群轉場 |
 | 18 | 08:28 | 52 | MobileMoE-S accuracy vs. baseline | 六個架構變體 → gate 到 10B 的結果 |
-| 19 | 09:20 | 75 | Data filtering and per-layer embeddings | 先比資料 → 補上兩個 PLE 對照，個別時數見講稿 |
-| 20 | 10:35 | 48 | Accuracy by task with and without PLE | 三項基線 → 只有 basic skills 大幅上升 |
-| 21 | 11:23 | 5 | Systems | 快艇轉場 |
-| 22 | 11:28 | 50 | Distributed Muon | 重複更新 → owner 同步 → 分組計算與整步時間 |
-| 23 | 12:18 | 42 | Step time by batch size | batch 128 → batch 32，省時相近但比例不同 |
-| 24 | 13:00 | 41 | Compile time vs. training time at 30B tokens | 30B 訓練時間 → 加入編譯暖機後的總時間 → 約 46.7B tokens 打平 |
-| 25 | 13:41 | 35 | Sum Up | 回到第 5 頁依序聚焦四處，最後拉回全圖 |
-| 26 | 14:16 | 25 | Next Step | 示意不同學習率下保存的權重 → 用驗證曲線選 checkpoint，與隨機初始化比較，尚未實測 |
-| 27 | 14:41 | 5 | Q&A | 主講停止，B 鍵開啟備用圖 |
+| 19 | 09:20 | 75 | Per-layer embeddings (PLE) | 每層向量 → 第二層 gate → 兩組資料的 PLE 實測 |
+| 20 | 10:35 | 5 | Systems | 快艇轉場 |
+| 21 | 10:40 | 50 | Distributed Muon | 重複更新 → owner 同步 → 分組計算與整步時間 |
+| 22 | 11:30 | 42 | Step time by batch size | batch 128 → batch 32，省時相近但比例不同 |
+| 23 | 12:12 | 41 | Compile time vs. training time at 30B tokens | 30B 訓練時間 → 加入編譯暖機後的總時間 → 約 46.7B tokens 打平 |
+| 24 | 12:53 | 35 | Sum Up | 回到第 5 頁依序聚焦四處，最後拉回全圖 |
+| 25 | 13:28 | 25 | Next Step | 示意不同學習率下保存的權重 → 用驗證曲線選 checkpoint，與隨機初始化比較，尚未實測 |
+| 26 | 13:53 | 5 | Q&A | 主講停止，B 鍵開啟備用圖 |
 
 ## 資料邊界
 

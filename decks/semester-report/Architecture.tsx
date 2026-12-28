@@ -1,89 +1,7 @@
 import {
-  Block, blue, ColumnLabel, faint, ink, Line, paper, Path, Plot, range, Reveal, T, teal, type SceneProps,
+  Block, ColumnLabel, faint, ink, Line, paper, Path, Plot, range, T, teal, type SceneProps,
 } from './Art';
 import { architectures, combine, pct } from './evidence';
-
-// Switch Transformer Fig. 2 and DeepSeekMoE Fig. 2(c), simplified to one
-// routed expert per token. Keep the routed branch stationary across pages.
-function RoutedBranch() {
-  return (
-    <g transform="translate(984 0)">
-      <Block x={-105} y={154} w={210} h={60} stroke={blue} color={blue} size={27}>Top-1 router</Block>
-      {range(4).map(i => {
-        const x = (i - 1.5) * 167;
-        const active = i + 1 === 3;
-        return (
-          <g key={i}>
-            {active && <>
-              <Path d={`M0 215 C0 256 ${x} 232 ${x} 279`} color={blue} width={4} />
-              <Path d={`M${x} 357 C${x} 404 0 373 0 417`} color={blue} width={4} />
-            </>}
-            <Block x={x-73} y={284} w={146} h={72} size={26}
-              fill={active ? blue : paper} color={paper} stroke={active ? blue : faint}>
-              {active ? 'Expert 3' : null}
-            </Block>
-          </g>
-        );
-      })}
-      <T x={0} y={449} anchor="middle" fill={blue} weight={500} size={28}>Weighted output</T>
-    </g>
-  );
-}
-
-function Token({ x }: { x: number }) {
-  return <Block x={x-84} y={64} w={168} h={58} fill={ink} stroke={ink} color={paper} size={27}>
-    Token B
-  </Block>;
-}
-
-export function Experts() {
-  return (
-    <Plot label="Token B enters a stack of N attention and feed-forward layers, then the LM head. In the MoE example the router selects expert 3.">
-      {[false,true].map((moe,i) => (
-        <g key={i} transform={`translate(${325+730*i} 0)`}>
-          <T x={0} y={23} size={33} anchor="middle" weight={500}>{moe ? 'Sparse MoE' : 'Dense'}</T>
-          <Path d="M0 60V137"/>
-          <rect x={-310} y={115} width={620} height={339} rx={16} stroke={faint} strokeWidth={2} fill="none"/>
-          <Block x={-135} y={141} w={270} h={54}>Self-attention</Block>
-          {moe ? <>
-            <Path d="M0 196V227" color={blue}/>
-            <Block x={-113} y={231} w={226} h={50} color={blue} stroke={blue}>Top-1 router</Block>
-            <Path d="M0 282L73 322" color={blue}/>
-            {range(4).map(j => <Block key={j} x={-281+j*145} y={326} w={127} h={55} size={23}
-              fill={j===2?blue:paper} color={j===2?paper:ink}>{j===2?'Expert 3':null}</Block>)}
-            <Path d="M73 382L0 425" color={blue}/>
-          </> : <>
-            <Path d="M0 196V290"/>
-            <Block x={-210} y={294} w={420} h={79} fill={ink} color={paper}>Feed-forward network</Block>
-            <Path d="M0 374V425"/>
-          </>}
-          <circle cy={432} r={6} fill={ink}/>
-          <Path d="M0 438V493" color={ink}/>
-          <Block x={-135} y={498} w={270} h={62} fill={teal} color={paper}>LM head</Block>
-        </g>
-      ))}
-    </Plot>
-  );
-}
-
-export function SharedExpert() {
-  return (
-    <Plot label="The shared expert output is added to the weighted output of expert 3 for token B.">
-      <Token x={700} />
-      <Path d="M615 93H261V279" color={teal} width={4} />
-      <Path d="M785 93H984V150" color={blue} width={4} />
-      <T x={232} y={197} anchor="end" size={27} fill={teal} weight={500}>Always on</T>
-      <Block x={91} y={284} w={340} h={72} fill={teal} stroke={teal} color={paper} size={29}>Shared expert</Block>
-      <Path d="M261 357V435H668" color={teal} width={4} />
-      <RoutedBranch />
-      <Path d="M859 435H732" color={blue} width={4} />
-      <circle cx={700} cy={435} r={28} fill={ink} />
-      <T x={700} y={447} size={39} anchor="middle" fill={paper}>+</T>
-      <Path d="M700 464V504" color={ink} />
-      <T x={700} y={544} anchor="middle" size={32} weight={500}>Output</T>
-    </Plot>
-  );
-}
 
 // First follow one token through the stack, then zoom into its second layer.
 export function Ple({ step }: SceneProps) {
@@ -142,7 +60,7 @@ export function Ple({ step }: SceneProps) {
       <T x={1390} y={55} size={32} anchor="end" fill={teal}>qa_rc　·　basic_skills　·　MMLU</T>
       <ColumnLabel x={703} y={180} anchor="middle">Base</ColumnLabel>
       <ColumnLabel x={1200} y={180} anchor="middle">+ PLE</ColumnLabel>
-      {([['DCLM',combine.dclm.avg,architectures[0].avg],['Selected recipe',combine.data.avg,combine.ple.avg]] as const).map(([name,a,b],i) => (
+      {([['DCLM',combine.dclm.avg,architectures[0].avg],['Filtered DCLM',combine.data.avg,combine.ple.avg]] as const).map(([name,a,b],i) => (
         <g key={name} transform={`translate(0 ${222+i*173})`}>
           <Line x={0} x2={1400} y={0}/>
           <T x={0} y={102} size={43} weight={500}>{name}</T>

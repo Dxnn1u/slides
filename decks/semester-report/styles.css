@@ -393,9 +393,6 @@
 .sr .sr-transfer-dot {
   transition: offset-distance 850ms cubic-bezier(.42,0,.2,1), fill 220ms, opacity 200ms;
 }
-.sr:is([data-scene='shared'], [data-scene='experts']) :is(header h1, main) {
-  animation: none;
-}
 .sr[data-kind='qa'] .sr-scenery::after {
   background: linear-gradient(180deg, #06253933, #04273980 52%, #06253944);
 }

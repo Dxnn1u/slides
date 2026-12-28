@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { Plot, ColumnLabel, Line, Path, Reveal, T, ink, muted, teal, blue, paper, type SceneProps } from './Art';
 import { transferRates, finalists, compileModes, trainingSeconds, extraStartup, secondsSaved, breakEvenBillions,
-  optimizerRuns, soapObservations, evalSteps, mixes, mixSteps, scalePairs, architectures, combine, timings, savings, pp } from './evidence';
+  optimizerRuns, soapObservations, evalSteps, mixes, mixSteps, scalePairs, architectures, timings, savings } from './evidence';
 
 const rust = '#a34827';
 const fmt = (n: number) => n.toFixed(4);
@@ -245,48 +245,6 @@ export function ArchitectureTrials({step}:SceneProps) {
       <rect x={1100+Math.min(0,delta)*580} width={Math.abs(delta)*580} height={30} y={-15} fill={i===0?teal:i===4&&step?rust:'#7998ad'}/>
       <T x={1390} y={10} size={30} anchor="end" weight={500}>{delta>0?'+':''}{delta.toFixed(3)}</T>
     </g>)}
-  </Figure>;
-}
-
-export function DataVsPle({step}:SceneProps) {
-  const rows=[
-    ['DCLM',combine.dclm.avg,architectures[0].avg],
-    ['Filtered DCLM',combine.data.avg,combine.ple.avg],
-  ] as const;
-  return <Figure title="MobileMoE-S  ·  5B tokens  ·  seed 42  ·  mean of QA, basic skills and MMLU">
-    <ColumnLabel x={0} y={121}>Data</ColumnLabel>
-    <ColumnLabel x={571} y={121} anchor="middle">Base</ColumnLabel>
-    <Reveal show={step>0}><ColumnLabel x={953} y={121} anchor="middle">+ PLE</ColumnLabel>
-    <ColumnLabel x={1395} y={121} anchor="end">Δ (pp)</ColumnLabel></Reveal>
-    {rows.map(([label,v,w],i)=><g key={label} transform={`translate(0 ${150+165*i})`}>
-      <Line x={0} x2={1400} y={0}/>
-      <T x={0} y={80} size={36} weight={500}>{label}</T>
-      <T x={571} y={74} size={52} anchor="middle" fill={i?teal:ink} weight={500}>{v.toFixed(4)}%</T>
-      <Reveal show={step>0}>
-        <Path d="M720 60H790"/>
-        <T x={953} y={74} size={52} anchor="middle" fill={teal} weight={500}>{w.toFixed(4)}%</T>
-        <T x={1395} y={77} size={35} anchor="end" weight={500}>{pp(v,w)}</T>
-      </Reveal>
-    </g>)}
-  </Figure>;
-}
-
-export function Suites({step}:SceneProps) {
-  return <Figure title="Filtered DCLM  ·  5B tokens  ·  effect of per-layer embeddings on each score">
-    <ColumnLabel x={443} y={120} anchor="end">Base</ColumnLabel>
-    <ColumnLabel x={731} y={120} anchor="end">+ PLE</ColumnLabel>
-    <ColumnLabel x={965} y={120}>Δ (pp)</ColumnLabel>
-    {(['qa','basic','mmlu'] as const).map((k,i)=>{
-      const v=combine.data[k],w=combine.ple[k],d=w-v;
-      return <g key={k} transform={`translate(0 ${186+i*112})`}>
-        <T x={0} y={12} size={33}>{['QA','Basic skills','MMLU'][i]}</T>
-        <T x={443} y={12} size={32} anchor="end">{v.toFixed(4)}%</T>
-        <Reveal show={step>0}><T x={731} y={12} size={32} anchor="end">{w.toFixed(4)}%</T>
-        <Line x={872} x2={872} y={-28} y2={28} color={muted}/>
-        <rect x={872+Math.min(d,0)*208} width={Math.abs(d)*208} y={-14} height={28} fill={d<0?rust:teal}/>
-        <T x={1395} y={10} anchor="end" size={31} weight={500} fill={i===1?teal:ink}>{d>0?'+':'−'}{Math.abs(d).toFixed(4)}</T></Reveal>
-      </g>;
-    })}
   </Figure>;
 }
 
