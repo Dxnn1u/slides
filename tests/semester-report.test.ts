@@ -25,18 +25,18 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 25 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 27 main slides', () => {
   const main = pages;
-  expect(main).toHaveLength(25);
+  expect(main).toHaveLength(27);
   expect(main.slice(-3).map(page => page.title)).toEqual(['Sum Up', 'Next Step', 'Q&A']);
   expect(semesterReport.chapters?.slice(-3).map(c => c.slideId)).toEqual(['takeaways', 'next-step', 'questions']);
   expect(main.slice(1, 5).map(p => p.id)).toEqual(['presenters', 'training-question', 'training-step', 'training-map']);
   expect(chapters.map(c => c.id)).toEqual(['optimizer', 'data', 'architecture', 'acceleration']);
   expect(main.slice(6, 9).map(p => p.id)).toEqual(['optimizer-comparison', 'loss-spikes', 'small-model-tuning']);
-  expect(main.slice(10, 16).map(p => p.id)).toEqual(['manual', 'search', 'penalty', 'waterfall', 'transfer-test', 'shortlist']);
-  expect(main.slice(16, 19).map(p => p.id)).toEqual(['architecture', 'ple', 'acceleration']);
-  expect(main.reduce((sum,p) => sum + p.steps, 0)).toBe(53);
-  expect(appendix).toHaveLength(10);
+  expect(main.slice(10, 17).map(p => p.id)).toEqual(['manual', 'mixtures', 'search', 'penalty', 'waterfall', 'transfer-test', 'screen']);
+  expect(main.slice(17, 21).map(p => p.id)).toEqual(['architecture', 'ple', 'acceleration', 'parallel']);
+  expect(main.reduce((sum,p) => sum + p.steps, 0)).toBe(60);
+  expect(appendix).toHaveLength(8);
   expect(new Set([...main,...appendix].map(p=>p.id)).size).toBe(main.length+appendix.length);
   expect(main[5].id).toBe('optimizer');
 
@@ -54,7 +54,7 @@ it('keeps the spoken script, click cues and timing in sync with the 25 main slid
     expect(section.split('**推進**').length, page.id).toBe(page.steps);
     start += page.seconds;
   }
-  expect(start).toBe(13 * 60 + 6);
+  expect(start).toBe(15 * 60 + 9);
 });
 
 it('stops both step and page navigation at Q&A', () => {
@@ -145,13 +145,14 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
       expect(visible).toContain('BPB reduction = Natural − Final');
       expect(visible).toContain('5.90B tokens');
       expect(visible).not.toContain('BPB saved');
+      for (const key of ['12 sources', 'DCLM', 'Reddit', 'StarCoder*', '57 code languages']) expect(visible).toContain(key);
     }
     if (page.id === 'shortlist') {
       for (const key of ['8-source search','31 Dirichlet samples','4 held out','Data supply ≥ 8B tokens','3B tokens']) expect(visible).toContain(key);
       for (const row of finalists) expect(visible).toContain(row.final.toFixed(5));
     }
     if (page.id === 'compile-cost') {
-      for (const key of ['11,738 s','11,837 s','Default faster by 99 s','46.7B tokens']) expect(visible).toContain(key);
+      for (const key of ['11,738 s','11,837 s','Default faster by 99 s','46.7B tokens','both rows use torch.compile']) expect(visible).toContain(key);
     }
     if (page.id === 'loss-spikes') {
       expect(slide.steps).toBe(2);

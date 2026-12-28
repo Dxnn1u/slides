@@ -1,8 +1,8 @@
 # Semester Report · Where should we spend our compute?
 
-羅晨恩 & 杜晟甫 · 25 頁，53 個狀態。預計 13:06，保留 114 秒緩衝。→ 逐步揭示，Page Down 換頁，O 跳頁，F 全螢幕。停在 Q&A 時按 B 開啟備用圖，Esc 或 B 返回。
+羅晨恩 & 杜晟甫 · 27 頁，60 個狀態。預計 15:09，比 15 分鐘多 9 秒。→ 逐步揭示，Page Down 換頁，O 跳頁，F 全螢幕。停在 Q&A 時按 B 開啟備用圖，Esc 或 B 返回。
 
-建議晨恩開場並講 optimizer 比較，晟甫講第 10–15 頁資料配方，晨恩接第 16–18 頁候選複驗與架構，晟甫講系統及收尾。若時間吃緊，從第 21 頁直接進第 23 頁。
+建議晨恩開場並講 optimizer 比較，晟甫講第 10–17 頁資料，晨恩接第 18–19 頁架構，晟甫講系統及收尾。若時間吃緊，從第 23 頁直接進第 25 頁。
 
 ## 01　00:00–00:06　Semester Report
 
@@ -50,9 +50,9 @@
 
 **推進**　這是我們實際跑過的例子。兩個規模都用 0.0015 當基準。從 300M 到 500M，Muon 的峰值從約 0.00130 降到 0.00106，AdamW 則維持 0.0024。這是轉移的起點，還要驗證穩定性。
 
-## 10　03:31–03:36　Data mixture
+## 10　03:31–03:36　Data
 
-那把預算花在找更好的資料比例，值不值得？
+那把預算花在資料上，值不值得？先從資料比例開始。
 
 ## 11　03:36–04:15　Manual data mixtures on Paloma (BPB ↓)
 
@@ -60,15 +60,23 @@
 
 **推進**　換成手調配方後，平均 BPB 從 1.1640 降到 1.1463。拆開來看，程式語言就降了 0.165。手調已經有效，接著我們想知道系統化搜尋還能多拿多少。
 
-## 12　04:15–04:58　Olmix search with 30M proxies
+## 12　04:15–05:20　Data mixture strategies
 
-我們先讀了 RegMix 和 RegMix-D，討論後實作時直接參考 Olmix。這條線用十二個 domain。自然比例裡 DCLM 就接近六成，所以先把各來源占比取 0.3 次方、重新正規化，再從這個先驗附近抽配方。
+系統化搜尋有幾種做法。圖上用網頁、書籍和程式碼示意來源比例，色塊寬度只用來解釋方法。RegMix 先用不同配方訓練小模型，收集訓練結束時的 loss。接著用回歸模型預測沒試過的比例會得到什麼 loss，選出一個配方給大模型全程使用。
+
+**推進**　RegMix-D 把過程中的 loss 曲線也用上。這裡畫離線版本，先預測各階段的配方，排好訓練時程。同一批來源，前期和後期的比例可以不同。
+
+**推進**　Olmix 處理的是開發途中來源改變。例如新增程式碼，可以沿用原有來源彼此的相對比例，再決定新來源與舊組合如何分配。這樣能縮小重新搜尋的範圍。
+
+## 13　05:20–06:03　Olmix search with 30M proxies
+
+讀完這三種方法，我們實作時直接參考 Olmix。這條線用十二個 domain。自然比例裡 DCLM 就接近六成，所以先把各來源占比取 0.3 次方、重新正規化，再從這個先驗附近抽配方。
 
 **推進**　每個配方訓練一個 30M proxy，跑 1B tokens。我們再用配方比例去預測 309 個評測項目的 BPB。
 
 **推進**　最後照評測的方式加權，讓求解器找一組預測分數最好的配方。這裡出現了第一個意外。
 
-## 13　04:58–05:41　Predicted vs. measured BPB
+## 14　06:03–06:46　Predicted vs. measured BPB
 
 上面是沒有加 KL 正則的配方。模型預測 1.3902，看起來很好，但求解器找到了一個離採樣區域很遠的解。
 
@@ -76,7 +84,7 @@
 
 **推進**　所以我們加入 KL penalty，讓搜尋結果靠近先驗。把 λ 設為 0.05，實測 BPB 降到 1.3982。接下來我們把這個改善拆開來看。
 
-## 14　05:41–06:48　BPB reduction by mixture change
+## 15　06:46–07:53　BPB reduction by mixture change
 
 這一頁都用 30M、每條 1B tokens，取四個 data seeds 的 validation 平均。基準配方按十二個來源的 token 數分配。光把比例拉平，BPB 就降了 0.0166。回頭看，這一步已經拿到最終總改善的 74%。
 
@@ -84,25 +92,27 @@
 
 **推進**　最後我們保留 StarCoder 的 7.4% 權重，把有標籤、也出現在評測清單的 57 個語言等量取樣。只參考語言名稱，沒有拿評測文字訓練。這一步再改善約 0.002。這些占比是按這個順序算出來的。
 
-## 15　06:48–07:31　12-source mixtures at 5.90B tokens
+## 16　07:53–08:36　12-source mixtures at 5.90B tokens
 
-晟甫這組實驗把十二個來源按 token 數分配，作為自然配比。最終配方則調過比例，也平衡了程式語言。每列固定模型大小和 5.90B tokens。右邊用自然配比的 BPB 減掉最終配比的 BPB，正值就是改善。以 750M 為例，從 1.01153 降到 1.00083，改善約 0.0107。
+晟甫這組實驗用右邊這十二個來源。自然配比照各來源的 token 數分配，DCLM 就占約六成。最終配方把比例攤平，網頁類從約 87% 降到約 53%，StarCoder 維持 7.4%，但改成 57 個語言等量取樣。每列固定模型大小和 5.90B tokens。右邊用自然配比的 BPB 減掉最終配比的 BPB，正值就是改善。以 750M 為例，從 1.01153 降到 1.00083，改善約 0.0107。
 
 **推進**　到了 1B 參數，光用自然配比就有 0.9896，已經達標。這一列只有基準值，沒辦法算差值。如果目標只是壓到 1.0 以下，額外搜尋的成本值不值得？
 
-## 16　07:31–08:23　Four finalists from an 8-source search
+## 17　08:36–09:41　Faster data selection with DataDecide
 
-接下來換晨恩的另一輪搜尋。我們用八個資料來源，先固定一組參考比例，再用 Dirichlet 分布抽 31 組。每組用 150M 模型跑 1.5B tokens。28 組拿來擬合回歸模型，另外四組只拿來檢查預測誤差。
+前面每試一個配方，都要從頭訓練一批 proxy。我們想省下的是試配方的成本。DataDecide 已經用不同資料配方訓練好一批模型，也公開了 checkpoint。我們直接拿來評測，省去為每個候選重新預訓練的工作。
 
-**推進**　進決選的是固定基準、兩個實測表現好的配方，還有回歸模型新提出的配方。選實測前兩名時，我們排除了留驗組，也要求每個來源的資料量足夠撐到 8B tokens。回歸提案是新配方，所以沒有第一輪的分數。
+**推進**　拿到 checkpoint 後，我們用 qa_rc、basic_skills 和 MMLU 重新評估，依照三項平均分數排序。這樣篩選的標準就對應我們在意的任務。
 
-**推進**　同樣跑到 3B tokens，第一輪符合條件的實測冠軍仍然第一，BPB 是 1.22356。回歸模型推薦的配方卻排第四。如果只跑推薦的那組，我們就會錯過這個結果。
+**推進**　只有入選的配方才多看其他 seeds。如果換一個 seed 排名就改變，我們會保留一群有潛力的候選，避免只憑一次結果下結論。
 
-## 17　08:23–08:28　Architecture
+**推進**　最後用選出的配方訓練目標模型。這個流程省在前面的搜尋，換模型後的實際效果還是要獨立驗證。
+
+## 18　09:41–09:46　Architecture
 
 接著，在相同預算下，改架構能多拿多少分？
 
-## 18　08:28–09:43　Per-layer embeddings (PLE)
+## 19　09:46–11:01　Per-layer embeddings (PLE)
 
 我們在 MobileMoE-S 上測試每層獨立的 token embedding。先看右邊，原本 token embedding 進第一層，hidden state 一層層往下傳。現在看綠線。同一個 token ID 另外查表，加上 embedding 的投影，切成每層各一份。第二層拿到的是中間那份。
 
@@ -110,11 +120,19 @@
 
 **推進**　最後看三項評測的平均分數。原始 DCLM 加上 PLE 提升 0.250 個百分點。換成篩選後的 DCLM，PLE 提升 0.532 個百分點，多花 4.67 個 H200 小時。反過來看左欄，光換資料就提升 2.738 個百分點，訓練只多花 0.26 個 H200 小時。這次我們會優先換資料。這裡只算訓練成本，並且只跑了一個 seed。
 
-## 19　09:43–09:48　Systems
+## 20　11:01–11:06　Systems
 
 最後看每一步，有哪些重複的工作能省掉？
 
-## 20　09:48–10:38　Distributed Muon
+## 21　11:06–11:51　Data and expert parallelism
+
+先看 data parallelism。每張卡都有模型副本，處理不同批次的資料，用 all-reduce 同步梯度，讓副本做一致的更新。
+
+**推進**　換到 expert parallelism，專家分散在不同卡。看 GPU 0 的四個 token，各自要送到不同專家。顏色對應目的地，其中一個留在本機。
+
+**推進**　沿著下方路徑，四個結果都會回到 GPU 0，按原本的 token 順序排好。很多 token 一起派送、回傳，就形成兩次 all-to-all 通訊。接下來看 optimizer 這一步。
+
+## 22　11:51–12:41　Distributed Muon
 
 先看左邊的四張卡示意圖。Muon 要對整個矩陣做正交化。原本每個 rank 都有同一份梯度，也各算一次相同的更新。
 
@@ -122,21 +140,21 @@
 
 **推進**　Expert 的矩陣比較小，我們把同形狀的集合起來算。加深通訊重疊沒有繼續變快，增大矩陣運算批次才有幫助。把整個 step 算進去，batch 128 省下 14.4%。
 
-## 21　10:38–11:20　Step time by batch size
+## 23　12:41–13:23　Step time by batch size
 
 如果同一個優化換到更小的 batch，結果會怎麼變？上面這次每步從 664.9 到 569.1 毫秒，省下 95.8 毫秒。
 
 **推進**　下面這次省下 100.8 毫秒，實際上很接近。但小 batch 的原始 step 短得多，optimizer 占比從 21% 變成 47%，所以相對收益到 33.4%。這是八張 H200、隨機 tokens、十個計時步驟的測速，整場訓練還需要另外驗證。
 
-## 22　11:20–12:01　Compile time vs. training time at 30B tokens
+## 24　13:23–14:04　When does max-autotune pay off?
 
-我們在八張 GPU 上測 150M 模型，問題是要用預設編譯，還是讓 max-autotune 先花時間試出較快的 kernel？只看暖機後的速度，跑 30B tokens，max-autotune 約省 178 秒。
+我們在八張 GPU 上測 150M 模型。兩列都有開 torch.compile，差別在 mode：default 用預設流程，max-autotune 會先花時間試出較快的 kernel。只看暖機後的速度，跑 30B tokens，max-autotune 約省 178 秒。
 
 **推進**　可是它光編譯和暖機就要 305 秒，預設只要 27 秒。加回這筆時間，反而是預設估計早 99 秒完成。所以 30B 這次我們選預設。
 
-**推進**　要跑到約 46.7B tokens，省下的訓練時間才夠抵掉啟動成本。這個交點用穩態吞吐估算，沒有實際把兩組都跑到那裡。
+**推進**　下面這條線是 max-autotune 扣掉額外啟動時間後的淨節省。它隨 token 數線性增加，要到約 46.7B tokens 才回本，跑到 100B 大約省 317 秒。這條線用穩態吞吐估算，沒有實際把兩組都跑到那裡，換成更大的模型也要重新量。
 
-## 23　12:01–12:36　Sum Up
+## 25　14:04–14:39　Sum Up
 
 回到這張圖。前幾個 lab 跑通訓練流程後，我們逐段做了實驗。
 
@@ -150,13 +168,13 @@
 
 **推進**　這些實驗都花了算力。沒被選上的 run 還留下了什麼？
 
-## 24　12:36–13:01　Next Step
+## 26　14:39–15:04　Next Step
 
 調參時，每組 learning rate 都要花算力訓練。最後我們挑了一組設定，那其他模型學到的東西，能不能也用來幫下一輪起跑？
 
 **推進**　我們想用各組的 validation loss 曲線挑一個 checkpoint，用它的權重初始化新模型。固定新的訓練設定，跟隨機初始化比較，哪一組能用更少的 GPU 時數達到相同的 validation loss？
 
-## 25　13:01–13:06　Q&A
+## 27　15:04–15:09　Q&A
 
 謝謝老師，歡迎提問。
 
@@ -178,15 +196,15 @@
 
 **為什麼不直接加大 proxy？** 同學分享的結果提醒我們，容量和方法有可能一起影響結果。下次可以固定搜尋 GPU-hours、資料來源、最終模型和評測，分開比較 proxy 容量與搜尋方法。這仍是後續實驗想法。
 
-**怎麼驗證重用權重能省算力？** 第 24 頁是提案，三條線示意不同學習率下的訓練進度，圓點是保存權重的時間點。下一輪調參時定期保存權重，事先訂好只用當下及之前的 loss 挑選 checkpoint 的規則。兩組使用相同架構、資料順序與新 LR 排程，都重設 optimizer，跨多個 seed 比較達到預定 validation loss 的 GPU 時數，並記錄未達標的次數。兩組共用同一輪搜尋，另列搜尋總成本，將保存、篩選和載入的額外成本算入重用方案。
+**怎麼驗證重用權重能省算力？** 第 26 頁是提案，三條線示意不同學習率下的訓練進度，圓點是保存權重的時間點。下一輪調參時定期保存權重，事先訂好只用當下及之前的 loss 挑選 checkpoint 的規則。兩組使用相同架構、資料順序與新 LR 排程，都重設 optimizer，跨多個 seed 比較達到預定 validation loss 的 GPU 時數，並記錄未達標的次數。兩組共用同一輪搜尋，另列搜尋總成本，將保存、篩選和載入的額外成本算入重用方案。
 
 ### 實驗條件備查
 
 - 第 7 頁比較 asciibase64 的兩組短跑，各有三個 LR，各搭配 WSD、cosine、linear。AdamW 用 0.0003、0.0006、0.0012，混合組的 Muon 用 0.02、0.04、0.08。粗線按第 800 步的 eval/perplexity 最低值選取。中位數取九組設定的最終值，並非重複 seed 的估計。兩組都在測試範圍的最低 LR 取得最佳值，搜尋範圍可能影響結論。相同 token 預算不代表 GPU 時數相同。
 - 第 8 頁是另一輪 150M 實驗，warmup 0.1%，最後 10% 線性降 LR，圖上 LR 依序為 Muon 和 AdamW。3B 短跑用 seed 0，30B 長跑用 seed 2。
-- 第 11 頁的 150M 模型各跑 5B tokens。第 12 頁是流程示意，方塊數量不代表實際樣本數。
-- 第 18 頁四組實驗都用 5B tokens、seed 42。原始 DCLM 加入 PLE 前後花了 28.45 和 33.52 H200 小時，篩選後的 DCLM 則為 28.71 和 33.38 小時。
-- 第 22 頁在 8 張 GPU 上測 150M 模型。default 啟動需 27.2 秒，max-autotune 需 305 秒。以 2,561,742 和 2,601,377 tokens/s 分別估算 30B 訓練時間。max-autotune 啟動多花 277.8 秒，訓練省 178.43 秒，合計多花 99.37 秒。以額外啟動時間除以每個 token 節省的秒數，得到約 46.7B tokens 的交點。表格四捨五入，計算採用原始精度。
+- 第 11 頁的 150M 模型各跑 5B tokens。第 13 頁是流程示意，方塊數量不代表實際樣本數。
+- 第 19 頁四組實驗都用 5B tokens、seed 42。原始 DCLM 加入 PLE 前後花了 28.45 和 33.52 H200 小時，篩選後的 DCLM 則為 28.71 和 33.38 小時。
+- 第 24 頁在 8 張 GPU 上測 150M 模型。default 啟動需 27.2 秒，max-autotune 需 305 秒。以 2,561,742 和 2,601,377 tokens/s 分別估算 30B 訓練時間。max-autotune 啟動多花 277.8 秒，訓練省 178.43 秒，合計多花 99.37 秒。以額外啟動時間除以每個 token 節省的秒數，得到約 46.7B tokens 的交點。表格四捨五入，計算採用原始精度。
 
 ### 可追溯的結果
 
@@ -194,12 +212,12 @@
 - 第 8 頁的 [3B 掃描冠軍](https://flock.cerulean.works/cerulean-labs/lab6-predictable-scaling/runs/s8nkxu2t) 和三張 Flock 原圖依序為 [15.57B 失穩](https://flock.cerulean.works/cerulean-labs/lab6-predictable-scaling/runs/9l1squnr?panel=train%2Floss)、[20.77B 失穩](https://flock.cerulean.works/cerulean-labs/lab6-predictable-scaling/runs/8w9460qn?panel=train%2Floss)、[30B 完跑](https://flock.cerulean.works/cerulean-labs/lab6-predictable-scaling/runs/oby75muf?panel=train%2Floss)。
 - 第 7 頁的 [SOAP 實測](https://flock.cerulean.works/cerulean-labs/lab5-training-llama/runs/5eb795e0dfb14ab690ea86d7fa84252d?panel=eval%2Fperplexity) 是另一批固定配方。Flock 的 parallel_method.name 為 soap，optimizer_groups.implementation 也標示 SOAP。模型版本、驗證集索引和 1,000 篇驗證文件與前述兩條粗線一致。每步 131,072 tokens，圖內兩點分別為 52,428,800 和 100,007,936 tokens。暖身 170 步，原訂 7,630 步，在第 1,231 步異常中止。圖上只標示前 800 步內的兩次實測，沒有補第 800 步或納入兩組中位數。未找到同帳號的 Shampoo 實測。
 - 第 9 頁對照 [300M、60B tokens](https://flock.cerulean.works/cerulean-labs/lab6-predictable-scaling/runs/bdjlt9si) 和 [500M、100B tokens](https://flock.cerulean.works/cerulean-labs/lab6-predictable-scaling/runs/mv9bpf6o) 的 LR 紀錄。兩組的 base_scale_lr 都是 0.0015，decay 比例都是 35%。300M 另有驗證 loss 更低的設定，這裡選同基準 LR 是為了看轉移規則。
-- 第 11–14 頁依晟甫的手調與配方搜尋紀錄、[Notion Lab 7](https://app.notion.com/p/cerulean-dot-works/Lab-7-41baca4a7ce2807e9db7d8e4e4006d81) 和 [Flock](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/o887560-OC-P050-d42)。原始 Dolma 與手調版本使用 150M 模型。瀑布圖取自然比例、拉平先驗、加入 KL 正則搜尋、平衡程式語言與手調配方的 data seed 1、2、3、42 平均，採 paloma_val/macro_bpb。平衡程式語言時只利用語言名稱重採樣。四捨五入前的相鄰差值占自然比例至最終配方總差距的 74%、18%、8%。手調配方獨立比較。無 KL 正則時的預測 1.3902 出自實驗筆記，非事後實測。
+- 第 11–15 頁依晟甫的手調與配方搜尋紀錄、[Notion Lab 7](https://app.notion.com/p/cerulean-dot-works/Lab-7-41baca4a7ce2807e9db7d8e4e4006d81) 和 [Flock](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/o887560-OC-P050-d42)。原始 Dolma 與手調版本使用 150M 模型。瀑布圖取自然比例、拉平先驗、加入 KL 正則搜尋、平衡程式語言與手調配方的 data seed 1、2、3、42 平均，採 paloma_val/macro_bpb。平衡程式語言時只利用語言名稱重採樣。四捨五入前的相鄰差值占自然比例至最終配方總差距的 74%、18%、8%。手調配方獨立比較。無 KL 正則時的預測 1.3902 出自實驗筆記，非事後實測。
 - [Olmix](https://arxiv.org/abs/2602.12237) 提供方法背景。[RegMix](https://arxiv.org/abs/2407.01492) 和 [RegMix-D](https://arxiv.org/abs/2606.18663) 僅作前期閱讀。沒有將跨組不同 proxy 規模的觀察當成控制實驗。筆記記載抽樣 52 組，Flock 有 60 個 swarm 編號，未核清額外編號用途，主講不採用確切群數。
-- 第 15 頁的 [自然比例](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/d887181) 與 [最終配方](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/d888285) 用 paloma/macro_bpb，固定 5,898,240,000 tokens。另見 [1B 自然比例](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/d887180)。
-- 第 16 頁是晨恩另一輪八來源搜尋。見[抽樣與候選選擇程式](https://github.com/Aubadia/Upwash/blob/experiments/Data-Curation-Baseline-DCLM/scripts/paloma_flock_study.py#L136-L186)和[實驗設計](https://github.com/Aubadia/Upwash/blob/experiments/Data-Curation-Baseline-DCLM/experiments/paloma-mixture/README.md)。以自然配比和固定基準為先驗，各用濃度 8 和 30 抽樣，四個子群各留一組驗證。留驗 MAE 約 0.01541，低於門檻 0.02，且提案滿足 8B 資料量要求，所以保留回歸提案。其餘三組為[固定基準](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p00-refine-20261130)、[合格樣本第一](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p22-proxy-20261130)與[合格樣本第二](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p16-refine-20261130)。分數皆為 Paloma validation fold A。[預測推薦](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-opt-refine-20261130) 與 [實測最佳配方](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p22-refine-20261130) 都跑 3B。這輪八來源實驗和前面的十二來源搜尋分開比較。
-- 第 18 頁依 [Notion Lab 8](https://app.notion.com/p/cerulean-dot-works/Lab-8-42baca4a7ce280229faee316f642918a)、[DCLM](https://flock.cerulean.works/cerulean-labs/lab8/runs/m86fb802ba7985ae)、[DCLM + PLE](https://flock.cerulean.works/cerulean-labs/lab8/runs/m8ea0b8518496e54)、[篩選後的 DCLM](https://flock.cerulean.works/cerulean-labs/lab8/runs/m8767bae62c663e9)、[篩選後的 DCLM + PLE](https://flock.cerulean.works/cerulean-labs/lab8/runs/m894a4cfcc3f5b78)。部分 run 需要登入。
-- 第 20–21 頁取自 [Distributed Muon 測速](https://github.com/Aubadia/Upwash/blob/experiments/lab8-parallel/roadmap/038-distributed-muon.md)，第 22 頁取自 [150M 編譯實驗](https://github.com/Aubadia/Upwash/blob/experiment/experiments/speed150m/RESULTS.md)。回本估計未計 eval 編譯、記錄或排隊時間。
+- 第 16 頁的 [自然比例](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/d887181) 與 [最終配方](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/d888285) 用 paloma/macro_bpb，固定 5,898,240,000 tokens。另見 [1B 自然比例](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/d887180)。
+- A08 是晨恩另一輪八來源搜尋。見[抽樣與候選選擇程式](https://github.com/Aubadia/Upwash/blob/experiments/Data-Curation-Baseline-DCLM/scripts/paloma_flock_study.py#L136-L186)和[實驗設計](https://github.com/Aubadia/Upwash/blob/experiments/Data-Curation-Baseline-DCLM/experiments/paloma-mixture/README.md)。以自然配比和固定基準為先驗，各用濃度 8 和 30 抽樣，四個子群各留一組驗證。留驗 MAE 約 0.01541，低於門檻 0.02，且提案滿足 8B 資料量要求，所以保留回歸提案。其餘三組為[固定基準](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p00-refine-20261130)、[合格樣本第一](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p22-proxy-20261130)與[合格樣本第二](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p16-refine-20261130)。分數皆為 Paloma validation fold A。[預測推薦](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-opt-refine-20261130) 與 [實測最佳配方](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p22-refine-20261130) 都跑 3B。這輪八來源實驗和前面的十二來源搜尋分開比較。
+- 第 19 頁依 [Notion Lab 8](https://app.notion.com/p/cerulean-dot-works/Lab-8-42baca4a7ce280229faee316f642918a)、[DCLM](https://flock.cerulean.works/cerulean-labs/lab8/runs/m86fb802ba7985ae)、[DCLM + PLE](https://flock.cerulean.works/cerulean-labs/lab8/runs/m8ea0b8518496e54)、[篩選後的 DCLM](https://flock.cerulean.works/cerulean-labs/lab8/runs/m8767bae62c663e9)、[篩選後的 DCLM + PLE](https://flock.cerulean.works/cerulean-labs/lab8/runs/m894a4cfcc3f5b78)。部分 run 需要登入。
+- 第 22–23 頁取自 [Distributed Muon 測速](https://github.com/Aubadia/Upwash/blob/experiments/lab8-parallel/roadmap/038-distributed-muon.md)，第 24 頁取自 [150M 編譯實驗](https://github.com/Aubadia/Upwash/blob/experiment/experiments/speed150m/RESULTS.md)。回本估計未計 eval 編譯、記錄或排隊時間。
 
 ### 備用頁口說提示
 
@@ -267,39 +285,22 @@
 
 **下一步**　CompleteP 進一步處理深度。例如殘差分支隨深度做反比縮放，並搭配相應的參數設定。我們把 LR 從 300M 轉到 500M。這兩篇論文提供理解的方法，日誌沒有做兩者的正面比較。下一次我們會在預測值附近再試幾個 LR。
 
-#### A07　Data mixture strategies
 
-圖上用網頁、書籍和程式碼示意來源比例，色塊寬度只用來解釋方法。RegMix 先用不同配方訓練小模型，收集訓練結束時的 loss。接著用回歸模型預測沒試過的比例會得到什麼 loss，選出一個配方給大模型全程使用。
-
-**下一步**　RegMix-D 把過程中的 loss 曲線也用上。這裡畫離線版本，先預測各階段的配方，排好訓練時程。同一批來源，前期和後期的比例可以不同。
-
-**下一步**　Olmix 處理的是開發途中來源改變。例如新增程式碼，可以沿用原有來源彼此的相對比例，再決定新來源與舊組合如何分配。這樣能縮小重新搜尋的範圍。
-
-#### A08　Faster data selection with DataDecide
-
-我們想省下的是試配方的成本。DataDecide 已經用不同資料配方訓練好一批模型，也公開了 checkpoint。我們直接拿來評測，省去為每個候選重新預訓練的工作。
-
-**下一步**　拿到 checkpoint 後，我們用 qa_rc、basic_skills 和 MMLU 重新評估，依照三項平均分數排序。這樣篩選的標準就對應我們在意的任務。
-
-**下一步**　只有入選的配方才多看其他 seeds。如果換一個 seed 排名就改變，我們會保留一群有潛力的候選，避免只憑一次結果下結論。
-
-**下一步**　最後用選出的配方訓練目標模型。這個流程省在前面的搜尋，換模型後的實際效果還是要獨立驗證。
-
-#### A09　Data and expert parallelism
-
-先看 data parallelism。每張卡都有模型副本，處理不同批次的資料，用 all-reduce 同步梯度，讓副本做一致的更新。
-
-**下一步**　換到 expert parallelism，專家分散在不同卡。看 GPU 0 的四個 token，各自要送到不同專家。顏色對應目的地，其中一個留在本機。
-
-**下一步**　沿著下方路徑，四個結果都會回到 GPU 0，按原本的 token 順序排好。很多 token 一起派送、回傳，就形成兩次 all-to-all 通訊。
-
-#### A10　GPU scheduling and kernel fusion
+#### A07　GPU scheduling and kernel fusion
 
 上面是注意力計算的簡圖。如果每一次都等資料搬完才開始算，中間就會留下很多空檔。
 
 **下一步**　FlashAttention-3 會利用 Hopper 的非同步機制。矩陣單元在處理這塊資料時，就可以載入下一塊。
 
 **下一步**　下面是 operator fusion 的例子。torch.compile 交給 TorchInductor 後，如果條件允許，就能把相鄰的 operations 合成一個 kernel，中間結果少寫回兩次顯存。這裡畫的是機制，真正省多少要量完整一步。
+
+#### A08　Four finalists from an 8-source search
+
+接下來換晨恩的另一輪搜尋。我們用八個資料來源，先固定一組參考比例，再用 Dirichlet 分布抽 31 組。每組用 150M 模型跑 1.5B tokens。28 組拿來擬合回歸模型，另外四組只拿來檢查預測誤差。
+
+**下一步**　進決選的是固定基準、兩個實測表現好的配方，還有回歸模型新提出的配方。選實測前兩名時，我們排除了留驗組，也要求每個來源的資料量足夠撐到 8B tokens。回歸提案是新配方，所以沒有第一輪的分數。
+
+**下一步**　同樣跑到 3B tokens，第一輪符合條件的實測冠軍仍然第一，BPB 是 1.22356。回歸模型推薦的配方卻排第四。如果只跑推薦的那組，我們就會錯過這個結果。
 
 ### 論文與圖解來源
 

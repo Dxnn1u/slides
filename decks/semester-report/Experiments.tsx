@@ -172,27 +172,48 @@ export function MixWaterfall({step}: SceneProps) {
   </Figure>;
 }
 
+// Lab 7 Olmix domains. Natural shares follow token counts. The final mix uses the
+// KL-regularized Olmix weights; StarCoder keeps 7.4% but samples 57 languages evenly.
+const sourceShares = [
+  ['DCLM', 59.7, 17.3], ['Web (CC)', 19.8, 13.5], ['Falcon', 7.1, 11.2], ['C4', 2.1, 10.7],
+  ['Reddit', 1.3, 10.3], ['StarCoder*', 3.1, 7.4], ['Academic', 2.0, 6.7], ['Pile (rest)', 2.7, 6.0],
+  ['Other', 1.3, 5.5], ['Pile GitHub', 0.4, 4.7], ['News', 0.2, 3.6], ['Reference', 0.2, 2.9],
+] as const;
+
 export function TransferTest({step}: SceneProps) {
-  return <Plot label="Paloma macro BPB. Each reduction is the natural mix minus the final mix at the same model size and token count.">
-    <T x={0} y={40} size={29} weight={500}>Paloma BPB ↓</T>
-    <T x={1395} y={40} size={28} anchor="end">Final mix = optimized weights + balanced code languages</T>
-    {['Model','Natural mix','Final mix','BPB reduction = Natural − Final'].map((n,i)=>
-      <ColumnLabel x={[0,383,647,783][i]} key={n} y={122} anchor={i===1||i===2?'end':'start'}>{n}</ColumnLabel>)}
-    <Line x={0} x2={1400} y={146}/>
-    {scalePairs.map(([size,n,s],i)=><g transform={`translate(0 ${196+i*80})`} key={size}>
-      <T x={0} y={10} weight={500} size={35}>{size}M</T>
-      <T x={383} y={10} anchor="end" size={33}>{n.toFixed(5)}</T>
-      <T x={647} y={10} anchor="end" size={33} fill={teal} weight={500}>{s.toFixed(5)}</T>
-      <rect x={783} y={-19} width={(n-s)*29500} height={29} fill={teal}/>
-      <T x={1395} y={8} size={31} anchor="end">{fmt(n-s)}</T>
+  return <Plot label="Paloma macro BPB for the natural and final 12-source mixtures at each model size, with the token share of each source. Each reduction is the natural mix minus the final mix at the same model size and token count.">
+    <T x={0} y={40} size={29} weight={500}>Paloma BPB ↓ · 5.90B tokens per run</T>
+    {['Model','Natural mix','Final mix','Reduction'].map((n,i)=>
+      <ColumnLabel x={[0,330,540,800][i]} key={n} y={110} anchor={i?'end':'start'}>{n}</ColumnLabel>)}
+    <Line x={0} x2={800} y={134}/>
+    {scalePairs.map(([size,n,s],i)=><g transform={`translate(0 ${184+i*70})`} key={size}>
+      <T x={0} y={10} weight={500} size={33}>{size}M</T>
+      <T x={330} y={10} anchor="end" size={31}>{n.toFixed(5)}</T>
+      <T x={540} y={10} anchor="end" size={31} fill={teal} weight={500}>{s.toFixed(5)}</T>
+      <rect x={566} y={-15} width={(n-s)*8000} height={25} fill={teal}/>
+      <T x={800} y={10} size={29} anchor="end">{fmt(n-s)}</T>
     </g>)}
     <Reveal show={step>0}>
-      <Line x={0} x2={1400} y={486}/>
-      <T x={0} y={549} size={35} weight={500}>1B</T>
-      <T x={383} y={549} size={33} anchor="end">0.9896</T>
-      <T x={647} y={549} size={33} anchor="end">—</T>
-      <T x={783} y={549} size={30} fill={teal}>Target ≤ 1.0 BPB</T>
+      <Line x={0} x2={800} y={436}/>
+      <T x={0} y={490} size={33} weight={500}>1B</T>
+      <T x={330} y={490} size={31} anchor="end">0.9896</T>
+      <T x={540} y={490} size={31} anchor="end">—</T>
+      <T x={800} y={490} size={27} anchor="end" fill={teal}>Target ≤ 1.0 BPB</T>
     </Reveal>
+    <T x={0} y={556} size={25}>BPB reduction = Natural − Final at the same size</T>
+    <g transform="translate(880 0)">
+      <ColumnLabel x={0} y={40} fill={teal}>12 sources · token share (%)</ColumnLabel>
+      <T x={0} y={78} size={23}>Natural ∝ source size · Final = optimized</T>
+      {['Source','Natural','Final'].map((n,i)=>
+        <ColumnLabel key={n} x={[0,390,520][i]} y={124} anchor={i?'end':'start'}>{n}</ColumnLabel>)}
+      <Line x={0} x2={520} y={140}/>
+      {sourceShares.map(([name,natural,final],i)=><g key={name} transform={`translate(0 ${172+i*31.5})`}>
+        <T x={0} y={0} size={23}>{name}</T>
+        <T x={390} y={0} size={23}  anchor="end">{natural.toFixed(1)}</T>
+        <T x={520} y={0} size={23} anchor="end" fill={teal} weight={500}>{final.toFixed(1)}</T>
+      </g>)}
+      <T x={0} y={570} size={22}>* Final samples 57 code languages evenly</T>
+    </g>
   </Plot>;
 }
 
@@ -249,35 +270,49 @@ export function CompileCost({step}:SceneProps) {
   const budget = 30;
   const extra = extraStartup - secondsSaved(budget);
   const seconds = (s: number) => s.toLocaleString('en-US', {maximumFractionDigits: 0}) + ' s';
-  return <Plot label="Estimated elapsed time at 30B tokens. Max-autotune saves 178 seconds of training but costs 278 extra seconds to start.">
-    <T x={0} y={46} size={30} weight={500}>150M model · 8 GPUs</T>
-    <T x={1395} y={46} size={30} anchor="end">Total time = compile + warmup + training</T>
-    <ColumnLabel x={0} y={146}>Compile mode</ColumnLabel>
-    <ColumnLabel x={510} y={146} anchor="end">Tokens/s</ColumnLabel>
-    <ColumnLabel x={1080} y={146} anchor="end">Training</ColumnLabel>
+  // Net seconds max-autotune saves after paying its extra startup, under constant throughput.
+  const net = (billions: number) => secondsSaved(billions) - extraStartup;
+  const x = (billions: number) => 190 + billions * 11.5;
+  const y = (s: number) => 466 - s * 0.24;
+  return <Plot label="Both rows use torch.compile. Max-autotune saves 178 seconds of training at 30B tokens but costs 278 extra seconds to start, so it only pays off beyond about 46.7B tokens.">
+    <T x={0} y={46} size={30} weight={500}>150M model · 8 GPUs · both rows use torch.compile</T>
+    <T x={1395} y={46} size={28} anchor="end">Total = compile + warmup + training</T>
+    <ColumnLabel x={0} y={118}>torch.compile mode</ColumnLabel>
+    <ColumnLabel x={560} y={118} anchor="end">Tokens/s</ColumnLabel>
+    <ColumnLabel x={1100} y={118} anchor="end">Training</ColumnLabel>
     <Reveal show={step>=1}>
-      <ColumnLabel x={822} y={146} anchor="end">Compile + warmup</ColumnLabel>
-      <ColumnLabel x={1395} y={146} anchor="end">Total (est.)</ColumnLabel>
+      <ColumnLabel x={850} y={118} anchor="end">Compile + warmup</ColumnLabel>
+      <ColumnLabel x={1395} y={118} anchor="end">Total (est.)</ColumnLabel>
     </Reveal>
-    <Line x={0} x2={1400} y={175}/>
+    <Line x={0} x2={1400} y={142}/>
     {compileModes.map((mode,i)=>{
       const runtime = trainingSeconds(mode,budget);
-      return <g key={mode.name} transform={`translate(0 ${252+i*95})`}>
-        <T x={0} y={0} size={36} weight={500}>{mode.name}</T>
-        <T x={510} y={0} size={35} anchor="end">{(mode.throughput / 1e6).toFixed(3)}M</T>
-        <T x={1080} y={0} size={36} anchor="end" fill={i?teal:ink}>{seconds(runtime)}</T>
+      return <g key={mode.name} transform={`translate(0 ${196+i*70})`}>
+        <T x={0} y={0} size={34} weight={500}>{mode.name}</T>
+        <T x={560} y={0} size={33} anchor="end">{(mode.throughput / 1e6).toFixed(3)}M</T>
+        <T x={1100} y={0} size={34} anchor="end" fill={i?teal:ink}>{seconds(runtime)}</T>
         <Reveal show={step>=1}>
-          <T x={822} y={0} size={36} anchor="end" fill={i?rust:ink}>{mode.startup} s</T>
-          <T x={1395} y={0} size={40} weight={600} anchor="end" fill={i?ink:teal}>{seconds(runtime+mode.startup)}</T>
+          <T x={850} y={0} size={34} anchor="end" fill={i?rust:ink}>{mode.startup} s</T>
+          <T x={1395} y={0} size={37} weight={600} anchor="end" fill={i?ink:teal}>{seconds(runtime+mode.startup)}</T>
         </Reveal>
       </g>;
     })}
     <Reveal show={step>=1}>
-      <Line x={0} x2={1400} y={402}/>
-      <T x={0} y={502} size={36} weight={600} fill={teal}>30B tokens · Default faster by {seconds(extra)}</T>
+      <Line x={0} x2={1400} y={300}/>
+      <T x={0} y={350} size={32} weight={600} fill={teal}>At 30B tokens · Default faster by {seconds(extra)}</T>
     </Reveal>
     <Reveal show={step>=2}>
-      <T x={1395} y={502} size={36} anchor="end" weight={500}>Break-even · {breakEvenBillions.toFixed(1)}B tokens</T>
+      <T x={0} y={440} size={25} weight={500}>Max-autotune</T>
+      <T x={0} y={472} size={25} weight={500}>net saving</T>
+      <Line x={x(0)} x2={x(100)} y={y(0)}/>
+      <T x={x(100)+8} y={y(0)+8} size={22}>0 s</T>
+      {[0, 50, 100].map(v => <T key={v} x={x(v)} y={572} size={22} anchor="middle">{v}B</T>)}
+      <line x1={x(0)} y1={y(net(0))} x2={x(100)} y2={y(net(100))} stroke={teal} strokeWidth={4}/>
+      <circle cx={x(budget)} cy={y(net(budget))} r={9} fill={rust}/>
+      <T x={x(budget)+18} y={y(net(budget))+30} size={24} fill={rust}>Our run · 30B · −{seconds(extra)}</T>
+      <circle cx={x(breakEvenBillions)} cy={y(0)} r={9} fill={teal}/>
+      <T x={x(breakEvenBillions)-14} y={y(0)-22} size={28} weight={500} anchor="end" fill={teal}>Break-even · {breakEvenBillions.toFixed(1)}B tokens</T>
+      <T x={x(100)} y={y(net(100))-16} size={24} anchor="end" fill={teal}>+{seconds(net(100))} at 100B</T>
     </Reveal>
   </Plot>;
 }
