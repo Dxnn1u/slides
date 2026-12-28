@@ -2,10 +2,12 @@ import { initialState, reduce } from '../src/presentation/state';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
-import { chapters, pages, semesterReport } from '../decks/semester-report/deck';
+import { appendix, chapters, pages, semesterReport } from '../decks/semester-report/deck';
 import notes from '../decks/semester-report/SPEAKER_NOTES.md?raw';
 import {
+  transferRates, finalists, compileModes, trainingSeconds, extraStartup, secondsSaved, breakEvenBillions,
   architectures,
+  mixes, mixSteps, optimizerRuns, soapObservations, soapSource, evalSteps, optimizerSource, scalePairs,
   combine,
   dense,
   pct,
@@ -23,14 +25,19 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 26 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 27 main slides', () => {
   const main = pages;
-  expect(main).toHaveLength(26);
-  expect(main.slice(-2).map(page => page.id)).toEqual(['distributed', 'questions']);
-  expect(main.slice(1, 5).map((p) => p.id)).toEqual(['motivation', 'training-question', 'training-step', 'training-map']);
-  expect(chapters.map(c => c.id)).toEqual(['optimizer', 'schedulers', 'tuning', 'data', 'architecture', 'acceleration']);
-  expect(main.slice(7, 14).map(p => p.id)).toEqual(['schedulers', 'schedules', 'tuning', 'joint-sweep', 'weight-decay', 'forecast', 'width']);
-  expect(main.slice(18, 21).map(p => p.id)).toEqual(['experts', 'shared', 'ple']);
+  expect(main).toHaveLength(27);
+  expect(main.slice(-3).map(page => page.title)).toEqual(['Sum Up', 'Next Step', 'Q&A']);
+  expect(semesterReport.chapters?.slice(-3).map(c => c.slideId)).toEqual(['takeaways', 'next-step', 'questions']);
+  expect(main.slice(1, 5).map(p => p.id)).toEqual(['presenters', 'training-question', 'training-step', 'training-map']);
+  expect(chapters.map(c => c.id)).toEqual(['optimizer', 'data', 'architecture', 'acceleration']);
+  expect(main.slice(6, 9).map(p => p.id)).toEqual(['optimizer-comparison', 'loss-spikes', 'small-model-tuning']);
+  expect(main.slice(10, 16).map(p => p.id)).toEqual(['manual', 'search', 'penalty', 'waterfall', 'transfer-test', 'shortlist']);
+  expect(main.slice(17, 20).map(p => p.id)).toEqual(['trials', 'data-ple', 'suites']);
+  expect(main.reduce((sum,p) => sum + p.steps, 0)).toBe(56);
+  expect(appendix).toHaveLength(13);
+  expect(new Set([...main,...appendix].map(p=>p.id)).size).toBe(main.length+appendix.length);
   expect(main[5].id).toBe('optimizer');
 
   expect(main.filter((p) => p.kind === 'photo').map((p) => p.id)).toEqual(chapters.map((c) => c.id));
@@ -47,7 +54,7 @@ it('keeps the spoken script, click cues and timing in sync with the 26 main slid
     expect(section.split('**推進**').length, page.id).toBe(page.steps);
     start += page.seconds;
   }
-  expect(start).toBe(14 * 60 + 40);
+  expect(start).toBe(14 * 60 + 46);
 });
 
 it('stops both step and page navigation at Q&A', () => {
@@ -60,8 +67,8 @@ it('stops both step and page navigation at Q&A', () => {
 it('keeps the cover and chapter photographs free of credits and retains the technical references', () => {
   const noop = () => {};
   const actions = { next: noop, previous: noop, nextSlide: noop, previousSlide: noop, jump: noop, restart: noop };
-  for (const slide of semesterReport.slides) {
-    const page = pages.find((p) => p.id === slide.id)!;
+  for (const slide of [...semesterReport.slides, ...appendix]) {
+    const page = [...pages,...appendix].find((p) => p.id === slide.id)!;
     const render = (active: boolean, step = slide.steps - 1) =>
       renderToStaticMarkup(
         createElement(semesterReport.RenderSlide, {
@@ -74,15 +81,23 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
           reducedMotion: true,
         }),
       );
+    const inMain = pages.includes(page);
+    const position = (inMain ? pages : appendix).indexOf(page) + 1;
+    const pageNumber = (inMain ? '' : 'A') + String(position).padStart(2, '0');
+    for (let step = 0; step < slide.steps; step++) {
+      const frame = render(true, step);
+      expect(frame.match(/class="sr-page">[^<]+/g), page.id).toEqual(['class="sr-page">' + pageNumber]);
+      expect(frame, page.id).not.toMatch(/<text[^>]*fill="#(?:466578|496373)"|sr-loss-context|<small>/);
+    }
     const html = render(true);
     expect(html).toContain('data-still="true"');
     expect(html).not.toContain('NaN');
-    const visible = html.replace(/<[^>]+>/g, '');
+    const visible = html.replace(/<div class="sr-page">[^<]+<\/div>/, '').replace(/<[^>]+>/g, '');
     expect(visible).not.toMatch(/Lab \d/);
     if (page.id === 'joint-sweep' || page.id === 'screen') expect(visible).not.toMatch(/%|\d+\.\d+|\d+ pp/);
     if (page.id === 'screen') {
       for (let step = 0; step < slide.steps; step++) {
-        expect(render(true, step)).not.toMatch(/qa_rc|basic_skills|MMLU|MobileMoE-S/);
+        expect(render(true, step).split('</main>')[0]).not.toMatch(/qa_rc|basic_skills|MMLU|MobileMoE-S/);
       }
     }
     if (page.id === 'parallel') {
@@ -94,12 +109,10 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
       expect(slide.steps).toBe(12);
       expect(visible).toContain('SOAP');
       const adam = render(true, 1).replace(/<[^>]+>/g, ' ');
-      expect(adam).toMatch(/exponential moving\s+averages \(EMAs\)/);
-      expect(adam).toContain('gradient EMA builds momentum');
-      expect(adam).toContain('EMA of squared gradients');
-      expect(render(true, 8)).toContain('Align the axes');
-      expect(render(true, 9)).toContain('Scale each direction');
-      expect(render(true, 10)).toContain('Return to the original axes');
+      expect(adam).toContain('First and second moments');
+      expect(render(true, 8)).toContain('Axis alignment');
+      expect(render(true, 9)).toContain('Per-axis scaling');
+      expect(render(true, 10)).toContain('Original coordinates');
       for (let step = 0; step < slide.steps; step++) {
         const frame = render(true, step);
         expect(frame).not.toContain('sr-formula');
@@ -108,11 +121,71 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
       }
     }
     if (page.id === 'experts') {
-      for (const label of ['× N layers', 'Self-attention', 'LM head']) {
+      for (const label of ['Self-attention', 'LM head']) {
         expect(visible.split(label)).toHaveLength(3);
       }
     }
     if (['joint-sweep', 'schedules', 'ple'].includes(page.id)) expect(slide.steps).toBe(3);
+    expect(html).not.toContain('sr-loss-insight');
+    expect(visible).not.toMatch(/We spent|We carried|We flattened|We usually keep|Both spikes occurred/);
+    if (page.id === 'optimizer-comparison') {
+      expect(slide.steps).toBe(4);
+      expect(notes).toContain(soapSource[1]);
+      expect(visible).toContain('SOAP · 1 run');
+      expect(html.match(/data-soap-step="\d+"/g)).toEqual(['data-soap-step="400"', 'data-soap-step="763"']);
+      for (const {step, tokens, ppl} of soapObservations) {
+        expect(step * 131072).toBe(tokens);
+        expect(visible).toContain('Step ' + step);
+        expect(visible).toContain(String(ppl));
+      }
+      expect(html.match(/<polyline /g)).toHaveLength(18);
+      for (const v of ['140.9', '55.45', '191.5', '83.59', 'log scale']) expect(visible).toContain(v);
+      expect(visible).not.toContain('os-2026');
+    }
+    if (page.id === 'small-model-tuning') {
+      for (const key of ['Small-model sweep','LR scaling law','Target-model check','0.001299','0.001061']) expect(visible).toContain(key);
+      transferRates.forEach(({run}) => expect(notes).toContain(run));
+    }
+    if (page.id === 'transfer-test') {
+      expect(visible).toContain('BPB reduction = Natural − Final');
+      expect(visible).toContain('5.90B tokens');
+      expect(visible).not.toContain('BPB saved');
+    }
+    if (page.id === 'shortlist') {
+      for (const key of ['8-source search','31 Dirichlet samples','4 held out','Data supply ≥ 8B tokens','3B tokens']) expect(visible).toContain(key);
+      for (const row of finalists) expect(visible).toContain(row.final.toFixed(5));
+    }
+    if (page.id === 'compile-cost') {
+      for (const key of ['11,738 s','11,837 s','Default faster by 99 s','46.7B tokens']) expect(visible).toContain(key);
+    }
+    if (page.id === 'loss-spikes') {
+      expect(slide.steps).toBe(2);
+      const first = render(true, 0);
+      expect(first).toContain('2.8669');
+      expect(first).not.toContain('Spike at');
+      expect(html.match(/<img [^>]*alt="Flock training loss/g)).toHaveLength(3);
+      expect(visible).toContain('Spike at 15.57B');
+      expect(visible).toContain('Spike at 20.77B');
+      expect(visible).toContain('Finished 30B');
+    }
+    if (page.id === 'next-step') {
+      expect(slide.steps).toBe(2);
+      const first = render(true, 0);
+      expect(first).toContain('Low LR');
+      expect(first).not.toContain('Three learning rates, illustrated');
+      expect(first + html).not.toMatch(/<image|<img [^>]*alt="Flock|15.57B|spike/i);
+      expect(first).not.toContain('Warm start');
+      expect(first).toContain('Validation loss curves');
+      expect(visible).toContain('Random initialization');
+      expect(visible).toContain('GPU-hours to target validation loss');
+    }
+    if (page.id === 'waterfall') {
+      for (const key of ['74%', '18%', '8%', '1.4188', '1.3963', '1.4003']) expect(visible).toContain(key);
+    }
+    if (page.id === 'data-ple') {
+      expect(visible).toContain('+0.532 pp');
+      expect(render(true,0)).toContain(combine.data.avg.toFixed(4));
+    }
     if (page.id === 'ple') {
       expect(render(true, 0)).toContain('Split by layer');
       expect(render(true, 1)).toContain('Gated token information');
@@ -121,33 +194,82 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
         expect(visible).toContain(pct(score));
       }
     }
-    if (page.id === 'questions') expect(visible).toBe('Q&amp;AThank you for listening.');
+    if (page.id === 'questions') expect(visible).toBe('Q&amp;A');
     if (page.scene) {
       expect(page.sources?.length, slide.id).toBeGreaterThan(0);
-      expect(html).not.toMatch(/sr-sources|<a /);
-      expect(html).toContain('class="sr-page"');
+      expect(visible).not.toMatch(/\b(KD R5|C2|N12|T03|SCP1|P000|P050|P16|P00|P22|FW2)\b/);
+      const citations = page.sources!.filter(([, , author]) => author);
+      expect(html.match(/<a /g) ?? []).toHaveLength(citations.length);
+      for (const [name, url, author] of page.sources!) {
+        if (url.includes('arxiv.org')) expect(author, name).toBeTruthy();
+        if (!author) {
+          expect(html).not.toContain('href="' + url + '"');
+          continue;
+        }
+        expect(html).toContain('href="' + url + '"');
+        expect(visible.replaceAll('&amp;', '&')).toContain(name + ' (' + author + ')');
+        expect(notes).toContain(url);
+      }
+
       if (page.id === 'experts' || page.id === 'shared') {
         expect(slide.steps).toBe(1);
         expect(html).toContain('expert 3');
-        expect(visible).toContain('Token B');
+        expect(html).toContain('Token B');
+        expect(visible).toContain('Expert 3');
       }
     } else {
       expect(html).not.toContain('<footer');
-      expect(html).not.toContain('<a ');
+      if (slide.id === 'presenters') {
+        expect(visible).toContain('羅晨恩');
+        expect(visible).toContain('RA, Cognition and Science Learning Laboratory');
+        expect(visible).toContain('Research Interests: MLSys, Inference Acceleration (SD)');
+        expect(visible).toContain('杜晟甫');
+        expect(visible).toContain('HPC Team · APAC Runner-Up');
+        expect(visible).toContain('Research Interests: AI Infra, Inference Acceleration, HPC');
+        const profiles = html.match(/<article>.*?<\/article>/gs) ?? [];
+        expect(profiles).toHaveLength(2);
+        const paper = 'Ongoing Paper on DL Library Fuzzing (Mirage)';
+        const rows = profiles.map(profile =>
+          Array.from(profile.matchAll(/<p>(.*?)<\/p>/gs), match => match[1].replace(/<[^>]+>/g, '')),
+        );
+        expect(rows[0]).toEqual([
+          'NYCU CS · Sophomore', paper,
+          'RA, Cognition and Science Learning Laboratory', 'Research Interests: MLSys, Inference Acceleration (SD)',
+        ]);
+        expect(rows[1]).toEqual([
+          'NYCU CS · Sophomore', 'HPC Team · APAC Runner-Up', paper,
+          'Research Interests: AI Infra, Inference Acceleration, HPC',
+        ]);
+        expect(visible.match(/NYCU CS · Sophomore/g)).toHaveLength(2);
+        expect(html).toContain('href="https://esciedu.lab.nycu.edu.tw/hcshe/?lang=en"');
+      } else {
+        expect(html).not.toContain('<a ');
+      }
       expect(html).not.toMatch(/Unsplash/i);
       if (slide.id === 'motivation') {
         expect(html).not.toContain('How to train');
       }
       if (slide.id === 'training-question') {
-        expect(html.replace(/<[^>]+>/g, '')).toBe('How to train a good model in fewer steps?');
+        expect(visible).toBe('Where should we spend our compute?');
       }
       if (slide.id === 'training-step') {
         expect(html).toContain('Dataset');
         expect(html).toContain('Time per step');
         expect(html).not.toContain('Optimizer Design');
       }
+      if (slide.id === 'takeaways') {
+        expect(slide.steps).toBe(chapters.length + 2);
+        for (const step of [0, slide.steps - 1]) {
+          expect(render(true, step)).not.toContain('data-focus=');
+        }
+        chapters.forEach(({ takeaway }, i) => {
+          const frame = render(true, i + 1);
+          expect(frame).toContain(takeaway);
+          expect(frame.match(/data-focus="true"/g)).toHaveLength(1);
+        });
+      }
       if (slide.id === 'training-map') {
-        expect(html).toContain('Scaling law');
+        expect(visible).toContain('Four decisions in the training loop');
         chapters.forEach(({ title }, index) => {
           expect(visible.replaceAll('&amp;', '&')).toContain(`0${index + 1}${title}`);
         });
@@ -155,7 +277,7 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
       if (slide.id === 'cover') {
         expect(semesterReport.title).toBe('Semester Report');
         expect(html).toContain('<h1>Semester Report</h1>');
-        expect(html).toContain('晨恩 &amp; 晟甫');
+        expect(html).toContain('羅晨恩 &amp; 杜晟甫');
       }
     }
     expect(render(false)).not.toContain('<a ');
@@ -186,4 +308,41 @@ it('recreates the Lab 6 extrapolation and computes step-time reductions from raw
   for (const point of dense) expect(predict(point.parameters)).toBeCloseTo(point.loss, 4);
   expect(predict(750).toFixed(4)).toBe('2.2575');
   expect(timings.map(savings)).toEqual(['14.4', '33.4']);
+});
+
+
+it('keeps the handcrafted comparator separate and checks the measured sweep and ablations', () => {
+  expect(mixSteps.map(s => s.share)).toEqual([74,18,8]);
+  expect(mixSteps.reduce((sum,s) => sum+s.gain,0)).toBeCloseTo(mixes.N12-mixes.SCP1, 10);
+  expect(mixes.E-mixes.P050).toBeCloseTo(0.0021,4);
+  expect(scalePairs.map(([,n,s]) => (n-s).toFixed(4))).toEqual(['0.0146','0.0120','0.0127','0.0107']);
+});
+
+it('compares all 18 Lab 5 configurations at the same evaluation steps', () => {
+  expect(notes).toContain(optimizerSource[1]);
+  expect(new Set(optimizerRuns.map(r => r.id)).size).toBe(18);
+  expect(evalSteps).toEqual(Array.from({length: 10}, (_,i) => 80*(i+1)));
+  for (const run of optimizerRuns) {
+    expect(run.ppl).toHaveLength(evalSteps.length);
+    expect(run.ppl.every(v => v > 0)).toBe(true);
+  }
+  for (const family of ['AdamW', 'Muon + AdamW']) {
+    const runs = optimizerRuns.filter(r => r.family === family);
+    expect(new Set(runs.map(r => [r.lr, r.schedule].join('/'))).size).toBe(9);
+    const scores = runs.map(r => r.ppl.at(-1)!).sort((a,b) => a-b);
+    expect([scores[0], scores[4]]).toEqual(family === 'AdamW' ? [140.9, 191.5] : [55.45, 83.59]);
+    if (family === 'Muon + AdamW') expect(scores.filter(v => v < 140.9)).toHaveLength(6);
+  }
+});
+
+it('checks the shortlist ranking and the startup cost against the measured throughput', () => {
+  expect(finalists.filter(r => r.proxy === null).map(r => r.label)).toEqual(['Regression pick']);
+  const order = [...finalists].sort((a,b) => a.final - b.final);
+  expect(order[0].proxy?.toFixed(5)).toBe('1.28207');
+  expect(order.at(-1)?.label).toBe('Regression pick');
+  expect(extraStartup).toBeCloseTo(277.8);
+  expect(secondsSaved(30)).toBeCloseTo(178.43);
+  expect(breakEvenBillions).toBeCloseTo(46.71);
+  const times = compileModes.map(mode => mode.startup + trainingSeconds(mode, breakEvenBillions));
+  expect(times[0]).toBeCloseTo(times[1]);
 });

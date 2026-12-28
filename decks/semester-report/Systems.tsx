@@ -2,7 +2,6 @@ import {
   accent,
   Block,
   blue,
-  Caption,
   ink,
   Line,
   move,
@@ -36,13 +35,11 @@ export function Parallel({ step }: SceneProps) {
   const ep = step > 0;
   return (
     <Plot label="Four GPUs synchronize gradients in DDP. In expert parallelism, follow GPU 0's tokens to their experts and back.">
-      <T x={90} y={42} size={35} weight={500} fill={ep ? muted : teal}>DDP</T>
-      <T x={188} y={42} size={29} fill={muted}>Gradient all-reduce</T>
-      <T x={975} y={42} size={35} weight={500} fill={ep ? teal : muted}>EP</T>
-      <T x={1046} y={42} size={29} fill={muted}>Token all-to-all</T>
+      <T x={700} y={64} size={38} weight={500} anchor="middle" fill={teal}>
+        {ep ? 'Expert parallelism' : 'Data parallelism'}
+      </T>
       {lanes.map((x, src) => (
         <g key={src}>
-          <Caption x={x} y={126} anchor="middle">GPU {src}</Caption>
           <g className="sr-reveal" opacity={ep ? 0 : 1}>
             <Path d={`M${x} 207V304`} color={laneColors[src]} />
             <Path d={`M${x} 409V479`} color={teal} arrow={false} />
@@ -80,7 +77,7 @@ export function Parallel({ step }: SceneProps) {
         </g>
       ))}
       <T x={700} y={588} anchor="middle" size={29} weight={500} fill={teal}>
-        {['Synchronize gradients', 'Follow GPU 0’s tokens to their experts', 'Return expert outputs to GPU 0'][step]}
+        {['Gradient synchronization', 'Token dispatch from GPU 0', 'Expert outputs to GPU 0'][step]}
       </T>
     </Plot>
   );
@@ -93,12 +90,6 @@ export function Kernels({ step }: SceneProps) {
       <T x={0} y={140} size={49} face="display">
         FlashAttention-3
       </T>
-      <Caption x={0} y={189}>
-        Hopper
-      </Caption>
-      <Caption x={1395} y={30} anchor="end">
-        Time (schematic) →
-      </Caption>
       {['Load', 'Compute'].map((l, i) => (
         <g key={l}>
           <T x={531} y={119 + 80 * i} anchor="end" size={26}>
@@ -126,17 +117,8 @@ export function Kernels({ step }: SceneProps) {
       <T x={0} y={421} size={49} face="display">
         torch.compile
       </T>
-      <Caption x={0} y={470}>
-        TorchInductor
-      </Caption>
-      <T x={429} y={435} size={26} fill={muted}>
-        Input
-      </T>
       <Path d="M502 426 H563" color={muted} />
       <Path d="M1264 426 H1303" color={muted} />
-      <T x={1400} y={435} anchor="end" size={25} fill={muted}>
-        Output
-      </T>
       {['Scale', 'Add', 'SiLU'].map((op, i) => (
         <g key={op} style={move(568 + i * (merged ? 229 : 266), 387)}>
           <rect
@@ -152,16 +134,13 @@ export function Kernels({ step }: SceneProps) {
           {i < 2 && (
             <Reveal show={!merged}>
               <Path d="M160 39H262" color={muted} />
-              <T x={211} y={16} anchor="middle" size={21} fill={muted}>
-                HBM
-              </T>
             </Reveal>
           )}
         </g>
       ))}
-      <T x={916} y={531} size={27} fill={merged ? teal : muted} anchor="middle">
-        {merged ? '1 kernel, 0 intermediate HBM writes' : '3 kernels, 2 intermediate HBM writes'}
-      </T>
+      <Reveal show={merged}>
+        <T x={916} y={531} size={27} fill={teal} anchor="middle">1 kernel, 0 intermediate HBM writes</T>
+      </Reveal>
     </Plot>
   );
 }
@@ -170,19 +149,13 @@ export function Distributed({ step }: SceneProps) {
   const b = timings[0];
   return (
     <Plot label="Dense Muon assigns whole matrices to ranks. Bucketed expert updates run together. Together they lowered step time from 664.9 to 569.1 milliseconds at batch 128.">
-      <Caption x={0} y={32}>
-        Dense Muon, 4 ranks
-      </Caption>
       <T x={0} y={105} face="display" size={52}>
         {step ? 'One rank per matrix' : 'Replicated updates'}
       </T>
       {range(4).map((i) => (
         <g key={i} transform={`translate(0 ${146 + i * 82})`}>
-          <T x={0} y={41} size={27} fill={muted}>
-            Rank {i}
-          </T>
           {range(4).map((j) => (
-            <g key={j} transform={`translate(${130 + j * 111} 0)`}>
+            <g key={j} transform={`translate(${64 + j * 122} 0)`}>
               <rect
                 className="sr-change"
                 width={90}
@@ -207,7 +180,7 @@ export function Distributed({ step }: SceneProps) {
             </g>
           ))}
           <Reveal show={step > 0}>
-            <Path d="M568 30 H653" width={2.5} color={laneColors[i]} />
+            <Path d="M542 30 H653" width={2.5} color={laneColors[i]} />
           </Reveal>
         </g>
       ))}
@@ -220,18 +193,10 @@ export function Distributed({ step }: SceneProps) {
         </T>
       </Reveal>
       <g transform="translate(763 0)">
-        <Caption x={0} y={32}>
-          8 × H200, batch 128, random tokens
-        </Caption>
-        <T x={0} y={103} size={26} fill={muted}>
-          Time per step
-        </T>
-        <T x={430} y={103} size={26} fill={muted} anchor="end">
-          Original
-        </T>
-        <T x={633} y={103} size={26} fill={muted} anchor="end">
-          Distributed
-        </T>
+        <T x={430} y={103} size={28} weight={500} anchor="end">Before</T>
+        <Reveal show={step > 0}>
+          <T x={633} y={103} size={28} weight={500} fill={accent} anchor="end">After</T>
+        </Reveal>
         {[
           ['Dense Muon', ...b.dense],
           ['Expert Muon', ...b.expert],
@@ -253,9 +218,6 @@ export function Distributed({ step }: SceneProps) {
           </g>
         ))}
         <Reveal show={step === 2}>
-          <T x={0} y={495} size={31} fill={muted}>
-            Step time
-          </T>
           <T x={633} y={499} anchor="end" face="display" size={90} fill={teal}>
             −{savings(b)}%
           </T>

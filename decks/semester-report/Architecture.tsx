@@ -1,5 +1,5 @@
 import {
-  Block, blue, Caption, faint, ink, Line, muted, paper, Path, Plot, range, Reveal, T, teal, type SceneProps,
+  Block, blue, ColumnLabel, faint, ink, Line, paper, Path, Plot, range, Reveal, T, teal, type SceneProps,
 } from './Art';
 import { architectures, combine, pct } from './evidence';
 
@@ -19,8 +19,8 @@ function RoutedBranch() {
               <Path d={`M${x} 357 C${x} 404 0 373 0 417`} color={blue} width={4} />
             </>}
             <Block x={x-73} y={284} w={146} h={72} size={26}
-              fill={active ? blue : paper} color={active ? paper : muted} stroke={active ? blue : faint}>
-              Expert {i+1}
+              fill={active ? blue : paper} color={paper} stroke={active ? blue : faint}>
+              {active ? 'Expert 3' : null}
             </Block>
           </g>
         );
@@ -42,17 +42,15 @@ export function Experts() {
       {[false,true].map((moe,i) => (
         <g key={i} transform={`translate(${325+730*i} 0)`}>
           <T x={0} y={23} size={33} anchor="middle" weight={500}>{moe ? 'Sparse MoE' : 'Dense'}</T>
-          <T x={0} y={78} anchor="middle" size={25} fill={muted}>Token B embedding</T>
-          <Path d="M0 86V137"/>
+          <Path d="M0 60V137"/>
           <rect x={-310} y={115} width={620} height={339} rx={16} stroke={faint} strokeWidth={2} fill="none"/>
-          <T x={291} y={157} size={24} anchor="end" fill={muted}>× N layers</T>
           <Block x={-135} y={141} w={270} h={54}>Self-attention</Block>
           {moe ? <>
             <Path d="M0 196V227" color={blue}/>
             <Block x={-113} y={231} w={226} h={50} color={blue} stroke={blue}>Top-1 router</Block>
             <Path d="M0 282L73 322" color={blue}/>
             {range(4).map(j => <Block key={j} x={-281+j*145} y={326} w={127} h={55} size={23}
-              fill={j===2?blue:paper} color={j===2?paper:muted}>Expert {j+1}</Block>)}
+              fill={j===2?blue:paper} color={j===2?paper:ink}>{j===2?'Expert 3':null}</Block>)}
             <Path d="M73 382L0 425" color={blue}/>
           </> : <>
             <Path d="M0 196V290"/>
@@ -91,9 +89,6 @@ export function SharedExpert() {
 export function Ple({ step }: SceneProps) {
   if (step === 0) return (
     <Plot label="The token embedding starts the hidden stream. PLE also prepares a separate vector for each layer.">
-      <Caption x={0} y={37}>One token</Caption>
-      <Caption x={496} y={37}>Layer-specific vectors</Caption>
-      <Caption x={1080} y={37}>Hidden stream</Caption>
       <Block x={0} y={105} w={177} h={67} fill={ink} color={paper}>Token ID</Block>
       <Path d="M178 138H299" color={ink}/>
       <Block x={303} y={105} w={322} h={67}>Token embedding</Block>
@@ -122,10 +117,8 @@ export function Ple({ step }: SceneProps) {
   );
   if (step === 1) return (
     <Plot label="In layer 2 the hidden state gates slice 2. Project and normalize the result before adding it to the original hidden state.">
-      <Caption x={0} y={40}>Inside layer 2</Caption>
       <Block x={0} y={385} w={295} h={78} fill={ink} color={paper}>After attention + FFN</Block>
       <Path d="M296 424H1060" color={ink} width={4}/>
-      <T x={680} y={479} anchor="middle" size={28} fill={muted}>Original hidden state</T>
       <circle cx={388} cy={424} r={6} fill={ink}/>
       <Path d="M388 424V198H473" color={ink}/>
       <Block x={477} y={163} w={160} h={70}>Gate</Block>
@@ -146,10 +139,9 @@ export function Ple({ step }: SceneProps) {
   );
   return (
     <Plot label="Average scores with and without PLE for two data recipes.">
-      <Caption x={0} y={55}>Mean score at 5B tokens</Caption>
       <T x={1390} y={55} size={32} anchor="end" fill={teal}>qa_rc　·　basic_skills　·　MMLU</T>
-      <Caption x={703} y={180} anchor="middle">Without PLE</Caption>
-      <Caption x={1200} y={180} anchor="middle">With PLE</Caption>
+      <ColumnLabel x={703} y={180} anchor="middle">Base</ColumnLabel>
+      <ColumnLabel x={1200} y={180} anchor="middle">+ PLE</ColumnLabel>
       {([['DCLM',combine.dclm.avg,architectures[0].avg],['Selected recipe',combine.data.avg,combine.ple.avg]] as const).map(([name,a,b],i) => (
         <g key={name} transform={`translate(0 ${222+i*173})`}>
           <Line x={0} x2={1400} y={0}/>
