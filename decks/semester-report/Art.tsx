@@ -49,7 +49,7 @@ export function T({
     </text>
   );
 }
-export function Caption({ x, y, children, anchor = 'start', fill = muted }: LabelProps) {
+export function ColumnLabel({ x, y, children, anchor = 'start', fill = ink }: LabelProps) {
   return (
     <T x={x} y={y} anchor={anchor} size={28} weight={500} face="label" fill={fill}>
       {children}
@@ -158,32 +158,6 @@ export function Block({
       <rect x={x} y={y} width={w} height={h} rx={4} fill={fill} stroke={stroke} strokeWidth={2} />
       <T x={x + w / 2} y={y + h / 2 + size * 0.34} anchor="middle" size={size} fill={color} weight={570}>
         {children}
-      </T>
-    </g>
-  );
-}
-export function KeyValue({
-  x,
-  y,
-  name,
-  value,
-  width = 460,
-  highlight = false,
-}: {
-  x: number;
-  y: number;
-  name: string;
-  value: string;
-  width?: number;
-  highlight?: boolean;
-}) {
-  return (
-    <g>
-      <T x={x} y={y} size={29} fill={muted}>
-        {name}
-      </T>
-      <T x={x + width} y={y} anchor="end" size={31} weight={600} fill={highlight ? accent : ink}>
-        {value}
       </T>
     </g>
   );

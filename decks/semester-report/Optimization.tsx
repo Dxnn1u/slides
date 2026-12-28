@@ -3,7 +3,6 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import {
   accent,
-  Caption,
   faint,
   ink,
   Line,
@@ -17,6 +16,78 @@ import {
   type SceneProps,
 } from './Art';
 import { dense, predict } from './evidence';
+import loss16 from './assets/flock-loss-9l1squnr.png';
+import loss15 from './assets/flock-loss-8w9460qn.png';
+import lossHalf from './assets/flock-loss-oby75muf.png';
+
+// Flock auto-ranges the step axis per run. These are the 114,440-step
+// positions (about 15B tokens) in the original 1080px screenshots.
+const lossRuns = [
+  { src: loss16, rates: '0.004 / 0.0064', cutoff: 741, dev: '2.8690', outcome: 'Spike at 15.57B' },
+  { src: loss15, rates: '0.004 / 0.0060', cutoff: 746, dev: '2.8669', outcome: 'Spike at 20.77B' },
+  { src: lossHalf, rates: '0.002 / 0.0032', cutoff: 582, dev: '2.8718', outcome: 'Finished 30B' },
+];
+
+export function NextStep({ step }: SceneProps) {
+  const selected = step > 0;
+  return (
+    <Plot label="Proposed experiment. Use validation loss curves to select initial weights for a new training run.">
+      <T x={0} y={100} size={37} weight={500}>Tuning checkpoints</T>
+      {range(3).map(row => (
+        <g key={row} transform={`translate(0 ${207 + row * 86})`}>
+          <T x={0} y={10} size={29}>{['Low LR', 'Mid LR', 'High LR'][row]}</T>
+          <Path d="M145 0H567" width={2} color={muted}/>
+          {range(5).map(col => {
+            const pick = selected && row === 1 && col === 3;
+            return <circle key={col} cx={179 + col * 85} r={pick ? 15 : 10}
+              fill={pick ? accent : paper} stroke={pick ? accent : muted} strokeWidth={3}/>;
+          })}
+        </g>
+      ))}
+      {selected ? (
+        <g className="sr-appear">
+          <Path d="M449 278Q455 251 483 251H587Q613 251 613 225V202Q613 176 639 176H670" color={accent}/>
+          <T x={700} y={157} size={38} weight={600} fill={accent}>Warm start</T>
+          <T x={700} y={211} size={32}>Checkpoint selected by validation loss</T>
+          <T x={700} y={333} size={38} weight={600}>Cold start</T>
+          <T x={700} y={387} size={32}>Random initialization</T>
+          <T x={700} y={514} size={35} weight={500} fill={accent}>GPU-hours to target validation loss</T>
+        </g>
+      ) : (
+        <g>
+          <Path d="M610 293H696" color={accent}/>
+          <T x={745} y={270} size={37} weight={500}>Validation loss curves</T>
+          <T x={745} y={335} size={37} weight={500} fill={accent}>Checkpoint selection</T>
+        </g>
+      )}
+    </Plot>
+  );
+}
+
+export function LossSpikes({ step }: SceneProps) {
+  const revealed = step > 0;
+  return (
+    <div className="sr-loss">
+      <div className="sr-loss-runs">
+        {lossRuns.map(run => (
+          <figure key={run.src}>
+            <div>LR {run.rates}</div>
+            <div className="sr-loss-chart">
+              <img
+                src={run.src}
+                alt={`Flock training loss by step, ${run.rates}. ${revealed ? run.outcome : 'Through 15B tokens'}`}
+              />
+              <span className="sr-loss-mask" aria-hidden style={{ left: `${run.cutoff / 1080 * 100}%` }} />
+            </div>
+            <figcaption>
+              {revealed ? run.outcome : `Dev loss at 15B · ${run.dev}`}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 // HTML overlays keep the typeset equations aligned with the SVG at every zoom level.
 function Formula({
@@ -49,45 +120,10 @@ function Formula({
 }
 
 const updates = [
-  {
-    name: 'AdamW',
-    problem: 'Gradient sizes vary',
-    action: 'Adapt each weight’s step size',
-    detail: [
-      'AdamW uses two exponential moving',
-      'averages (EMAs) that favor recent steps.',
-      'The gradient EMA builds momentum.',
-      'The EMA of squared gradients scales the step.',
-    ],
-  },
-  {
-    name: 'Muon',
-    problem: 'A few directions dominate',
-    action: 'Balance update directions',
-    detail: [
-      'Muon builds momentum from recent gradients.',
-      'It then nearly orthogonalizes the momentum',
-      'matrix so a few strong directions have',
-      'less influence over the update.',
-    ],
-  },
-  {
-    name: 'Shampoo',
-    problem: 'Gradients move together',
-    action: 'Track rows and columns',
-    detail: [
-      'Shampoo tracks which rows of the gradient',
-      'matrix move together and does the same',
-      'for columns. It uses both patterns to',
-      'rescale the gradient before each update.',
-    ],
-  },
-  {
-    name: 'SOAP',
-    problem: 'Key directions can be tilted',
-    action: 'Run Adam in rotated axes',
-    detail: ['Gradients vary more along the long axis.', 'The original axes hide that difference.'],
-  },
+  { name: 'AdamW', action: 'Per-weight scaling', problem: 'First and second moments' },
+  { name: 'Muon', action: 'Matrix orthogonalization', problem: 'Orthogonalized momentum' },
+  { name: 'Shampoo', action: 'Row and column statistics', problem: 'Two-sided preconditioning' },
+  { name: 'SOAP', action: 'Adam in rotated axes', problem: 'Gradient covariance' },
 ] as const;
 function UpdateMatrix({ method }: { method: number }) {
   const values = [
@@ -133,10 +169,7 @@ function UpdateMatrix({ method }: { method: number }) {
   );
 }
 const soapStages = [
-  ['Problem', 'Key directions can be tilted', ...updates[3].detail],
-  ['1 / 3', 'Align the axes', 'SOAP uses Shampoo’s row and column', 'statistics to find new axes, then projects', 'the gradient onto those axes.'],
-  ['2 / 3', 'Scale each direction', 'On each new axis, Adam averages gradients', 'and squared gradients to adjust the step.', 'The brown arrow shows the result.'],
-  ['3 / 3', 'Return to the original axes', 'SOAP maps the brown arrow back to the', 'original axes. Its components tell us how', 'much to change each weight.'],
+  updates[3].problem, 'Axis alignment', 'Per-axis scaling', 'Original coordinates',
 ] as const;
 const soapStart = 2 * updates.length - 1;
 export const optimizerSteps = soapStart + soapStages.length + 1;
@@ -146,19 +179,18 @@ export function Optimizers({ step }: SceneProps) {
   const overview = step === optimizerSteps - 1 || (step < soapStart && step % 2 === 0);
   return (
     <Plot label="AdamW adjusts each weight, Muon balances matrix directions, Shampoo tracks row and column correlations, and SOAP applies Adam in Shampoo’s basis.">
-      {updates.map(({ name, problem, action, detail }, i) => {
+      {updates.map(({ name, problem, action }, i) => {
         const soap = name === 'SOAP';
         const selected = soap ? !!soapStages[soapStage] : step === 2 * i + 1;
         // Keep the last caption intact while it fades out into the final overview.
-        const [label, heading, ...lines] = soap
+        const heading = soap
           ? soapStages[Math.max(0, Math.min(soapStage, soapStages.length - 1))]
-          : ['Problem', problem, ...detail];
+          : problem;
         const x = (i + 0.5) * 1400 / updates.length;
         return (
           <g key={name}>
             <g className="sr-overview-label" opacity={overview ? 1 : 0} aria-hidden={!overview}>
               <T x={x} y={56} size={51} face="display" anchor="middle">{name}</T>
-              <T x={x} y={102} anchor="middle" size={23} fill={muted}>{problem}</T>
               <T x={x} y={505} anchor="middle" size={24} weight={500} fill={accent}>{action}</T>
             </g>
             <g
@@ -172,11 +204,8 @@ export function Optimizers({ step }: SceneProps) {
               {soap ? <SoapAxes stage={selected ? soapStage : 0} /> : <UpdateMatrix method={i} />}
             </g>
             <g className="sr-optimizer-detail" opacity={selected ? 1 : 0} aria-hidden={!selected}>
-              <T x={620} y={110} size={67} face="display" fill={accent}>{name}</T>
-              <Caption x={620} y={219}>{label}</Caption>
-              <T x={620} y={278} size={47} weight={500}>{heading}</T>
-              {!soap && <Caption x={620} y={355}>Approach</Caption>}
-              {lines.map((line, index) => <T key={index} x={620} y={(soap ? 368 : 409) + index * 47} size={34}>{line}</T>)}
+              <T x={620} y={235} size={67} face="display" fill={accent}>{name}</T>
+              <T x={620} y={322} size={46} weight={500}>{heading}</T>
             </g>
           </g>
         );
@@ -216,37 +245,29 @@ function SoapAxes({ stage }: { stage: number }) {
 }
 
 export function JointSweep({ step }: SceneProps) {
-  const explanations = [
-    ['Sweep learning rates', 'Hold the middle batch size fixed.'],
-    ['Sweep batch sizes', 'Keep the best LR from the first sweep.'],
-    ['Search the full grid', 'The best LR may change with batch size.'],
-  ];
+  const explanations = ['Sweep learning rates', 'Sweep batch sizes', 'Search the full grid'];
   return (
     <Plot label="Illustrative search. Sweep the middle column, then one row, then all pairs at the same token budget.">
-      <Caption x={380} y={34} anchor="middle">Learning rate</Caption>
-      <T x={100} y={104} size={24} fill={muted} anchor="end">High</T>
-      <T x={100} y={426} size={24} fill={muted} anchor="end">Low</T>
       <rect className="sr-change" x={step ? 138 : 333} y={step === 1 ? 139 : 59}
         width={step ? 484 : 94} height={step === 1 ? 78 : 398} rx={18} fill="#dceee3" />
-      {['Small', 'Medium', 'Large'].map((label, col) => (
-        <g key={label} transform={`translate(${185 + col * 195} 0)`}>
+      <T x={70} y={253} size={28} weight={500} anchor="middle">LR ↑</T>
+      <T x={380} y={520} size={28} weight={500} anchor="middle">Batch →</T>
+      {range(3).map(col => (
+        <g key={col} transform={`translate(${185 + col * 195} 0)`}>
           {range(5).map(row => {
             const selected = step === 0 ? col === 1 : step === 1 ? row === 3 : true;
             return <circle key={row} className="sr-change" cy={418 - row * 80} r={selected ? 17 : 10}
               fill={selected ? accent : col === 1 ? muted : paper} stroke={selected ? accent : faint} strokeWidth={3}
               style={{ transitionDelay: selected ? (step === 1 ? col : 4-row)*65+'ms' : '0ms' }} />;
           })}
-          <T x={0} y={491} anchor="middle" fill={muted} size={26}>{label}</T>
         </g>
       ))}
       <Reveal show={step < 2} delay={500}>
         <circle cx={380} cy={178} r={28} fill="none" stroke="#a25b19" strokeWidth={4} />
       </Reveal>
-      <Caption x={380} y={552} anchor="middle">Global batch size</Caption>
-      {explanations.map(([action, detail], i) => (
+      {explanations.map((action, i) => (
         <Reveal key={action} show={step >= i}>
-          <T x={800} y={122 + 172*i} size={41} weight={500} fill={step === i ? accent : ink}>{action}</T>
-          <T x={800} y={173 + 172*i} size={28} fill={muted}>{detail}</T>
+          <T x={800} y={150 + 152*i} size={41} weight={500} fill={step === i ? accent : ink}>{action}</T>
         </Reveal>
       ))}
     </Plot>
@@ -262,7 +283,6 @@ const schedules = [
 export function Schedules({ step }: SceneProps) {
   return <>
     <Plot label="After a common warmup, WSD holds the peak before a late linear decline. Cosine and quadratic decay begin immediately.">
-      <Caption x={0} y={33}>Relative learning rate</Caption>
       <Line x={66} x2={66} y={84} y2={467} />
       <Line x={66} x2={826} y={467} />
       <Line x={66} x2={826} y={104} dash="5 7" />
@@ -278,8 +298,6 @@ export function Schedules({ step }: SceneProps) {
           <T x={936} y={72+166*i} fill={color} size={35} weight={500}>{name}</T>
         </Reveal>
       ))}
-      <T x={936} y={127} size={27} fill={muted}>Hold peak LR, then decay linearly</T>
-      <T x={936} y={556} size={24} fill={muted}>x = progress after warmup</T>
     </Plot>
     <Formula x={1082} y={297} size={30} math={String.raw`(1+\cos(\pi x))/2`} visible={step>=1}/>
     <Formula x={1082} y={464} size={31} math={String.raw`(1-x)^p,\quad p=2`} visible={step>=2}/>
@@ -317,21 +335,16 @@ export function Scaling({ step }: SceneProps) {
   return (
     <>
       <Plot label="Three observed losses at about 150, 300 and 500 million parameters. Extrapolating the fitted curve to 750 million gives 2.2575.">
-        <Caption x={0} y={27}>
-          Evaluation loss
-        </Caption>
+        <T x={85} y={32} weight={500}>Loss ↓</T>
         {[2.2, 2.4, 2.6, 2.8].map((n) => (
           <g key={n}>
             <Line x={87} y={y(n)} x2={849} dash="5 6" />
-            <T x={0} y={y(n) + 9} size={25} fill={muted}>
-              {n.toFixed(1)}
-            </T>
           </g>
         ))}
         <Reveal show={step >= 1}>
           <path d={curve(dense[0].parameters, dense[2].parameters)} stroke={accent} strokeWidth={4} fill="none" />
         </Reveal>
-        {dense.map(({ parameters: n, loss, tokens }) => (
+        {dense.map(({ parameters: n, loss }) => (
           <g key={n}>
             <circle cx={x(n)} cy={y(loss)} r={11} fill={accent} stroke="white" strokeWidth={3} />
             <T x={x(n) + 22} y={y(loss) - (n < 200 ? 27 : 12)} weight={620} size={31}>
@@ -340,17 +353,8 @@ export function Scaling({ step }: SceneProps) {
             <T x={x(n)} y={497} size={27} anchor="middle">
               {Math.round(n / 10) * 10}M
             </T>
-            <T x={x(n)} y={540} size={24} anchor="middle" fill={muted}>
-              {tokens}B
-            </T>
           </g>
         ))}
-        <T x={0} y={497} size={23} fill={muted}>
-          Params
-        </T>
-        <T x={0} y={540} size={23} fill={muted}>
-          Tokens
-        </T>
         <Reveal show={step === 2}>
           <path
             d={curve(dense[2].parameters, 750)}
@@ -363,20 +367,13 @@ export function Scaling({ step }: SceneProps) {
           <T x={x(750)} y={497} size={27} anchor="middle" fill="#96601a">
             750M
           </T>
-          <T x={x(750)} y={540} size={24} anchor="middle" fill="#96601a">
-            ≈150B
-          </T>
           <T x={x(750)} y={y(predict(750)) - 28} size={31} anchor="middle" fill="#96601a" weight={630}>
             {predict(750).toFixed(4)}
           </T>
         </Reveal>
         <g transform="translate(941 56)">
-          <Caption x={0} y={12}>
-            Chinchilla
-          </Caption>
-          <Caption x={0} y={271}>
-            Our fit
-          </Caption>
+          <T x={0} y={12} weight={500}>Scaling law</T>
+          <T x={0} y={271} weight={500}>Fitted curve</T>
           <T x={459} y={271} anchor="end" size={26} fill={ink}>
             ≈200 tokens / parameter
           </T>
