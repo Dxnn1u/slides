@@ -1,7 +1,49 @@
 import {
-  Block, ColumnLabel, faint, ink, Line, paper, Path, Plot, range, T, teal, type SceneProps,
+  Block, ColumnLabel, faint, ink, Line, paper, Path, Plot, range, Reveal, T, teal, type SceneProps,
 } from './Art';
-import { architectures, combine, pct } from './evidence';
+import { architectures, combine, pct, winner } from './evidence';
+
+// G1 in Qiu et al., Fig. 1. Lab 8, Dec 7, 5B tokens.
+export function GatedAttention({ step }: SceneProps) {
+  const scores = [
+    ['Baseline', winner.score.avg],
+    ['Elementwise', architectures.find(a => a.id === 'g1-element')!.avg],
+    ['Headwise', architectures.find(a => a.id === 'g1-head')!.avg],
+  ] as const;
+  return <Plot label="G1 multiplies the SDPA output by a sigmoid gate before output projection. MobileMoE-S scores are the mean of QA, basic skills and MMLU.">
+    <Block x={0} y={38} w={198} h={70} fill={ink} color={paper}>Hidden state</Block>
+    <Path d="M198 73H288" color={ink}/>
+    <Block x={292} y={38} w={186} h={70}>Q, K, V</Block>
+    <Path d="M478 73H561" color={ink}/>
+    <Block x={565} y={38} w={200} h={70}>SDPA</Block>
+    <Path d={step ? 'M765 73H924' : 'M765 73H1095'} color={ink}/>
+    <Reveal show={step>0}>
+      <Path d="M99 108V211H288" color={teal}/>
+      <Block x={292} y={177} w={473} h={68} stroke={teal} color={teal} size={28}>Linear projection → Sigmoid</Block>
+      <Path d="M765 211H960V111" color={teal}/>
+      <circle cx={960} cy={73} r={33} fill={teal}/>
+      <T x={960} y={85} size={42} fill={paper} anchor="middle">×</T>
+      <T x={985} y={166} size={27} fill={teal} weight={600}>G1</T>
+      <Path d="M993 73H1095" color={ink}/>
+    </Reveal>
+    <Block x={1099} y={38} w={299} h={70}>Output projection</Block>
+    <Reveal show={step>1}>
+      <Line x={0} x2={1400} y={298}/>
+      <T x={0} y={364} size={30} weight={500}>5B tokens · DCLM</T>
+      <T x={0} y={443} size={29}>Mean accuracy</T>
+      <T x={0} y={525} size={29}>Δ vs. baseline (pp)</T>
+      {scores.map(([name,score],i) => (
+        <g key={name} transform={`translate(${505+i*360} 0)`}>
+          <ColumnLabel x={0} y={364} anchor="middle">{name}</ColumnLabel>
+          <T x={0} y={448} size={52} weight={500} anchor="middle" fill={i ? ink : teal}>{pct(score)}</T>
+          <T x={0} y={526} size={35} weight={500} anchor="middle" fill={i ? '#a34827' : ink}>
+            {i ? (score-winner.score.avg).toFixed(3).replace('-', '−') : '—'}
+          </T>
+        </g>
+      ))}
+    </Reveal>
+  </Plot>;
+}
 
 // First follow one token through the stack, then zoom into its second layer.
 export function Ple({ step, still }: SceneProps) {

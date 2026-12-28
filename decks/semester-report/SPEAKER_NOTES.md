@@ -1,8 +1,8 @@
 # Semester Report · Where should we spend our compute?
 
-羅晨恩 & 杜晟甫 · 27 頁，60 個狀態。預計 15:09，比 15 分鐘多 9 秒。→ 逐步揭示，Page Down 換頁，O 跳頁，F 全螢幕。停在 Q&A 時按 B 開啟備用圖，Esc 或 B 返回。
+羅晨恩 & 杜晟甫 · 28 頁，63 個狀態。預計 16:04，比 15 分鐘多 1 分 4 秒。→ 逐步揭示，Page Down 換頁，O 跳頁，F 全螢幕。停在 Q&A 時按 B 開啟備用圖，Esc 或 B 返回。
 
-建議晨恩開場並講 optimizer 比較，晟甫講第 10–17 頁資料，晨恩接第 18–19 頁架構，晟甫講系統及收尾。若時間吃緊，從第 23 頁直接進第 25 頁。
+建議晨恩開場並講 optimizer 比較，晟甫講第 10–17 頁資料，晨恩接第 18–20 頁架構，晟甫講系統及收尾。若時間吃緊，講完第 23 頁後直接進第 26 頁。
 
 ## 01　00:00–00:06　Semester Report
 
@@ -112,7 +112,15 @@
 
 接著，在相同預算下，改架構能多拿多少分？
 
-## 19　09:46–11:01　Per-layer embeddings (PLE)
+## 19　09:46–10:41　Gated attention in MobileMoE-S
+
+先看 MobileMoE-S 原本的 attention。每個 head 算完 SDPA，結果直接送進輸出投影。我們想知道，在投影前讓模型自己決定要保留多少資訊，會不會提升分數？
+
+**推進**　綠線是我們加的 G1。它從同一個 hidden state 算出 sigmoid gate，再乘上 attention 的結果。Headwise 是每個 head 共用一個係數，elementwise 則是每個維度各有一個。
+
+**推進**　固定 DCLM 和 5B tokens，看 QA、basic skills 和 MMLU 的平均。兩種做法都低於基準，elementwise 和 headwise 分別差 0.857 和 0.959 個百分點。接下來我們試了另一個方向，讓每一層都直接拿到 token 的資訊。
+
+## 20　10:41–11:56　Per-layer embeddings (PLE)
 
 我們在 MobileMoE-S 上測試每層獨立的 token embedding。先看右邊，原本 token embedding 進第一層，hidden state 一層層往下傳。現在看綠線。同一個 token ID 另外查表，加上 embedding 的投影，切成每層各一份。第二層拿到的是中間那份。
 
@@ -120,11 +128,11 @@
 
 **推進**　最後看三項評測的平均分數。原始 DCLM 加上 PLE 提升 0.250 個百分點。換成篩選後的 DCLM，PLE 提升 0.532 個百分點，多花 4.67 個 H200 小時。反過來看左欄，光換資料就提升 2.738 個百分點，訓練只多花 0.26 個 H200 小時。這次我們會優先換資料。這裡只算訓練成本，並且只跑了一個 seed。
 
-## 20　11:01–11:06　Systems
+## 21　11:56–12:01　Systems
 
 最後看每一步，有哪些重複的工作能省掉？
 
-## 21　11:06–11:51　Data and expert parallelism
+## 22　12:01–12:46　Data and expert parallelism
 
 先看 data parallelism。每張卡都有模型副本，處理不同批次的資料，用 all-reduce 同步梯度，讓副本做一致的更新。
 
@@ -132,7 +140,7 @@
 
 **推進**　沿著下方路徑，四個結果都會回到 GPU 0，按原本的 token 順序排好。很多 token 一起派送、回傳，就形成兩次 all-to-all 通訊。接下來看 optimizer 這一步。
 
-## 22　11:51–12:41　Distributed Muon
+## 23　12:46–13:36　Distributed Muon
 
 先看左邊的四張卡示意圖。Muon 要對整個矩陣做正交化。原本每個 rank 都有同一份梯度，也各算一次相同的更新。
 
@@ -140,13 +148,13 @@
 
 **推進**　Expert 的矩陣比較小，我們把同形狀的集合起來算。加深通訊重疊沒有繼續變快，增大矩陣運算批次才有幫助。把整個 step 算進去，batch 128 省下 14.4%。
 
-## 23　12:41–13:23　Step time by batch size
+## 24　13:36–14:18　Step time by batch size
 
 如果同一個優化換到更小的 batch，結果會怎麼變？上面這次每步從 664.9 到 569.1 毫秒，省下 95.8 毫秒。
 
 **推進**　下面這次省下 100.8 毫秒，實際上很接近。但小 batch 的原始 step 短得多，optimizer 占比從 21% 變成 47%，所以相對收益到 33.4%。這是八張 H200、隨機 tokens、十個計時步驟的測速，整場訓練還需要另外驗證。
 
-## 24　13:23–14:04　When does max-autotune pay off?
+## 25　14:18–14:59　When does max-autotune pay off?
 
 我們在八張 GPU 上測 150M 模型。兩列都有開 torch.compile，差別在 mode：default 用預設流程，max-autotune 會先花時間試出較快的 kernel。只看暖機後的速度，跑 30B tokens，max-autotune 約省 178 秒。
 
@@ -154,7 +162,7 @@
 
 **推進**　下面這條線是 max-autotune 扣掉額外啟動時間後的淨節省。它隨 token 數線性增加，要到約 46.7B tokens 才回本，跑到 100B 大約省 317 秒。這條線用穩態吞吐估算，沒有實際把兩組都跑到那裡，換成更大的模型也要重新量。
 
-## 25　14:04–14:39　Sum Up
+## 26　14:59–15:34　Sum Up
 
 回到這張圖。前幾個 lab 跑通訓練流程後，我們逐段做了實驗。
 
@@ -168,13 +176,13 @@
 
 **推進**　這些實驗都花了算力。沒被選上的 run 還留下了什麼？
 
-## 26　14:39–15:04　Next Step
+## 27　15:34–15:59　Next Step
 
 調參時，每組 learning rate 都要花算力訓練。最後我們挑了一組設定，那其他模型學到的東西，能不能也用來幫下一輪起跑？
 
 **推進**　我們想用各組的 validation loss 曲線挑一個 checkpoint，用它的權重初始化新模型。固定新的訓練設定，跟隨機初始化比較，哪一組能用更少的 GPU 時數達到相同的 validation loss？
 
-## 27　15:04–15:09　Q&A
+## 28　15:59–16:04　Q&A
 
 謝謝老師，歡迎提問。
 
@@ -196,15 +204,15 @@
 
 **為什麼不直接加大 proxy？** 同學分享的結果提醒我們，容量和方法有可能一起影響結果。下次可以固定搜尋 GPU-hours、資料來源、最終模型和評測，分開比較 proxy 容量與搜尋方法。這仍是後續實驗想法。
 
-**怎麼驗證重用權重能省算力？** 第 26 頁是提案，三條線示意不同學習率下的訓練進度，圓點是保存權重的時間點。下一輪調參時定期保存權重，事先訂好只用當下及之前的 loss 挑選 checkpoint 的規則。兩組使用相同架構、資料順序與新 LR 排程，都重設 optimizer，跨多個 seed 比較達到預定 validation loss 的 GPU 時數，並記錄未達標的次數。兩組共用同一輪搜尋，另列搜尋總成本，將保存、篩選和載入的額外成本算入重用方案。
+**怎麼驗證重用權重能省算力？** 第 27 頁是提案，三條線示意不同學習率下的訓練進度，圓點是保存權重的時間點。下一輪調參時定期保存權重，事先訂好只用當下及之前的 loss 挑選 checkpoint 的規則。兩組使用相同架構、資料順序與新 LR 排程，都重設 optimizer，跨多個 seed 比較達到預定 validation loss 的 GPU 時數，並記錄未達標的次數。兩組共用同一輪搜尋，另列搜尋總成本，將保存、篩選和載入的額外成本算入重用方案。
 
 ### 實驗條件備查
 
 - 第 7 頁比較 asciibase64 的兩組短跑，各有三個 LR，各搭配 WSD、cosine、linear。AdamW 用 0.0003、0.0006、0.0012，混合組的 Muon 用 0.02、0.04、0.08。粗線按第 800 步的 eval/perplexity 最低值選取。中位數取九組設定的最終值，並非重複 seed 的估計。兩組都在測試範圍的最低 LR 取得最佳值，搜尋範圍可能影響結論。相同 token 預算不代表 GPU 時數相同。
 - 第 8 頁是另一輪 150M 實驗，warmup 0.1%，最後 10% 線性降 LR，圖上 LR 依序為 Muon 和 AdamW。3B 短跑用 seed 0，30B 長跑用 seed 2。
 - 第 11 頁的 150M 模型各跑 5B tokens。第 13 頁是流程示意，方塊數量不代表實際樣本數。
-- 第 19 頁四組實驗都用 5B tokens、seed 42。原始 DCLM 加入 PLE 前後花了 28.45 和 33.52 H200 小時，篩選後的 DCLM 則為 28.71 和 33.38 小時。
-- 第 24 頁在 8 張 GPU 上測 150M 模型。default 啟動需 27.2 秒，max-autotune 需 305 秒。以 2,561,742 和 2,601,377 tokens/s 分別估算 30B 訓練時間。max-autotune 啟動多花 277.8 秒，訓練省 178.43 秒，合計多花 99.37 秒。以額外啟動時間除以每個 token 節省的秒數，得到約 46.7B tokens 的交點。表格四捨五入，計算採用原始精度。
+- 第 20 頁四組實驗都用 5B tokens、seed 42。原始 DCLM 加入 PLE 前後花了 28.45 和 33.52 H200 小時，篩選後的 DCLM 則為 28.71 和 33.38 小時。
+- 第 25 頁在 8 張 GPU 上測 150M 模型。default 啟動需 27.2 秒，max-autotune 需 305 秒。以 2,561,742 和 2,601,377 tokens/s 分別估算 30B 訓練時間。max-autotune 啟動多花 277.8 秒，訓練省 178.43 秒，合計多花 99.37 秒。以額外啟動時間除以每個 token 節省的秒數，得到約 46.7B tokens 的交點。表格四捨五入，計算採用原始精度。
 
 ### 可追溯的結果
 
@@ -216,8 +224,9 @@
 - [Olmix](https://arxiv.org/abs/2602.12237) 提供方法背景。[RegMix](https://arxiv.org/abs/2407.01492) 和 [RegMix-D](https://arxiv.org/abs/2606.18663) 僅作前期閱讀。沒有將跨組不同 proxy 規模的觀察當成控制實驗。筆記記載抽樣 52 組，Flock 有 60 個 swarm 編號，未核清額外編號用途，主講不採用確切群數。
 - 第 16 頁的 [自然比例](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/d887181) 與 [最終配方](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/d888285) 用 paloma/macro_bpb，固定 5,898,240,000 tokens。另見 [1B 自然比例](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/d887180)。
 - A08 是晨恩另一輪八來源搜尋。見[抽樣與候選選擇程式](https://github.com/Aubadia/Upwash/blob/experiments/Data-Curation-Baseline-DCLM/scripts/paloma_flock_study.py#L136-L186)和[實驗設計](https://github.com/Aubadia/Upwash/blob/experiments/Data-Curation-Baseline-DCLM/experiments/paloma-mixture/README.md)。以自然配比和固定基準為先驗，各用濃度 8 和 30 抽樣，四個子群各留一組驗證。留驗 MAE 約 0.01541，低於門檻 0.02，且提案滿足 8B 資料量要求，所以保留回歸提案。其餘三組為[固定基準](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p00-refine-20261130)、[合格樣本第一](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p22-proxy-20261130)與[合格樣本第二](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p16-refine-20261130)。分數皆為 Paloma validation fold A。[預測推薦](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-opt-refine-20261130) 與 [實測最佳配方](https://flock.cerulean.works/cerulean-labs/lab7-data-curation/runs/paloma-flock-p22-refine-20261130) 都跑 3B。這輪八來源實驗和前面的十二來源搜尋分開比較。
-- 第 19 頁依 [Notion Lab 8](https://app.notion.com/p/cerulean-dot-works/Lab-8-42baca4a7ce280229faee316f642918a)、[DCLM](https://flock.cerulean.works/cerulean-labs/lab8/runs/m86fb802ba7985ae)、[DCLM + PLE](https://flock.cerulean.works/cerulean-labs/lab8/runs/m8ea0b8518496e54)、[篩選後的 DCLM](https://flock.cerulean.works/cerulean-labs/lab8/runs/m8767bae62c663e9)、[篩選後的 DCLM + PLE](https://flock.cerulean.works/cerulean-labs/lab8/runs/m894a4cfcc3f5b78)。部分 run 需要登入。
-- 第 22–23 頁取自 [Distributed Muon 測速](https://github.com/Aubadia/Upwash/blob/experiments/lab8-parallel/roadmap/038-distributed-muon.md)，第 24 頁取自 [150M 編譯實驗](https://github.com/Aubadia/Upwash/blob/experiment/experiments/speed150m/RESULTS.md)。回本估計未計 eval 編譯、記錄或排隊時間。
+- 第 19 頁圖解依 [Qiu et al., Figure 1，G1](https://arxiv.org/pdf/2505.06708#page=2) 重繪。分數來自 [Notion Lab 8](https://app.notion.com/p/cerulean-dot-works/Lab-8-42baca4a7ce280229faee316f642918a) 的 20261207 Result。5B 基準 39.564%，elementwise 38.707%，headwise 38.605%。
+- 第 20 頁依 [Notion Lab 8](https://app.notion.com/p/cerulean-dot-works/Lab-8-42baca4a7ce280229faee316f642918a)、[DCLM](https://flock.cerulean.works/cerulean-labs/lab8/runs/m86fb802ba7985ae)、[DCLM + PLE](https://flock.cerulean.works/cerulean-labs/lab8/runs/m8ea0b8518496e54)、[篩選後的 DCLM](https://flock.cerulean.works/cerulean-labs/lab8/runs/m8767bae62c663e9)、[篩選後的 DCLM + PLE](https://flock.cerulean.works/cerulean-labs/lab8/runs/m894a4cfcc3f5b78)。部分 run 需要登入。
+- 第 23–24 頁取自 [Distributed Muon 測速](https://github.com/Aubadia/Upwash/blob/experiments/lab8-parallel/roadmap/038-distributed-muon.md)，第 25 頁取自 [150M 編譯實驗](https://github.com/Aubadia/Upwash/blob/experiment/experiments/speed150m/RESULTS.md)。回本估計未計 eval 編譯、記錄或排隊時間。
 
 ### 備用頁口說提示
 

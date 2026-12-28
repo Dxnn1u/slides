@@ -4,7 +4,7 @@ import type { SceneProps } from './Art';
 import { Motivation } from './Motivation';
 import { optimizerSteps, Optimizers, Schedules, LossSpikes, NextStep, WeightDecay, JointSweep, Scaling, Transfer } from './Optimization';
 import { Mixtures, DataDecide } from './Data';
-import { Ple } from './Architecture';
+import { GatedAttention, Ple } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
 import { SmallModelTuning, OptimizerComparison, ManualMix, MixSearch, Extrapolation, MixWaterfall, TransferTest,
   Shortlist, BatchTiming, CompileCost } from './Experiments';
@@ -69,6 +69,7 @@ export const pages: Page[] = [
     [r.paloma, r.olmix, ...['d888410','d888425','d887185','d888344','d887556','d887184','d887181','d888285','d887180'].map(mixSource)]),
   talk(2, 'screen', 'Faster data selection with DataDecide', 65, 4, DataDecide, [r.experiments, r.decide, r.mmlu]),
   divider(3),
+  talk(3, 'gated-attention', 'Gated attention in MobileMoE-S', 55, 3, GatedAttention, [r.gate, r.moe, r.dclm, r.mmlu, r.experiments]),
   talk(3, 'ple', 'Per-layer embeddings (PLE)', 75, 3, Ple,
     [r.gemma, r.ple, r.decide, r.dclm, r.fineweb, r.mmlu, r.experiments, ...moeSources]),
   divider(4),
