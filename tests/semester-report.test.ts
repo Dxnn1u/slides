@@ -25,17 +25,17 @@ import {
   winner,
 } from '../decks/semester-report/evidence';
 
-it('keeps the spoken script, click cues and timing in sync with the 26 main slides', () => {
+it('keeps the spoken script, click cues and timing in sync with the 25 main slides', () => {
   const main = pages;
-  expect(main).toHaveLength(26);
+  expect(main).toHaveLength(25);
   expect(main.slice(-3).map(page => page.title)).toEqual(['Sum Up', 'Next Step', 'Q&A']);
   expect(semesterReport.chapters?.slice(-3).map(c => c.slideId)).toEqual(['takeaways', 'next-step', 'questions']);
   expect(main.slice(1, 5).map(p => p.id)).toEqual(['presenters', 'training-question', 'training-step', 'training-map']);
   expect(chapters.map(c => c.id)).toEqual(['optimizer', 'data', 'architecture', 'acceleration']);
   expect(main.slice(6, 9).map(p => p.id)).toEqual(['optimizer-comparison', 'loss-spikes', 'small-model-tuning']);
   expect(main.slice(10, 16).map(p => p.id)).toEqual(['manual', 'search', 'penalty', 'waterfall', 'transfer-test', 'shortlist']);
-  expect(main.slice(17, 19).map(p => p.id)).toEqual(['trials', 'ple']);
-  expect(main.reduce((sum,p) => sum + p.steps, 0)).toBe(55);
+  expect(main.slice(16, 19).map(p => p.id)).toEqual(['architecture', 'ple', 'acceleration']);
+  expect(main.reduce((sum,p) => sum + p.steps, 0)).toBe(53);
   expect(appendix).toHaveLength(10);
   expect(new Set([...main,...appendix].map(p=>p.id)).size).toBe(main.length+appendix.length);
   expect(main[5].id).toBe('optimizer');
@@ -54,7 +54,7 @@ it('keeps the spoken script, click cues and timing in sync with the 26 main slid
     expect(section.split('**推進**').length, page.id).toBe(page.steps);
     start += page.seconds;
   }
-  expect(start).toBe(13 * 60 + 58);
+  expect(start).toBe(13 * 60 + 6);
 });
 
 it('stops both step and page navigation at Q&A', () => {

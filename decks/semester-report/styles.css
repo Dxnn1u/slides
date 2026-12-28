@@ -602,3 +602,20 @@
   bottom: max(4px, env(safe-area-inset-bottom));
   padding-block: 3px;
 }
+
+.sr .sr-ple-frame {
+  position: absolute;
+  inset: 0;
+  transition: opacity 360ms ease, transform 440ms var(--sr-ease);
+}
+.sr .sr-ple-frame[aria-hidden='true'] {
+  opacity: 0;
+  transform: scale(.965);
+  pointer-events: none;
+}
+.sr .sr-ple-frame:first-child {
+  transform-origin: 83% 66%;
+}
+.sr .sr-ple-frame:first-child[aria-hidden='true'] {
+  transform: scale(1.14);
+}

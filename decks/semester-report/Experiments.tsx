@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { Plot, ColumnLabel, Line, Path, Reveal, T, ink, muted, teal, blue, paper, type SceneProps } from './Art';
 import { transferRates, finalists, compileModes, trainingSeconds, extraStartup, secondsSaved, breakEvenBillions,
-  optimizerRuns, soapObservations, evalSteps, mixes, mixSteps, scalePairs, architectures, timings, savings } from './evidence';
+  optimizerRuns, soapObservations, evalSteps, mixes, mixSteps, scalePairs, timings, savings } from './evidence';
 
 const rust = '#a34827';
 const fmt = (n: number) => n.toFixed(4);
@@ -227,25 +227,6 @@ export function Shortlist({step}:SceneProps) {
       })}
     </Reveal>
   </Plot>;
-}
-
-export function ArchitectureTrials({step}:SceneProps) {
-  const names=['Per-layer embeddings','STEM · one third','STEM · half','STEM · all layers','Elementwise gate','Headwise gate'];
-  return <Figure title="MobileMoE-S  ·  DCLM  ·  5B tokens  ·  change from the 39.564% baseline (pp)">
-    <T x={0} y={27} size={26}>5B tokens</T>
-    <T x={1390} y={27} size={26} anchor="end">Δ (pp)</T>
-    <Reveal show={step>0}>
-      <T x={0} y={522} size={30} fill={rust}>Elementwise gate · 10B</T>
-      <rect x={1100-0.171*580} y={497} width={0.171*580} height={30} fill={rust}/>
-      <T x={1390} y={522} size={30} anchor="end" fill={rust}>−0.171</T>
-    </Reveal>
-    <Line x={1100} x2={1100} y={57} y2={step?536:455} color={muted}/>
-    {architectures.map(({delta},i)=><g key={i} transform={`translate(0 ${94+65*i})`}>
-      <T x={0} y={10} size={30} weight={i===0?600:400}>{names[i]}</T>
-      <rect x={1100+Math.min(0,delta)*580} width={Math.abs(delta)*580} height={30} y={-15} fill={i===0?teal:i===4&&step?rust:'#7998ad'}/>
-      <T x={1390} y={10} size={30} anchor="end" weight={500}>{delta>0?'+':''}{delta.toFixed(3)}</T>
-    </g>)}
-  </Figure>;
 }
 
 export function BatchTiming({step}:SceneProps) {

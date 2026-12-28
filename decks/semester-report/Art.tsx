@@ -1,6 +1,6 @@
 import { type CSSProperties, type ReactNode, useId } from 'react';
 
-export type SceneProps = { step: number };
+export type SceneProps = { step: number; still?: boolean };
 export const ink = '#0b2a41',
   muted = '#466578',
   faint = '#b4ccd6',

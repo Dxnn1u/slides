@@ -1,6 +1,6 @@
 # Semester Report
 
-兩位教授聽眾，15 分鐘報告、5 分鐘問答。主講 26 頁、55 個狀態，13:58 結束。保留 62 秒緩衝。開場提出如何分配算力，四次決策回到第 5 頁的訓練流程。
+兩位教授聽眾，15 分鐘報告、5 分鐘問答。主講 25 頁、53 個狀態，13:06 結束。保留 114 秒緩衝。開場提出如何分配算力，四次決策回到第 5 頁的訓練流程。
 
 ## 放映
 
@@ -29,15 +29,14 @@
 | 15 | 06:48 | 43 | 12-source mixtures at 5.90B tokens | 自然配比 BPB 減最終配比 BPB，固定同尺寸與 5.90B tokens → 1B 自然配比達標 |
 | 16 | 07:31 | 52 | Four finalists from an 8-source search | 晨恩的八來源搜尋，32 組分成 28 組擬合與 4 組留驗 → 基準、實測前二與回歸提案 → 3B 排名 |
 | 17 | 08:23 | 5 | Architecture | 鳥群轉場 |
-| 18 | 08:28 | 52 | MobileMoE-S accuracy vs. baseline | 六個架構變體 → gate 到 10B 的結果 |
-| 19 | 09:20 | 75 | Per-layer embeddings (PLE) | 每層向量 → 第二層 gate → 兩組資料的 PLE 實測 |
-| 20 | 10:35 | 5 | Systems | 快艇轉場 |
-| 21 | 10:40 | 50 | Distributed Muon | 重複更新 → owner 同步 → 分組計算與整步時間 |
-| 22 | 11:30 | 42 | Step time by batch size | batch 128 → batch 32，省時相近但比例不同 |
-| 23 | 12:12 | 41 | Compile time vs. training time at 30B tokens | 30B 訓練時間 → 加入編譯暖機後的總時間 → 約 46.7B tokens 打平 |
-| 24 | 12:53 | 35 | Sum Up | 回到第 5 頁依序聚焦四處，最後拉回全圖 |
-| 25 | 13:28 | 25 | Next Step | 示意不同學習率下保存的權重 → 用驗證曲線選 checkpoint，與隨機初始化比較，尚未實測 |
-| 26 | 13:53 | 5 | Q&A | 主講停止，B 鍵開啟備用圖 |
+| 18 | 08:28 | 75 | Per-layer embeddings (PLE) | 每層向量 → 第二層 gate → 兩組資料的 PLE 實測 |
+| 19 | 09:43 | 5 | Systems | 快艇轉場 |
+| 20 | 09:48 | 50 | Distributed Muon | 重複更新 → owner 同步 → 分組計算與整步時間 |
+| 21 | 10:38 | 42 | Step time by batch size | batch 128 → batch 32，省時相近但比例不同 |
+| 22 | 11:20 | 41 | Compile time vs. training time at 30B tokens | 30B 訓練時間 → 加入編譯暖機後的總時間 → 約 46.7B tokens 打平 |
+| 23 | 12:01 | 35 | Sum Up | 回到第 5 頁依序聚焦四處，最後拉回全圖 |
+| 24 | 12:36 | 25 | Next Step | 示意不同學習率下保存的權重 → 用驗證曲線選 checkpoint，與隨機初始化比較，尚未實測 |
+| 25 | 13:01 | 5 | Q&A | 主講停止，B 鍵開啟備用圖 |
 
 ## 資料邊界
 

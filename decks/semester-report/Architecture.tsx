@@ -4,7 +4,16 @@ import {
 import { architectures, combine, pct } from './evidence';
 
 // First follow one token through the stack, then zoom into its second layer.
-export function Ple({ step }: SceneProps) {
+export function Ple({ step, still }: SceneProps) {
+  if (still) return <PleFrame step={step}/>;
+  return range(3).map(i => (
+    <div key={i} className="sr-ple-frame" aria-hidden={step !== i}>
+      <PleFrame step={i}/>
+    </div>
+  ));
+}
+
+function PleFrame({ step }: SceneProps) {
   if (step === 0) return (
     <Plot label="The token embedding starts the hidden stream. PLE also prepares a separate vector for each layer.">
       <Block x={0} y={105} w={177} h={67} fill={ink} color={paper}>Token ID</Block>

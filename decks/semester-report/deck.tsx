@@ -7,7 +7,7 @@ import { Mixtures, DataDecide } from './Data';
 import { Ple } from './Architecture';
 import { Parallel, Kernels, Distributed } from './Systems';
 import { SmallModelTuning, OptimizerComparison, ManualMix, MixSearch, Extrapolation, MixWaterfall, TransferTest,
-  Shortlist, ArchitectureTrials, BatchTiming, CompileCost } from './Experiments';
+  Shortlist, BatchTiming, CompileCost } from './Experiments';
 import { refs as r, transferRates, finalists, resultSource, optimizerSource, soapSource, mixSource, moeSources, type Source } from './evidence';
 import duPortrait from './assets/du.png';
 import portrait from './assets/presenter.jpg';
@@ -70,7 +70,6 @@ export const pages: Page[] = [
     [r.paloma, r.olmix, ...finalists.flatMap(({ id, proxy }) =>
       (proxy === null ? ['refine'] : ['proxy', 'refine']).map(stage => mixSource(`paloma-flock-${id}-${stage}-20261130`)))]),
   divider(3),
-  talk(3, 'trials', 'MobileMoE-S accuracy vs. baseline', 52, 2, ArchitectureTrials, [r.moe, r.gemma, r.stem, r.gate, r.dclm, r.experiments]),
   talk(3, 'ple', 'Per-layer embeddings (PLE)', 75, 3, Ple,
     [r.gemma, r.ple, r.decide, r.dclm, r.fineweb, r.mmlu, r.experiments, ...moeSources]),
   divider(4),
@@ -266,7 +265,7 @@ function Slide({ slide, step, still, active, reducedMotion, mode }: SlideRenderP
             <h1>{page.title}</h1>
           </header>
           <main>
-            <Scene step={step} />
+            <Scene step={step} still={still || reducedMotion} />
           </main>
           <References page={page} active={active} />
         </>
