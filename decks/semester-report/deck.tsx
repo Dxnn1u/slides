@@ -23,7 +23,7 @@ import './styles.css';
 
 export const chapters = [
   { title: 'Optimization', id: 'optimizer', takeaway: 'Small-model sweep → LR scaling → Validation', src: snow, focus: '50% 0%', color: '#296b73' },
-  { title: 'Data mixture', id: 'data', takeaway: 'Flatter prior · 74% of the BPB reduction', src: surf, focus: '50% 21%', color: '#00756e' },
+  { title: 'Data', id: 'data', takeaway: 'Flatter prior · 74% of the BPB reduction', src: surf, focus: '50% 21%', color: '#00756e' },
   { title: 'Architecture', id: 'architecture', takeaway: 'Filtered data +2.738 pp · PLE +0.532 pp', src: flock, focus: '50% var(--flock-y, 32%)', color: '#006b79' },
   { title: 'Systems', id: 'acceleration', takeaway: 'Step time · −95.8 ms and −100.8 ms', src: wake, focus: '50%', color: '#00746d' },
 ];
@@ -61,21 +61,21 @@ export const pages: Page[] = [
     [r.mup, r.muon, r.adam, ...transferRates.map(d => resultSource('lab6-predictable-scaling', d.run))]),
   divider(2),
   talk(2, 'manual', 'Manual data mixtures on Paloma (BPB ↓)', 39, 2, ManualMix, [r.paloma, r.dolma, r.pile, r.lab7, mixSource('o887560-OC-E-d42')]),
+  talk(2, 'mixtures', 'Data mixture strategies', 65, 3, Mixtures, [r.reg, r.dynamic, r.olmix]),
   talk(2, 'search', 'Olmix search with 30M proxies', 43, 3, MixSearch, [...mixRefs, r.reg, r.dynamic, r.dclm]),
   talk(2, 'penalty', 'Predicted vs. measured BPB', 43, 3, Extrapolation, mixRefs),
   talk(2, 'waterfall', 'BPB reduction by mixture change', 67, 3, MixWaterfall, [...mixRefs, r.star, mixSource('o882225-SCP1-d42')]),
   talk(2, 'transfer-test', '12-source mixtures at 5.90B tokens', 43, 2, TransferTest,
     [r.paloma, r.olmix, ...['d888410','d888425','d887185','d888344','d887556','d887184','d887181','d888285','d887180'].map(mixSource)]),
-  talk(2, 'shortlist', 'Four finalists from an 8-source search', 52, 3, Shortlist,
-    [r.paloma, r.olmix, ...finalists.flatMap(({ id, proxy }) =>
-      (proxy === null ? ['refine'] : ['proxy', 'refine']).map(stage => mixSource(`paloma-flock-${id}-${stage}-20261130`)))]),
+  talk(2, 'screen', 'Faster data selection with DataDecide', 65, 4, DataDecide, [r.experiments, r.decide, r.mmlu]),
   divider(3),
   talk(3, 'ple', 'Per-layer embeddings (PLE)', 75, 3, Ple,
     [r.gemma, r.ple, r.decide, r.dclm, r.fineweb, r.mmlu, r.experiments, ...moeSources]),
   divider(4),
+  talk(4, 'parallel', 'Data and expert parallelism', 45, 3, Parallel, [r.ddp, r.ep]),
   talk(4, 'distributed', 'Distributed Muon', 50, 3, Distributed, [r.muon, r.sweep, r.bench]),
   talk(4, 'batch-time', 'Step time by batch size', 42, 2, BatchTiming, [r.muon, r.bench]),
-  talk(4, 'compile-cost', 'Compile time vs. training time at 30B tokens', 41, 3, CompileCost, [r.torch, r.lab6,
+  talk(4, 'compile-cost', 'When does max-autotune pay off?', 41, 3, CompileCost, [r.torch, r.lab6,
     ['150M timing study', 'https://github.com/Aubadia/Upwash/blob/experiment/experiments/speed150m/RESULTS.md']]),
   { id: 'takeaways', title: 'Sum Up', chapter: 0, seconds: 35, steps: chapters.length + 2, kind: 'takeaways', sources: [r.gemma, r.decide] },
   talk(0, 'next-step', 'Next Step', 25, 2, NextStep, [r.lab6]),
@@ -89,10 +89,10 @@ export const appendix: Page[] = [
   talk(1,'weight-decay','Tuning weight decay',0,1,WeightDecay,[r.adam]),
   talk(1,'forecast','Loss forecast for a 750M model',0,3,Scaling,[r.forecast,r.chinchilla]),
   talk(1,'width','Learning rate transfer',0,3,Transfer,[r.lab6,r.mup,r.complete]),
-  talk(2,'mixtures','Data mixture strategies',0,3,Mixtures,[r.reg,r.dynamic,r.olmix]),
-  talk(2,'screen','Faster data selection with DataDecide',0,4,DataDecide,[r.experiments,r.decide,r.mmlu]),
-  talk(4,'parallel','Data and expert parallelism',0,3,Parallel,[r.ddp,r.ep]),
   talk(4,'kernels','GPU scheduling and kernel fusion',0,3,Kernels,[r.lab6,r.fa3,r.torch,r.compile]),
+  talk(2, 'shortlist', 'Four finalists from an 8-source search', 0, 3, Shortlist,
+    [r.paloma, r.olmix, ...finalists.flatMap(({ id, proxy }) =>
+      (proxy === null ? ['refine'] : ['proxy', 'refine']).map(stage => mixSource(`paloma-flock-${id}-${stage}-20261130`)))]),
 ];
 const num = (i: number) => String(i).padStart(2, '0');
 
