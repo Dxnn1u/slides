@@ -1,6 +1,6 @@
 # Semester Report
 
-兩位教授聽眾，15 分鐘報告、5 分鐘問答。主講 27 頁、60 個狀態，15:09 結束，比 15 分鐘多 9 秒。開場提出如何分配算力，四次決策回到第 5 頁的訓練流程。
+兩位教授聽眾，15 分鐘報告、5 分鐘問答。主講 27 頁、59 個狀態，15:09 結束，比 15 分鐘多 9 秒。開場提出如何分配算力，四次決策回到第 5 頁的訓練流程。
 
 ## 放映
 
@@ -24,10 +24,10 @@
 | 10 | 03:31 | 5 | Data | 海浪轉場 |
 | 11 | 03:36 | 39 | Manual data mixtures on Paloma (BPB ↓) | Dolma → 手調配方與程式語言收益 |
 | 12 | 04:15 | 65 | Data mixture strategies | RegMix 單一配方 → RegMix-D 分階段配方 → Olmix 沿用舊比例 |
-| 13 | 05:20 | 43 | Olmix search with 30M proxies | 取樣 → 訓練代理與擬合 → 求解 |
+| 13 | 05:20 | 43 | Olmix search with 30M proxies | 取樣 → 訓練代理與擬合 → 求解；右側 12 來源表，先列自然比例，Solve 時加上最終配方 |
 | 14 | 06:03 | 43 | Predicted vs. measured BPB | 無正則的預測 → 實測 → 加上 KL 正則，λ = 0.05 |
 | 15 | 06:46 | 67 | BPB reduction by mixture change | 拉平先驗 → 最佳化配方與獨立手調基準 → 平衡 57 種語言 |
-| 16 | 07:53 | 43 | 12-source mixtures at 5.90B tokens | 十二個來源與兩種配比的占比；自然配比 BPB 減最終配比 BPB，固定同尺寸與 5.90B tokens → 1B 自然配比達標 |
+| 16 | 07:53 | 43 | Is mixture search worth it at 1B? | 兩種配方都混成 5.90B tokens；自然配比 BPB 減最終配比 BPB，固定同尺寸 → 1B 自然配比達標 |
 | 17 | 08:36 | 65 | Faster data selection with DataDecide | 重用 checkpoint → 依三項評測排序 → 多 seed 檢查 → 訓練目標模型 |
 | 18 | 09:41 | 5 | Architecture | 鳥群轉場 |
 | 19 | 09:46 | 75 | Per-layer embeddings (PLE) | 每層向量 → 第二層 gate → 兩組資料的 PLE 實測 |
@@ -35,7 +35,7 @@
 | 21 | 11:06 | 45 | Data and expert parallelism | DDP 同步梯度 → EP 派送 token → 結果回傳 |
 | 22 | 11:51 | 50 | Distributed Muon | 重複更新 → owner 同步 → 分組計算與整步時間 |
 | 23 | 12:41 | 42 | Step time by batch size | batch 128 → batch 32，省時相近但比例不同 |
-| 24 | 13:23 | 41 | When does max-autotune pay off? | 兩種 torch.compile mode 的 30B 訓練時間 → 加入編譯暖機後的總時間 → 淨節省隨 token 增加，約 46.7B tokens 回本 |
+| 24 | 13:23 | 41 | Compile startup vs. run time | 三種尺寸的 default 編譯啟動秒數與訓練時間 → 強調啟動占比最多 1.44%，模型越大越小 |
 | 25 | 14:04 | 35 | Sum Up | 回到第 5 頁依序聚焦四處，最後拉回全圖 |
 | 26 | 14:39 | 25 | Next Step | 示意不同學習率下保存的權重 → 用驗證曲線選 checkpoint，與隨機初始化比較，尚未實測 |
 | 27 | 15:04 | 5 | Q&A | 主講停止，B 鍵開啟備用圖 |

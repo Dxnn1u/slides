@@ -35,7 +35,7 @@ it('keeps the spoken script, click cues and timing in sync with the 27 main slid
   expect(main.slice(6, 9).map(p => p.id)).toEqual(['optimizer-comparison', 'loss-spikes', 'small-model-tuning']);
   expect(main.slice(10, 17).map(p => p.id)).toEqual(['manual', 'mixtures', 'search', 'penalty', 'waterfall', 'transfer-test', 'screen']);
   expect(main.slice(17, 21).map(p => p.id)).toEqual(['architecture', 'ple', 'acceleration', 'parallel']);
-  expect(main.reduce((sum,p) => sum + p.steps, 0)).toBe(60);
+  expect(main.reduce((sum,p) => sum + p.steps, 0)).toBe(59);
   expect(appendix).toHaveLength(8);
   expect(new Set([...main,...appendix].map(p=>p.id)).size).toBe(main.length+appendix.length);
   expect(main[5].id).toBe('optimizer');
@@ -141,18 +141,29 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
       for (const key of ['Small-model sweep','LR scaling law','Target-model check','0.001299','0.001061']) expect(visible).toContain(key);
       transferRates.forEach(({run}) => expect(notes).toContain(run));
     }
+    if (page.id === 'search') {
+      for (const key of ['12 sources', 'DCLM', 'Reddit', 'StarCoder*', '57 code languages', 'One mixture']) expect(visible).toContain(key);
+    }
     if (page.id === 'transfer-test') {
       expect(visible).toContain('BPB reduction = Natural − Final');
       expect(visible).toContain('5.90B tokens');
       expect(visible).not.toContain('BPB saved');
-      for (const key of ['12 sources', 'DCLM', 'Reddit', 'StarCoder*', '57 code languages']) expect(visible).toContain(key);
+      expect(visible).not.toContain('12 sources');
     }
     if (page.id === 'shortlist') {
       for (const key of ['8-source search','31 Dirichlet samples','4 held out','Data supply ≥ 8B tokens','3B tokens']) expect(visible).toContain(key);
       for (const row of finalists) expect(visible).toContain(row.final.toFixed(5));
     }
+    if (page.id === 'parallel') {
+      for (const key of ['GPU 0','GPU 3','All-to-all: return to GPU 0','42 of 141 GiB']) expect(visible).toContain(key);
+      expect(render(true, 0)).toContain('All-reduce gradients');
+    }
+    if (page.id === 'distributed') {
+      for (const key of ['GPU 7','router','gate_up','150 per GPU','17.6 ms','31.1 ms','569.1 ms','−14.4%']) expect(visible).toContain(key);
+    }
     if (page.id === 'compile-cost') {
-      for (const key of ['11,738 s','11,837 s','Default faster by 99 s','46.7B tokens','both rows use torch.compile']) expect(visible).toContain(key);
+      for (const key of ['103 s','114 s','161 s','1.44%','0.13%','15B','34.9 h']) expect(visible).toContain(key);
+      expect(visible).not.toContain('Max-autotune');
     }
     if (page.id === 'loss-spikes') {
       expect(slide.steps).toBe(2);
@@ -248,9 +259,10 @@ it('keeps the cover and chapter photographs free of credits and retains the tech
         for (const step of [0, slide.steps - 1]) {
           expect(render(true, step)).not.toContain('data-focus=');
         }
-        chapters.forEach(({ takeaway }, i) => {
+        chapters.forEach(({ takeaway, points }, i) => {
           const frame = render(true, i + 1);
           expect(frame).toContain(takeaway);
+          for (const point of points) expect(frame.replaceAll('&amp;', '&')).toContain(point);
           expect(frame.match(/data-focus="true"/g)).toHaveLength(1);
         });
       }

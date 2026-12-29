@@ -174,6 +174,18 @@ export const secondsSaved = (billions: number) =>
   trainingSeconds(compileModes[0], billions) - trainingSeconds(compileModes[1], billions);
 export const breakEvenBillions = extraStartup / secondsSaved(1);
 
+// Dxnn1u's scaling runs, default torch.compile recipe (model+loss, fused AdamW, prefetch,
+// optimizer compiled on the LR plateau), 8 x H200. Startup = Slurm job start to the first
+// of 21 consecutive 100-step windows at >= 95% of the run's median tokens/s, from the
+// local .wandb timestamps. Medians over runs; cache state at launch was not logged.
+export const coldStarts = [
+  { model: '150M', runs: 6, startup: 103.2, throughput: 2130039, billions: 15 },
+  { model: '300M', runs: 9, startup: 114.0, throughput: 1329803, billions: 60 },
+  { model: '500M', runs: 4, startup: 161.2, throughput: 796604, billions: 100 },
+];
+export const runSeconds = (row: typeof coldStarts[number]) => row.billions * 1e9 / row.throughput;
+export const startupShare = (row: typeof coldStarts[number]) => row.startup / (row.startup + runSeconds(row));
+
 // Separate 5,898,240,000-token ablations. Columns: size in M, N12, SCP1.
 export const scalePairs = [
   [150,1.1314342344377832,1.11687156293259],

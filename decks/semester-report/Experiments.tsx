@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { Plot, ColumnLabel, Line, Path, Reveal, T, ink, muted, teal, blue, paper, type SceneProps } from './Art';
-import { transferRates, finalists, compileModes, trainingSeconds, extraStartup, secondsSaved, breakEvenBillions,
+import { transferRates, finalists, coldStarts, runSeconds, startupShare,
   optimizerRuns, soapObservations, evalSteps, mixes, mixSteps, scalePairs, timings, savings } from './evidence';
 
 const rust = '#a34827';
@@ -116,22 +116,45 @@ export function ManualMix({step}: SceneProps) {
   </Figure>;
 }
 
+function SourceShares({ showFinal }: { showFinal: boolean }) {
+  return <g>
+    <ColumnLabel x={0} y={40} fill={teal}>12 sources · token share (%)</ColumnLabel>
+    <T x={0} y={78} size={23}>Natural ∝ source size · Final = optimized</T>
+    {['Source','Natural','Final'].map((n,i)=><Reveal key={n} show={i<2||showFinal}>
+      <ColumnLabel x={[0,390,520][i]} y={124} anchor={i?'end':'start'}>{n}</ColumnLabel>
+    </Reveal>)}
+    <Line x={0} x2={520} y={140}/>
+    {sourceShares.map(([name,natural,final],i)=><g key={name} transform={`translate(0 ${172+i*31.5})`}>
+      <T x={0} y={0} size={23}>{name}</T>
+      <T x={390} y={0} size={23} anchor="end">{natural.toFixed(1)}</T>
+      <Reveal show={showFinal}><T x={520} y={0} size={23} anchor="end" fill={teal} weight={500}>{final.toFixed(1)}</T></Reveal>
+    </g>)}
+    <Reveal show={showFinal}><T x={0} y={570} size={22}>* Final samples 57 code languages evenly</T></Reveal>
+  </g>;
+}
+
 export function MixSearch({step}: SceneProps) {
-  return <Figure title="Our Olmix search  ·  12 domains  ·  1B tokens per proxy  ·  schematic">
+  return <Figure title="Our Olmix search over 12 domains, 1B tokens per proxy, with the natural and final token share of each source.">
     {[['Sample','12 domains'],['Train','30M proxies'],['Fit','309 tasks'],['Solve','One mixture']].map(([name,label],i)=><Reveal key={name} show={step>=(i===3?2:i?1:0)}>
-      <g transform={`translate(${i*360} 0)`}>
-        <ColumnLabel x={0} y={120} fill={teal}>{name}</ColumnLabel>
-        {i===0&&[597,198,71,21,13,31,20,27,13,4,2,2].map((v,j)=><rect key={j} x={j*21} y={306-146*(v/597)**0.3} width={15} height={146*(v/597)**0.3} fill={blue}/>)}
-        {i===1&&Array.from({length:20},(_,j)=><rect key={j} x={j%5*49} y={166+Math.floor(j/5)*36} width={34} height={23} fill={j%3?blue:teal} rx={3}/>)}
-        {i===2&&<>
-          <Path d="M5 300Q102 174 245 175" arrow={false} color={teal} width={4}/>
-          {[282,291,236,250,208,221,180,196,178,168].map((y,j)=><circle key={j} cx={10+24*j} cy={y} r={6} fill={blue}/>)}
-        </>}
-        {i===3&&[173,135,112,107,103,74,67,60,55,47,36,29].map((v,j)=><rect key={j} x={j*21} y={306-v*.82} width={15} height={v*.82} fill={teal}/>)}
-        {i>0&&<Path d="M-83 235H-26" color={muted}/>}
-        <T x={0} y={373} size={39} weight={500}>{label}</T>
+      <g transform={`translate(${i*212} 0)`}>
+        <ColumnLabel x={0} y={150} fill={teal}>{name}</ColumnLabel>
+        <g transform="translate(0 84) scale(0.6)">
+          {i===0&&[597,198,71,21,13,31,20,27,13,4,2,2].map((v,j)=><rect key={j} x={j*21} y={306-146*(v/597)**0.3} width={15} height={146*(v/597)**0.3} fill={blue}/>)}
+          {i===1&&Array.from({length:20},(_,j)=><rect key={j} x={j%5*49} y={166+Math.floor(j/5)*36} width={34} height={23} fill={j%3?blue:teal} rx={3}/>)}
+          {i===2&&<>
+            <Path d="M5 300Q102 174 245 175" arrow={false} color={teal} width={4}/>
+            {[282,291,236,250,208,221,180,196,178,168].map((y,j)=><circle key={j} cx={10+24*j} cy={y} r={6} fill={blue}/>)}
+          </>}
+          {i===3&&[173,135,112,107,103,74,67,60,55,47,36,29].map((v,j)=><rect key={j} x={j*21} y={306-v*.82} width={15} height={v*.82} fill={teal}/>)}
+        </g>
+        {i>0&&<Path d="M-50 225H-12" color={muted}/>}
+        <T x={0} y={320} size={30} weight={500}>{label}</T>
       </g>
     </Reveal>)}
+    <T x={0} y={420} size={24}>Schematic · 1B tokens per proxy</T>
+    <g transform="translate(880 -27)">
+      <SourceShares showFinal={step===2}/>
+    </g>
   </Figure>;
 }
 
@@ -181,8 +204,9 @@ const sourceShares = [
 ] as const;
 
 export function TransferTest({step}: SceneProps) {
-  return <Plot label="Paloma macro BPB for the natural and final 12-source mixtures at each model size, with the token share of each source. Each reduction is the natural mix minus the final mix at the same model size and token count.">
-    <T x={0} y={40} size={29} weight={500}>Paloma BPB ↓ · 5.90B tokens per run</T>
+  return <Plot label="Paloma macro BPB for the natural and final 12-source mixtures at each model size. Each reduction is the natural mix minus the final mix at the same model size and token count.">
+    <g transform="translate(300 0)">
+    <T x={0} y={40} size={29} weight={500}>Paloma BPB ↓ · each mixture = 5.90B tokens</T>
     {['Model','Natural mix','Final mix','Reduction'].map((n,i)=>
       <ColumnLabel x={[0,330,540,800][i]} key={n} y={110} anchor={i?'end':'start'}>{n}</ColumnLabel>)}
     <Line x={0} x2={800} y={134}/>
@@ -201,18 +225,6 @@ export function TransferTest({step}: SceneProps) {
       <T x={800} y={490} size={27} anchor="end" fill={teal}>Target ≤ 1.0 BPB</T>
     </Reveal>
     <T x={0} y={556} size={25}>BPB reduction = Natural − Final at the same size</T>
-    <g transform="translate(880 0)">
-      <ColumnLabel x={0} y={40} fill={teal}>12 sources · token share (%)</ColumnLabel>
-      <T x={0} y={78} size={23}>Natural ∝ source size · Final = optimized</T>
-      {['Source','Natural','Final'].map((n,i)=>
-        <ColumnLabel key={n} x={[0,390,520][i]} y={124} anchor={i?'end':'start'}>{n}</ColumnLabel>)}
-      <Line x={0} x2={520} y={140}/>
-      {sourceShares.map(([name,natural,final],i)=><g key={name} transform={`translate(0 ${172+i*31.5})`}>
-        <T x={0} y={0} size={23}>{name}</T>
-        <T x={390} y={0} size={23}  anchor="end">{natural.toFixed(1)}</T>
-        <T x={520} y={0} size={23} anchor="end" fill={teal} weight={500}>{final.toFixed(1)}</T>
-      </g>)}
-      <T x={0} y={570} size={22}>* Final samples 57 code languages evenly</T>
     </g>
   </Plot>;
 }
@@ -267,52 +279,22 @@ export function BatchTiming({step}:SceneProps) {
 }
 
 export function CompileCost({step}:SceneProps) {
-  const budget = 30;
-  const extra = extraStartup - secondsSaved(budget);
-  const seconds = (s: number) => s.toLocaleString('en-US', {maximumFractionDigits: 0}) + ' s';
-  // Net seconds max-autotune saves after paying its extra startup, under constant throughput.
-  const net = (billions: number) => secondsSaved(billions) - extraStartup;
-  const x = (billions: number) => 190 + billions * 11.5;
-  const y = (s: number) => 466 - s * 0.24;
-  return <Plot label="Both rows use torch.compile. Max-autotune saves 178 seconds of training at 30B tokens but costs 278 extra seconds to start, so it only pays off beyond about 46.7B tokens.">
-    <T x={0} y={46} size={30} weight={500}>150M model · 8 GPUs · both rows use torch.compile</T>
-    <T x={1395} y={46} size={28} anchor="end">Total = compile + warmup + training</T>
-    <ColumnLabel x={0} y={118}>torch.compile mode</ColumnLabel>
-    <ColumnLabel x={560} y={118} anchor="end">Tokens/s</ColumnLabel>
-    <ColumnLabel x={1100} y={118} anchor="end">Training</ColumnLabel>
-    <Reveal show={step>=1}>
-      <ColumnLabel x={850} y={118} anchor="end">Compile + warmup</ColumnLabel>
-      <ColumnLabel x={1395} y={118} anchor="end">Total (est.)</ColumnLabel>
-    </Reveal>
+  const pctText = (v: number) => (100 * v).toFixed(2) + '%';
+  return <Plot label="Our scaling runs use the default torch.compile recipe. Startup takes 103 to 161 seconds, at most 1.44% of each run.">
+    <T x={0} y={46} size={29} weight={500}>Our scaling runs · default torch.compile recipe · 8 × H200</T>
+    <T x={1395} y={46} size={26} anchor="end">Startup = launch → steady speed</T>
+    {['Model','Tokens/s','Startup','Budget','Training','Startup share'].map((n,i)=>
+      <ColumnLabel key={n} x={[0,330,560,760,1030,1395][i]} y={118} anchor={i?'end':'start'}
+        fill={i===5&&step>=1?teal:ink}>{n}</ColumnLabel>)}
     <Line x={0} x2={1400} y={142}/>
-    {compileModes.map((mode,i)=>{
-      const runtime = trainingSeconds(mode,budget);
-      return <g key={mode.name} transform={`translate(0 ${196+i*70})`}>
-        <T x={0} y={0} size={34} weight={500}>{mode.name}</T>
-        <T x={560} y={0} size={33} anchor="end">{(mode.throughput / 1e6).toFixed(3)}M</T>
-        <T x={1100} y={0} size={34} anchor="end" fill={i?teal:ink}>{seconds(runtime)}</T>
-        <Reveal show={step>=1}>
-          <T x={850} y={0} size={34} anchor="end" fill={i?rust:ink}>{mode.startup} s</T>
-          <T x={1395} y={0} size={37} weight={600} anchor="end" fill={i?ink:teal}>{seconds(runtime+mode.startup)}</T>
-        </Reveal>
-      </g>;
-    })}
-    <Reveal show={step>=1}>
-      <Line x={0} x2={1400} y={300}/>
-      <T x={0} y={350} size={32} weight={600} fill={teal}>At 30B tokens · Default faster by {seconds(extra)}</T>
-    </Reveal>
-    <Reveal show={step>=2}>
-      <T x={0} y={440} size={25} weight={500}>Max-autotune</T>
-      <T x={0} y={472} size={25} weight={500}>net saving</T>
-      <Line x={x(0)} x2={x(100)} y={y(0)}/>
-      <T x={x(100)+8} y={y(0)+8} size={22}>0 s</T>
-      {[0, 50, 100].map(v => <T key={v} x={x(v)} y={572} size={22} anchor="middle">{v}B</T>)}
-      <line x1={x(0)} y1={y(net(0))} x2={x(100)} y2={y(net(100))} stroke={teal} strokeWidth={4}/>
-      <circle cx={x(budget)} cy={y(net(budget))} r={9} fill={rust}/>
-      <T x={x(budget)+18} y={y(net(budget))+30} size={24} fill={rust}>Our run · 30B · −{seconds(extra)}</T>
-      <circle cx={x(breakEvenBillions)} cy={y(0)} r={9} fill={teal}/>
-      <T x={x(breakEvenBillions)-14} y={y(0)-22} size={28} weight={500} anchor="end" fill={teal}>Break-even · {breakEvenBillions.toFixed(1)}B tokens</T>
-      <T x={x(100)} y={y(net(100))-16} size={24} anchor="end" fill={teal}>+{seconds(net(100))} at 100B</T>
-    </Reveal>
+    {coldStarts.map((row,i)=><g key={row.model} transform={`translate(0 ${196+i*68})`}>
+      <T x={0} y={0} size={34} weight={500}>{row.model}</T>
+      <T x={330} y={0} size={32} anchor="end">{(row.throughput/1e6).toFixed(2)}M</T>
+      <T x={560} y={0} size={32} anchor="end">{Math.round(row.startup)} s</T>
+      <T x={760} y={0} size={32} anchor="end">{row.billions}B</T>
+      <T x={1030} y={0} size={32} anchor="end">{(runSeconds(row)/3600).toFixed(1)} h</T>
+      <T x={1395} y={0} size={34} anchor="end" weight={step>=1?600:400} fill={step>=1?teal:ink}>{pctText(startupShare(row))}</T>
+    </g>)}
+    <Line x={0} x2={1400} y={372}/>
   </Plot>;
 }
