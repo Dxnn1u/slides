@@ -22,10 +22,10 @@ import notes from './SPEAKER_NOTES.md?url';
 import './styles.css';
 
 export const chapters = [
-  { title: 'Optimization', id: 'optimizer', takeaway: 'Small-model sweep → LR scaling → Validation', src: snow, focus: '50% 0%', color: '#296b73' },
-  { title: 'Data', id: 'data', takeaway: 'Flatter prior · 74% of the BPB reduction', src: surf, focus: '50% 21%', color: '#00756e' },
-  { title: 'Architecture', id: 'architecture', takeaway: 'Filtered data +2.738 pp · PLE +0.532 pp', src: flock, focus: '50% var(--flock-y, 32%)', color: '#006b79' },
-  { title: 'Systems', id: 'acceleration', takeaway: 'Step time · −95.8 ms and −100.8 ms', src: wake, focus: '50%', color: '#00746d' },
+  { title: 'Optimization', id: 'optimizer', takeaway: 'Tune small, scale LR, validate long', points: ['Muon + AdamW: PPL 140.9 → 55.45', 'Short-run LRs spiked at 15.6B tokens'], src: snow, focus: '50% 0%', color: '#296b73' },
+  { title: 'Data', id: 'data', takeaway: 'A flatter prior did most of the work', points: ['Flatter prior: 74% of the gain', 'Regression adds little at our scale', 'DataDecide: no new pretraining'], src: surf, focus: '50% 21%', color: '#00756e' },
+  { title: 'Architecture', id: 'architecture', takeaway: 'Better data beat a new layer', points: ['Data +2.738 pp · 0.26 H200 h', 'PLE +0.532 pp · 4.67 H200 h', 'PLE gains more on better data', 'One seed per run'], src: flock, focus: '50% var(--flock-y, 32%)', color: '#006b79' },
+  { title: 'Systems', id: 'acceleration', takeaway: 'Split the optimizer, keep compile on', points: ['Distributed Muon: step −14.4%', 'Compile startup ≤ 1.44%'], src: wake, focus: '50%', color: '#00746d' },
 ];
 
 type Page = {
@@ -65,7 +65,7 @@ export const pages: Page[] = [
   talk(2, 'search', 'Olmix search with 30M proxies', 43, 3, MixSearch, [...mixRefs, r.reg, r.dynamic, r.dclm]),
   talk(2, 'penalty', 'Predicted vs. measured BPB', 43, 3, Extrapolation, mixRefs),
   talk(2, 'waterfall', 'BPB reduction by mixture change', 67, 3, MixWaterfall, [...mixRefs, r.star, mixSource('o882225-SCP1-d42')]),
-  talk(2, 'transfer-test', '12-source mixtures at 5.90B tokens', 43, 2, TransferTest,
+  talk(2, 'transfer-test', 'Is mixture search worth it at 1B?', 43, 2, TransferTest,
     [r.paloma, r.olmix, ...['d888410','d888425','d887185','d888344','d887556','d887184','d887181','d888285','d887180'].map(mixSource)]),
   talk(2, 'screen', 'Faster data selection with DataDecide', 65, 4, DataDecide, [r.experiments, r.decide, r.mmlu]),
   divider(3),
@@ -76,7 +76,7 @@ export const pages: Page[] = [
   talk(4, 'parallel', 'Data and expert parallelism', 45, 3, Parallel, [r.ddp, r.ep]),
   talk(4, 'distributed', 'Distributed Muon', 50, 3, Distributed, [r.muon, r.sweep, r.bench]),
   talk(4, 'batch-time', 'Step time by batch size', 42, 2, BatchTiming, [r.muon, r.bench]),
-  talk(4, 'compile-cost', 'When does max-autotune pay off?', 41, 3, CompileCost, [r.torch, r.lab6,
+  talk(4, 'compile-cost', 'Compile startup vs. run time', 41, 2, CompileCost, [r.torch, r.lab6, ...['2bx9exxd', 'bdjlt9si', 'mv9bpf6o'].map(id => resultSource('lab6-predictable-scaling', id)),
     ['150M timing study', 'https://github.com/Aubadia/Upwash/blob/experiment/experiments/speed150m/RESULTS.md']]),
   { id: 'takeaways', title: 'Sum Up', chapter: 0, seconds: 35, steps: chapters.length + 2, kind: 'takeaways', sources: [r.gemma, r.decide] },
   talk(0, 'next-step', 'Next Step', 25, 2, NextStep, [r.lab6]),

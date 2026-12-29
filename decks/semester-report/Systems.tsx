@@ -2,6 +2,7 @@ import {
   accent,
   Block,
   blue,
+  faint,
   ink,
   Line,
   move,
@@ -34,7 +35,7 @@ function route(src: number, dest: number) {
 export function Parallel({ step }: SceneProps) {
   const ep = step > 0;
   return (
-    <Plot label="Four GPUs synchronize gradients in DDP. In expert parallelism, follow GPU 0's tokens to their experts and back.">
+    <Plot label="Four GPUs all-reduce gradients in DDP. In expert parallelism, GPU 0's tokens go to their experts and back through two all-to-all exchanges. We use DDP because our MoE needs 42 of 141 GiB per GPU.">
       <T x={700} y={64} size={38} weight={500} anchor="middle" fill={teal}>
         {ep ? 'Expert parallelism' : 'Data parallelism'}
       </T>
@@ -76,9 +77,15 @@ export function Parallel({ step }: SceneProps) {
           </Block>
         </g>
       ))}
-      <T x={700} y={588} anchor="middle" size={29} weight={500} fill={teal}>
-        {['Gradient synchronization', 'Token dispatch from GPU 0', 'Expert outputs to GPU 0'][step]}
+      {lanes.map((x, i) => (
+        <T key={i} x={x} y={140} anchor="middle" size={25} weight={500}>{'GPU ' + i}</T>
+      ))}
+      <T x={0} y={588} size={29} weight={500} fill={teal}>
+        {['All-reduce gradients', 'All-to-all: dispatch from GPU 0', 'All-to-all: return to GPU 0'][step]}
       </T>
+      <Reveal show={step === 2}>
+        <T x={1400} y={588} anchor="end" size={27} weight={600}>We use DDP: our MoE needs 42 of 141 GiB per GPU</T>
+      </Reveal>
     </Plot>
   );
 }
@@ -145,84 +152,140 @@ export function Kernels({ step }: SceneProps) {
   );
 }
 
+const expertColor = '#407e99';
+const slotPitch = 176;
+const slotX = (r: number) => 4 + r * slotPitch;
+const slotCenter = (r: number) => slotX(r) + 80;
+
+// One MobileMoE-S layer. The dense Muon parameters come in this order, so
+// DistributedMuon's owner i % 8 gives GPU r the r-th matrix of every layer.
+const denseMatrices = [
+  { name: 'q', x: 25, w: 70, color: blue },
+  { name: 'k', x: 125, w: 70, color: blue },
+  { name: 'v', x: 225, w: 70, color: blue },
+  { name: 'o', x: 325, w: 70, color: blue },
+  { name: 'router', x: 476, w: 26, color: ink },
+  { name: 'gate', x: 545, w: 70, color: teal },
+  { name: 'up', x: 635, w: 70, color: teal },
+  { name: 'down', x: 725, w: 70, color: teal },
+];
+const expertStrips = [
+  { name: 'gate_up', y: 96 },
+  { name: 'down', y: 160 },
+];
+const stripX = 960;
+const segment = 52.5;
+
+function MatrixGlyph({ w, h, color }: { w: number; h: number; color: string }) {
+  const cols = Math.max(1, Math.floor((w - 6) / 15));
+  const rows = Math.floor((h - 6) / 15);
+  const cell = (w - 6) / cols;
+  return (
+    <g>
+      <rect width={w} height={h} rx={5} fill={color} />
+      {range(rows * cols).map((k) => (
+        <rect
+          key={k}
+          x={4 + (k % cols) * cell}
+          y={4 + Math.floor(k / cols) * ((h - 6) / rows)}
+          width={cell - 3}
+          height={(h - 6) / rows - 3}
+          fill={paper}
+          opacity={0.3 + ((k * 7) % 5) * 0.12}
+        />
+      ))}
+    </g>
+  );
+}
+
+function ExpertSegment() {
+  return (
+    <g>
+      <rect width={segment} height={44} fill={expertColor} />
+      {range(7).map((k) => (
+        <rect key={k} x={3 + k * 7.2} y={5} width={4} height={34} fill={paper} opacity={0.45} />
+      ))}
+    </g>
+  );
+}
+
 export function Distributed({ step }: SceneProps) {
   const b = timings[0];
+  const status = [
+    ['Before: all 8 GPUs orthogonalize every matrix', `Dense ${b.dense[0]} ms · Experts ${b.expert[0]} ms`],
+    ['Dense: GPU r owns one matrix in every layer, then broadcasts', `Dense Muon ${b.dense[0]} → ${b.dense[1]} ms`],
+    ['Experts: 20 layers × 60 per shape → 150 per GPU, all-gather', `Expert Muon ${b.expert[0]} → ${b.expert[1]} ms`],
+  ];
   return (
-    <Plot label="Dense Muon assigns whole matrices to ranks. Bucketed expert updates run together. Together they lowered step time from 664.9 to 569.1 milliseconds at batch 128.">
-      <T x={0} y={105} face="display" size={52}>
-        {step ? 'One rank per matrix' : 'Replicated updates'}
-      </T>
-      {range(4).map((i) => (
-        <g key={i} transform={`translate(0 ${146 + i * 82})`}>
-          {range(4).map((j) => (
-            <g key={j} transform={`translate(${64 + j * 122} 0)`}>
-              <rect
-                className="sr-change"
-                width={90}
-                height={60}
-                rx={6}
-                fill={laneColors[j]}
-                opacity={!step || i === j ? 1 : 0.09}
-              />
-              <g className="sr-change" opacity={!step || i === j ? 1 : 0}>
-                {range(12).map((k) => (
-                  <rect
-                    key={k}
-                    x={12 + (k % 4) * 17}
-                    y={10 + Math.floor(k / 4) * 14}
-                    width={14}
-                    height={11}
-                    fill={paper}
-                    opacity={0.4 + ((k * 7 + j) % 5) * 0.14}
-                  />
-                ))}
-              </g>
+    <Plot label="One MoE layer has eight dense weight matrices: q, k, v, o, the router, and the shared expert's gate, up and down. Each GPU takes one of them in every layer. Routed expert matrices of the same shape are split evenly, 150 per GPU. Step time at batch 128 fell from 664.9 to 569.1 milliseconds.">
+      <T x={0} y={28} size={26} weight={500}>One MoE layer · ×20</T>
+      <rect x={0} y={44} width={420} height={196} rx={6} fill="none" stroke={faint} strokeWidth={2} />
+      <rect x={450} y={44} width={950} height={196} rx={6} fill="none" stroke={faint} strokeWidth={2} />
+      <T x={20} y={80} size={24} weight={500}>Attention</T>
+      <T x={545} y={80} size={24} weight={500}>Shared expert</T>
+      <T x={870} y={80} size={24} weight={500}>Routed experts · 60 per layer</T>
+      {denseMatrices.map((m) => (
+        <g key={m.name}>
+          <rect x={m.x} y={100} width={m.w} height={70} rx={5} fill="none" stroke={faint} strokeWidth={2} strokeDasharray="6 5" />
+          <T x={m.x + m.w / 2} y={204} size={23} anchor="middle">{m.name}</T>
+        </g>
+      ))}
+      {expertStrips.map((s) => (
+        <g key={s.name}>
+          <rect x={stripX} y={s.y} width={8 * segment} height={44} fill="none" stroke={faint} strokeWidth={2} strokeDasharray="6 5" />
+          <T x={stripX - 16} y={s.y + 31} size={23} anchor="end">{s.name}</T>
+        </g>
+      ))}
+
+      {status.map(([left, right], i) => (
+        <Reveal key={i} show={step === i}>
+          <T x={0} y={292} size={26} weight={500}>{left}</T>
+          <T x={1400} y={292} size={26} weight={600} anchor="end" fill={i ? accent : ink}>{right}</T>
+        </Reveal>
+      ))}
+
+      {range(8).map((r) => (
+        <g key={r}>
+          <rect x={slotX(r)} y={318} width={160} height={182} rx={6} fill={paper} stroke={faint} strokeWidth={2} />
+          <T x={slotCenter(r)} y={347} size={21} weight={500} anchor="middle">
+            {'GPU ' + r + (step ? ' · ' + denseMatrices[r].name : '')}
+          </T>
+          <Reveal show={step === 0}>
+            <g transform={`translate(${slotCenter(r) - 58} 392)`}>
+              {denseMatrices.map((m, k) => (
+                <rect key={k} x={k * 15} y={0} width={11} height={22} rx={2} fill={m.color} />
+              ))}
+              <rect x={0} y={34} width={116} height={11} rx={2} fill={expertColor} />
+              <rect x={0} y={51} width={116} height={11} rx={2} fill={expertColor} />
             </g>
-          ))}
-          <Reveal show={step > 0}>
-            <Path d="M542 30 H653" width={2.5} color={laneColors[i]} />
           </Reveal>
         </g>
       ))}
-      <Reveal show={step > 0}>
-        <Line x={659} x2={659} y={176} y2={422} width={4} color={teal} />
-      </Reveal>
-      <Reveal show={step > 0}>
-        <T x={659} y={518} size={27} anchor="end" fill={teal}>
-          Broadcast
+
+      {denseMatrices.map((m, r) => (
+        <g key={m.name} style={step ? move(slotCenter(r) - m.w / 2, 362) : move(m.x, 100)}>
+          <MatrixGlyph w={m.w} h={70} color={m.color} />
+        </g>
+      ))}
+      {expertStrips.map((s, j) =>
+        range(8).map((r) => (
+          <g
+            key={s.name + r}
+            style={step === 2 ? move(slotX(r) + 22.5 + j * 62.5, 446) : move(stripX + r * segment, s.y)}
+          >
+            <ExpertSegment />
+          </g>
+        )),
+      )}
+
+      <Reveal show={step === 2}>
+        <T x={0} y={556} size={28} weight={600}>
+          {`Full step, batch 128: ${b.before} → ${b.after} ms`}
+        </T>
+        <T x={1400} y={560} size={44} face="display" anchor="end" fill={teal}>
+          −{savings(b)}%
         </T>
       </Reveal>
-      <g transform="translate(763 0)">
-        <T x={430} y={103} size={28} weight={500} anchor="end">Before</T>
-        <Reveal show={step > 0}>
-          <T x={633} y={103} size={28} weight={500} fill={accent} anchor="end">After</T>
-        </Reveal>
-        {[
-          ['Dense Muon', ...b.dense],
-          ['Expert Muon', ...b.expert],
-          ['Full step', b.before, b.after],
-        ].map(([name, old, next], i) => (
-          <g key={name} transform={`translate(0 ${132 + 80 * i})`}>
-            {i === 0 && <Line x={0} x2={633} y={0} />}
-            <T x={0} y={53} size={29} weight={i === 2 ? 650 : 500}>
-              {name}
-            </T>
-            <T x={430} y={53} size={28} anchor="end">
-              {old} ms
-            </T>
-            <Reveal show={step >= (i ? 2 : 1)}>
-              <T x={633} y={53} size={28} weight={650} fill={accent} anchor="end">
-                {next} ms
-              </T>
-            </Reveal>
-          </g>
-        ))}
-        <Reveal show={step === 2}>
-          <T x={633} y={499} anchor="end" face="display" size={90} fill={teal}>
-            −{savings(b)}%
-          </T>
-        </Reveal>
-      </g>
     </Plot>
   );
 }

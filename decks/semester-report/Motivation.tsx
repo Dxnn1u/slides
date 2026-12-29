@@ -5,7 +5,7 @@ type Props = {
   title: string;
   id: string;
   step: number;
-  chapters: { title: string; color: string; takeaway: string }[];
+  chapters: { title: string; color: string; takeaway: string; points?: readonly string[] }[];
 };
 
 const positions = [
@@ -51,13 +51,21 @@ export function Motivation({ title, id, chapters, step }: Props) {
   const highlight = (...steps: number[]) => focus && steps.includes(step) ? 'sr-highlight' : undefined;
   const heading = focus?.takeaway ?? (recap ? 'Four decisions in the training loop' : title);
   // Keep the training loop in view while moving the selected label toward the center.
-  const [, , zoom, dx, dy] = focus ? positions[step - 1] : [0, 0, 1, 0, 0];
+  const [, , zoom, dx, dy] = focus && !focus.points ? positions[step - 1] : [0, 0, 1, 0, 0];
   return (
     <div className="sr-motivation">
       <div className="sr-map-context">
         <div className="sr-kicker">{recap ? title : 'Motivation'}</div>
         <h1 key={heading} className={recap ? 'sr-appear' : undefined}>{heading}</h1>
       </div>
+      <div className="sr-recap-body" data-points={focus?.points ? true : undefined}>
+      {focus?.points && (
+        <ul key={heading} className="sr-points sr-appear">
+          {focus.points.map((point, i) => (
+            <li key={point} className={i === focus.points!.length - 1 && point.startsWith('One seed') ? 'sr-points-note' : undefined}>{point}</li>
+          ))}
+        </ul>
+      )}
       <svg className="sr-plot" viewBox="0 0 1190 560" role="img" aria-label="One training step, from a batch of tokens to a model weight update">
         <defs>
           <marker id={arrow} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -132,6 +140,7 @@ export function Motivation({ title, id, chapters, step }: Props) {
           )}
         </g>
       </svg>
+      </div>
     </div>
   );
 }

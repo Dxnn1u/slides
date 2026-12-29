@@ -444,6 +444,39 @@
   text-decoration-thickness: 1px;
 }
 
+.sr[data-scene='takeaways'] .sr-recap-body {
+  position: relative;
+}
+.sr[data-scene='takeaways'] .sr-recap-body .sr-plot {
+  transition: width 650ms var(--sr-ease), margin 650ms var(--sr-ease);
+}
+.sr[data-scene='takeaways'] .sr-recap-body[data-points] .sr-plot {
+  width: 56%;
+  margin-left: 44%;
+  margin-top: 96px;
+}
+.sr-points {
+  position: absolute;
+  left: 0;
+  top: 64px;
+  width: 38%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 30px;
+  line-height: 1.32;
+  color: #0b2a41;
+}
+.sr-points li {
+  border-left: 4px solid var(--sr-accent);
+  padding-left: 18px;
+  margin-bottom: 26px;
+}
+.sr-points li.sr-points-note {
+  border-left-color: transparent;
+  font-size: 23px;
+  color: #466578;
+}
 .sr[data-scene='takeaways'] .sr-map-context h1 {
   font-size: 51px;
   height: 66px;
